@@ -7,5 +7,7 @@ module
 
 public import Euler.Attr
 public import Euler.Analysis.E041
+public import Euler.Analysis.E063
 public import Euler.NumberTheory.E026
 public import Euler.NumberTheory.E054
+public import Euler.NumberTheory.E072
