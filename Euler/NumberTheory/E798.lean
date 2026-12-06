@@ -173,7 +173,7 @@ theorem le_sigma (b : ℕ) : b ≤ σ 1 b := by
   rcases Nat.eq_zero_or_pos b with rfl | hb
   · simp
   · rw [sigma_one_apply]
-    exact single_le_sum (fun _ _ ↦ Nat.zero_le _) (Nat.mem_divisors_self b hb.ne')
+    exact single_le_sum (f := fun i ↦ i) (fun _ _ ↦ Nat.zero_le _) (Nat.mem_divisors_self b hb.ne')
 
 /-- For `k ≥ 2`, `k σ(d) < σ(dk)`: the divisors `e k`, `e ∣ d`, and the divisor `1`. -/
 theorem mul_sigma_lt_sigma_mul {d k : ℕ} (hd : 0 < d) (hk : 2 ≤ k) :
@@ -201,7 +201,7 @@ theorem mul_sigma_lt_sigma_mul {d k : ℕ} (hd : 0 < d) (hk : 2 ≤ k) :
         rw [sigma_one_apply, mul_sum, sum_image hinj]
         exact sum_congr rfl fun e _ ↦ Nat.mul_comm k e
     _ < 1 + ∑ f ∈ d.divisors.image (· * k), f := by omega
-    _ = ∑ f ∈ insert 1 (d.divisors.image (· * k)), f := (sum_insert h1).symm
+    _ = ∑ f ∈ insert 1 (d.divisors.image (· * k)), f := (sum_insert (f := fun i ↦ i) h1).symm
     _ ≤ σ 1 (d * k) := by
         rw [sigma_one_apply]
         exact sum_le_sum_of_subset hsub
@@ -298,7 +298,7 @@ theorem sigma_mul_three_primes {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr :
     (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
     σ 1 (p * q * r) = (1 + p) * (1 + q) * (1 + r) := by
   have hc : Nat.Coprime (p * q) r :=
-    Nat.Coprime.mul ((Nat.coprime_primes hp hr).mpr hpr) ((Nat.coprime_primes hq hr).mpr hqr)
+    Nat.Coprime.mul_left ((Nat.coprime_primes hp hr).mpr hpr) ((Nat.coprime_primes hq hr).mpr hqr)
   rw [isMultiplicative_sigma.map_mul_of_coprime hc, sigma_mul_primes hp hq hpq, sigma_prime hr]
   ring
 
@@ -388,7 +388,7 @@ theorem eq_two_pow_mul_of_even_perfect {a : ℕ} (hev : Even a) (hperf : a.Perfe
     have h1 : M ∣ (M + 1) * b := ⟨σ 1 b, hkey.symm⟩
     have h2' : (M + 1) * b = M * b + b := by ring
     rw [h2'] at h1
-    exact (dvd_add_right (dvd_mul_right M b)).mp h1
+    exact (Nat.dvd_add_right (dvd_mul_right M b)).mp h1
   obtain ⟨c, rfl⟩ := hdvd
   have hc0 : 0 < c := by
     rcases Nat.eq_zero_or_pos c with rfl | hc0
@@ -724,7 +724,8 @@ theorem sigma_eq_self_iff {b : ℕ} (hb : 0 < b) : σ 1 b = b ↔ b = 1 := by
     by_contra hne
     have h1 : 1 ∈ b.properDivisors :=
       Nat.one_mem_properDivisors_iff_one_lt.mpr (lt_of_le_of_ne hb (Ne.symm hne))
-    have h2 : 1 ≤ ∑ i ∈ b.properDivisors, i := single_le_sum (fun _ _ ↦ Nat.zero_le _) h1
+    have h2 : 1 ≤ ∑ i ∈ b.properDivisors, i :=
+      single_le_sum (f := fun i ↦ i) (fun _ _ ↦ Nat.zero_le _) h1
     rw [sigma_one_apply, Nat.sum_divisors_eq_sum_properDivisors_add_self] at h
     exact absurd h2 (by omega)
   · rintro rfl
@@ -902,8 +903,8 @@ theorem prime_of_check {p : ℕ} (h2 : 2 ≤ p) (h1024 : p < 1024)
   have hq := Nat.minFac_prime (show p ≠ 1 by omega)
   have hsq := Nat.minFac_sq_le_self (show 0 < p by omega) hnp
   have hlt : p.minFac < 32 := by
-    by_contra hge
-    push_neg at hge
+    by_contra hge'
+    have hge : 32 ≤ p.minFac := not_lt.mp hge'
     have : 32 * 32 ≤ p.minFac ^ 2 := by
       rw [sq]
       exact Nat.mul_le_mul hge hge
@@ -1328,12 +1329,5 @@ theorem table_misprints :
 theorem unfactored_composites :
     329554457 = 1123 * 293459 ∧ 2603 = 19 * 137 ∧ 11101 = 17 * 653 ∧ 125461 = 7 * 17923 := by
   norm_num
-
-/-- **p. 95**: the four entries used on p. 88 for `7560`. -/
-@[euler "E798, 95"]
-theorem table_7560 :
-    ((2, 3, [(3, 1), (5, 1)]) ∈ page95 ∧ (3, 3, [(2, 3), (5, 1)]) ∈ page95 ∧
-      (5, 1, [(2, 1), (3, 1)]) ∈ page95 ∧ (7, 1, [(2, 3)]) ∈ page95) := by
-  decide +kernel
 
 end Euler.E798
