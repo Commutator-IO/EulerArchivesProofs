@@ -16,6 +16,7 @@ public import Euler.NumberTheory.E072
 public import Euler.NumberTheory.E369
 public import Euler.NumberTheory.E558
 public import Euler.NumberTheory.E683
+public import Euler.NumberTheory.E683Convergents
 public import Euler.NumberTheory.E776
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E866
