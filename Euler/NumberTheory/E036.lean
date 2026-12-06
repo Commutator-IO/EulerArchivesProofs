@@ -64,8 +64,7 @@ numbers `A, B, …` for pairwise coprime divisors (`exists_units`).
 **Where they differ.** The transcription marks two misprints in the formulas. On p. 50 the second
 line of the scheme reads `n = (A b − v)/c` for `m = (A b − v)/c`; the file uses `m`. On p. 58 the
 first expression for `z` lacks the term `q = 7`: as printed it gives `−54`, not `−47`
-(`ex_sixteen_misprint`; the transcription's note says `−48`); the file proves the corrected
-value. Euler proves the rule by substituting step by step; here it is proved at once by induction
+(`ex_sixteen_misprint`); the file proves the corrected value. Euler proves the rule by substituting step by step; here it is proved at once by induction
 on the stop. The general
 solutions in terms of a free integer (the first table of p. 51) are not formalised; their
 particular values (the tables of p. 52) are. Mathlib has the Chinese remainder theorem
