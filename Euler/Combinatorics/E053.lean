@@ -91,7 +91,7 @@ theorem valid_cons {edges : List (R × R)} {x y : R} {b : Fin edges.length}
 instance decValid [DecidableEq R] (edges : List (R × R)) :
     ∀ x steps, Decidable (Valid edges x steps)
   | _, [] => isTrue trivial
-  | x, (b, y) :: rest =>
+  | _, (_, y) :: rest =>
     haveI := decValid edges y rest
     decidable_of_iff _ valid_cons.symm
 
@@ -326,7 +326,8 @@ theorem sum_halves_of_odd (hr : IsRoute edges s steps) (hs : Odd (bridgesTo edge
   have h2 := sum_halves_le hr
   rw [card_odd_eq_sum] at h1
   have h3 : bridgesTo edges s % 2 ≤ ∑ X, bridgesTo edges X % 2 :=
-    Finset.single_le_sum (fun X _ => Nat.zero_le _) (Finset.mem_univ s)
+    Finset.single_le_sum (f := fun X => bridgesTo edges X % 2) (fun X _ => Nat.zero_le _)
+      (Finset.mem_univ s)
   rw [Nat.odd_iff] at hs
   omega
 
