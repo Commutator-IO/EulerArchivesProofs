@@ -121,7 +121,7 @@ Mathlib's `Nat.Prime.sq_add_sq`. -/
 @[euler "E369, 68"]
 theorem prime_sq_add_sq {p : ℕ} (hp : p.Prime) (h : p % 4 = 1) :
     ∃ a b : ℕ, a ^ 2 + b ^ 2 = p := by
-  haveI := Fact.mk hp
+  have := Fact.mk hp
   exact Nat.Prime.sq_add_sq (by omega)
 
 /-! ### Pages 69–70: first remarks -/
