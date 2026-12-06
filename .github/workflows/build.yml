@@ -1,0 +1,22 @@
+name: Build
+
+# `lake build` of the Euler library against Mathlib's prebuilt cache (every warning an error, so a
+# `sorry` fails it), then lean-action's axiom audit: it fails if a declaration depends on an axiom
+# other than propext, Classical.choice and Quot.sound (sorry and native_decide count as such).
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          axiom-audit: true

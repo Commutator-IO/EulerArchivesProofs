@@ -1,0 +1,17 @@
+name = "EulerArchivesProofs"
+version = "0.1.0"
+defaultTargets = ["Euler"]
+
+# A `sorry` is a warning, and a proof with a warning in it proves nothing: the build fails on either.
+[leanOptions]
+warningAsError = true
+
+# Mathlib at the commit of QuillenArchivesProofs and GrothendieckArchivesProofs (Lean v4.36.0).
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9"
+
+# Leonhard Euler's works, by Eneström number: one file per work, in topic directories as in Mathlib.
+[[lean_lib]]
+name = "Euler"
