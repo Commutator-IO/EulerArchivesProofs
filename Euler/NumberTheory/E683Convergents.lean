@@ -167,7 +167,7 @@ theorem descent (k : ℕ) : ∀ u v : ℤ, v % 2 = 1 → u ^ 2 + 7 * v ^ 2 = 2 ^
         have h0 : (2 : ℤ) ^ k * (2 * v - ε * (a - b)) = 0 := by linear_combination h1 + h2
         have h0' := (mul_eq_zero.mp h0).resolve_left (pow_ne_zero _ two_ne_zero)
         rcases hε with rfl | rfl <;> omega
-    have hu := odd_of_sq_add (P := 2 ^ (k + 3)) hv (by linear_combination h)
+    have hu := odd_of_sq_add (u := u) (P := 2 ^ (k + 3)) hv (by linear_combination h)
     rcases (by omega : (u - v) % 4 = 0 ∨ (u + v) % 4 = 0) with h4 | h4
     · obtain ⟨ε, hε, h1, h2⟩ := key u v hv h h4
       exact ⟨ε, 1, hε, Or.inl rfl, h1, by linear_combination h2⟩
@@ -279,6 +279,126 @@ theorem seven_mul_sq_lt_two_pow {l : ℕ} (hl : 7 ≤ l) : 7 * (2 * l + 3) ^ 2 <
 
 /-! ### Proposition 2: `λ` is the numerator of a convergent of `π/Φ` -/
 
+/-- `4 · 2^λ sin²(λΦ − nπ) = 7` when Euler's `B_λ = ±½`: the note's
+`|sin θ| = √7/2^(λ/2+1)`. -/
+theorem four_mul_two_pow_mul_sin_sq {l : ℕ} (hB : 2 * |(powPair 7 1 1 l).2| = 2 ^ l) (n : ℕ) :
+    4 * 2 ^ l * Real.sin (l * Real.arctan √7 - n * π) ^ 2 = 7 := by
+  have hsq := sq_snd_mul_seven l n
+  have hBZ : (powPair 7 1 1 l).2 ^ 2 * 4 = ((2 : ℤ) ^ l) ^ 2 := by
+    rw [← hB, mul_pow, sq_abs]
+    ring
+  have hBR : ((powPair 7 1 1 l).2 : ℝ) ^ 2 * 4 = ((2 : ℝ) ^ l) ^ 2 := by exact_mod_cast hBZ
+  have h8 : (8 : ℝ) ^ l = ((2 : ℝ) ^ l) ^ 3 := by
+    rw [← pow_mul, mul_comm, pow_mul]
+    norm_num
+  have h0 : ((2 : ℝ) ^ l) ^ 2 * (4 * 2 ^ l * Real.sin (l * Real.arctan √7 - n * π) ^ 2 - 7) =
+      0 := by
+    linear_combination (-4) * hsq + 7 * hBR -
+      4 * Real.sin (l * Real.arctan √7 - n * π) ^ 2 * h8
+  have hne : ((2 : ℝ) ^ l) ^ 2 ≠ 0 := by positivity
+  have h1 := (mul_eq_zero.mp h0).resolve_left hne
+  linarith
+
+/-- The step to Legendre's criterion: if `i ≥ 1` is at most `λΦ/π + ½`, `λ ≥ 7`, and
+`θ` satisfies Jordan's inequality with `4 · 2^λ sin² θ = 7`, then `2i|θ| < Φ`. -/
+theorem two_mul_abs_lt {l : ℕ} (hl : 7 ≤ l) {i : ℝ} (hi0 : 0 < i)
+    (hd : (i - 1 / 2) * π ≤ l * Real.arctan √7) {θ : ℝ}
+    (hJ : 4 * θ ^ 2 ≤ π ^ 2 * Real.sin θ ^ 2) (hsθ : 4 * 2 ^ l * Real.sin θ ^ 2 = 7) :
+    2 * i * |θ| < Real.arctan √7 := by
+  have hπ := Real.pi_pos
+  have hΦ3 := pi_div_three_lt_arctan
+  have hΦ : 0 < Real.arctan √7 := by linarith
+  have hineq : 7 * ((l : ℝ) + 3 / 2) ^ 2 < 4 * 2 ^ l := by
+    have hR : (7 : ℝ) * (2 * l + 3) ^ 2 < 2 ^ (l + 4) := by
+      exact_mod_cast seven_mul_sq_lt_two_pow hl
+    have e : (2 : ℝ) ^ (l + 4) = 16 * 2 ^ l := by ring
+    linarith
+  have hmain : 7 * (π * i) ^ 2 < Real.arctan √7 ^ 2 * (4 * 2 ^ l) := by
+    have h1 : 0 ≤ π * i := mul_nonneg hπ.le hi0.le
+    have h2 : π * i ≤ Real.arctan √7 * (l + 3 / 2) := by linarith
+    have h3 := mul_self_le_mul_self h1 h2
+    calc 7 * (π * i) ^ 2 ≤ 7 * (Real.arctan √7 * (l + 3 / 2)) ^ 2 := by linarith
+      _ = Real.arctan √7 ^ 2 * (7 * ((l : ℝ) + 3 / 2) ^ 2) := by ring
+      _ < Real.arctan √7 ^ 2 * (4 * 2 ^ l) := mul_lt_mul_of_pos_left hineq (pow_pos hΦ 2)
+  have h3 : i ^ 2 * π ^ 2 * Real.sin θ ^ 2 < Real.arctan √7 ^ 2 := by
+    have hY : (0 : ℝ) ≤ 4 * 2 ^ l := by positivity
+    have : i ^ 2 * π ^ 2 * Real.sin θ ^ 2 * (4 * 2 ^ l) < Real.arctan √7 ^ 2 * (4 * 2 ^ l) := by
+      calc i ^ 2 * π ^ 2 * Real.sin θ ^ 2 * (4 * 2 ^ l) = 7 * (π * i) ^ 2 := by
+            linear_combination (i ^ 2 * π ^ 2) * hsθ
+        _ < Real.arctan √7 ^ 2 * (4 * 2 ^ l) := hmain
+    exact lt_of_mul_lt_mul_right this hY
+  have h4 : (2 * i * |θ|) ^ 2 ≤ i ^ 2 * π ^ 2 * Real.sin θ ^ 2 := by
+    have := mul_le_mul_of_nonneg_left hJ (sq_nonneg i)
+    rw [mul_pow, sq_abs]
+    linarith
+  exact lt_of_pow_lt_pow_left₀ 2 hΦ.le (h4.trans_lt h3)
+
+/-- The fraction `λ/n` is reduced when `θ = λΦ − nπ` is as small as `B_λ = ±½` makes it,
+because `|2B_μ| ≥ 1` for every `μ ≥ 1`. -/
+theorem coprime_of_sq_le {l n : ℕ} (hl : 0 < l)
+    (hθb : (l * Real.arctan √7 - n * π) ^ 2 * (16 * 2 ^ l) ≤ 7 * π ^ 2) : Nat.Coprime l n := by
+  obtain ⟨Φ, hΦdef⟩ : ∃ Φ, Φ = Real.arctan √7 := ⟨_, rfl⟩
+  obtain ⟨θ, hθ⟩ : ∃ θ : ℝ, θ = l * Φ - n * π := ⟨_, rfl⟩
+  rw [← hΦdef, ← hθ] at hθb
+  by_contra hg
+  have hg2 : 2 ≤ Nat.gcd l n := by
+    have h0 := Nat.gcd_pos_of_pos_left n hl
+    have h1 : Nat.gcd l n ≠ 1 := hg
+    omega
+  obtain ⟨p, hp⟩ := Nat.gcd_dvd_left l n
+  obtain ⟨q, hq⟩ := Nat.gcd_dvd_right l n
+  generalize Nat.gcd l n = g at hg2 hp hq
+  rcases Nat.eq_zero_or_pos p with rfl | hp0
+  · rw [mul_zero] at hp
+    omega
+  obtain ⟨k, rfl⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
+  have hlk : k + 2 ≤ l := by nlinarith [Nat.mul_le_mul hg2 (le_refl (k + 1))]
+  have hT : (2 : ℝ) ^ (k + 2) ≤ 2 ^ l := by
+    exact_mod_cast Nat.pow_le_pow_right (n := 2) (by norm_num) hlk
+  have hlR' : (l : ℝ) = g * ((k + 1 : ℕ) : ℝ) := by exact_mod_cast hp
+  have hnR' : (n : ℝ) = g * q := by exact_mod_cast hq
+  obtain ⟨θ', hθ'⟩ : ∃ t : ℝ, t = ((k + 1 : ℕ) : ℝ) * Φ - q * π := ⟨_, rfl⟩
+  have hθθ' : θ = g * θ' := by rw [hθ, hθ', hlR', hnR']; ring
+  have hsq2 := sq_snd_mul_seven (k + 1) q
+  rw [← hΦdef, ← hθ'] at hsq2
+  have hlow : (4 : ℝ) ^ k ≤ ((powPair 7 1 1 (k + 1)).2 : ℝ) ^ 2 := by
+    exact_mod_cast four_pow_le_sq k
+  have hsin : Real.sin θ' ^ 2 ≤ θ' ^ 2 := Real.sin_sq_le_sq
+  have h4k : (4 : ℝ) ^ k = (2 ^ k) ^ 2 := by
+    rw [← pow_mul, mul_comm, pow_mul]
+    norm_num
+  have h8k : (8 : ℝ) ^ (k + 1) = 8 * (2 ^ k) ^ 3 := by
+    rw [pow_succ, ← pow_mul, mul_comm k 3, pow_mul, show (2 : ℝ) ^ 3 = 8 by norm_num]
+    ring
+  have s1 : (7 : ℝ) * (2 ^ k) ^ 2 ≤ 8 * (2 ^ k) ^ 3 * θ' ^ 2 := by
+    have h1 := mul_le_mul_of_nonneg_left hsin (by positivity : (0 : ℝ) ≤ 8 ^ (k + 1))
+    rw [h8k] at h1 hsq2
+    linarith
+  have s2 : (7 : ℝ) * (2 ^ k) ^ 2 * (g : ℝ) ^ 2 * (16 * 2 ^ l) ≤
+      8 * (2 ^ k) ^ 3 * (7 * π ^ 2) := by
+    calc (7 : ℝ) * (2 ^ k) ^ 2 * (g : ℝ) ^ 2 * (16 * 2 ^ l)
+        ≤ 8 * (2 ^ k) ^ 3 * θ' ^ 2 * ((g : ℝ) ^ 2 * (16 * 2 ^ l)) := by
+          have h1 := mul_le_mul_of_nonneg_right s1
+            (by positivity : (0 : ℝ) ≤ (g : ℝ) ^ 2 * (16 * 2 ^ l))
+          linarith
+      _ = 8 * (2 ^ k) ^ 3 * (θ ^ 2 * (16 * 2 ^ l)) := by rw [hθθ']; ring
+      _ ≤ 8 * (2 ^ k) ^ 3 * (7 * π ^ 2) := mul_le_mul_of_nonneg_left hθb (by positivity)
+  have s3 : 2 * (g : ℝ) ^ 2 * 2 ^ l ≤ 2 ^ k * π ^ 2 := by
+    have h1 : (56 * ((2 : ℝ) ^ k) ^ 2) * (2 * (g : ℝ) ^ 2 * 2 ^ l) ≤
+        (56 * ((2 : ℝ) ^ k) ^ 2) * (2 ^ k * π ^ 2) := by linarith
+    exact le_of_mul_le_mul_left h1 (by positivity)
+  have hG : (2 : ℝ) ≤ g := by exact_mod_cast hg2
+  have hG2 : (4 : ℝ) ≤ (g : ℝ) ^ 2 := by nlinarith
+  have hT' : 4 * 2 ^ k ≤ (2 : ℝ) ^ l := by
+    have e : (2 : ℝ) ^ (k + 2) = 4 * 2 ^ k := by ring
+    linarith
+  have hGT : 4 * (4 * 2 ^ k) ≤ (g : ℝ) ^ 2 * 2 ^ l :=
+    mul_le_mul hG2 hT' (by positivity) (by positivity)
+  have hπ2 : π ^ 2 ≤ 16 := by nlinarith [Real.pi_le_four, Real.pi_pos]
+  have h1 : (2 : ℝ) ^ k * π ^ 2 ≤ 2 ^ k * 16 := mul_le_mul_of_nonneg_left hπ2 (by positivity)
+  have hX : (0 : ℝ) < 2 ^ k := by positivity
+  linarith
+
 /-- **p. 8** (§ 8), for `N = 2`, `n = 7` (**Proposition 2**): if `λ ≥ 7` and Euler's
 `B_λ = ±½` (`2|B| = 2^λ` on the scale of `powPair`), and `i` is the integer nearest to `λΦ/π`
 with `Φ = arctan √7`, then `λ/i` is a convergent of `π/Φ`, with numerator `λ` and
@@ -288,153 +408,63 @@ theorem exists_convergent_eq {l : ℕ} (hl : 7 ≤ l) (hB : 2 * |(powPair 7 1 1 
     ∃ n, (π / Real.arctan √7).convergent n = (l : ℚ) / round (l * Real.arctan √7 / π) ∧
       ((π / Real.arctan √7).convergent n).num = l ∧
       ((π / Real.arctan √7).convergent n).den = round (l * Real.arctan √7 / π) := by
-  obtain ⟨Φ, hΦdef⟩ : ∃ Φ, Φ = Real.arctan √7 := ⟨_, rfl⟩
-  rw [← hΦdef]
-  obtain ⟨i, hidef⟩ : ∃ i : ℤ, i = round ((l : ℝ) * Φ / π) := ⟨_, rfl⟩
+  obtain ⟨i, hidef⟩ : ∃ i : ℤ, i = round ((l : ℝ) * Real.arctan √7 / π) := ⟨_, rfl⟩
   rw [← hidef]
   have hπ := Real.pi_pos
-  have hΦ3 : π / 3 < Φ := by rw [hΦdef]; exact pi_div_three_lt_arctan
-  have hΦ : 0 < Φ := by linarith
+  have hΦ3 := pi_div_three_lt_arctan
+  have hΦ : 0 < Real.arctan √7 := by linarith
   have hlR : (7 : ℝ) ≤ l := by exact_mod_cast hl
   -- `i` is the integer nearest to `λΦ/π`
-  have hr := abs_sub_round ((l : ℝ) * Φ / π)
+  have hr := abs_sub_round ((l : ℝ) * Real.arctan √7 / π)
   rw [← hidef] at hr
   obtain ⟨hr1, hr2⟩ := abs_le.mp hr
-  have hu : (l : ℝ) * Φ ≤ (1 / 2 + i) * π := by rw [← div_le_iff₀ hπ]; linarith
-  have hd : (i - 1 / 2) * π ≤ (l : ℝ) * Φ := by rw [← le_div_iff₀ hπ]; linarith
-  have h7Φ : 7 * Φ ≤ (l : ℝ) * Φ := mul_le_mul_of_nonneg_right hlR hΦ.le
+  have hu : (l : ℝ) * Real.arctan √7 ≤ (1 / 2 + i) * π := by
+    rw [← div_le_iff₀ hπ]
+    linarith
+  have hd : (i - 1 / 2) * π ≤ (l : ℝ) * Real.arctan √7 := by
+    rw [← le_div_iff₀ hπ]
+    linarith
+  have h7Φ : 7 * Real.arctan √7 ≤ (l : ℝ) * Real.arctan √7 :=
+    mul_le_mul_of_nonneg_right hlR hΦ.le
   have hi0 : (0 : ℝ) < i := by
     by_contra hneg
-    push_neg at hneg
-    have : (i : ℝ) * π ≤ 0 * π := mul_le_mul_of_nonneg_right hneg hπ.le
+    have this : (i : ℝ) * π ≤ 0 * π := mul_le_mul_of_nonneg_right (not_lt.mp hneg) hπ.le
     linarith
   have hiZ : 0 < i := by exact_mod_cast hi0
   obtain ⟨n, hn⟩ : ∃ n : ℕ, (n : ℤ) = i := ⟨i.natAbs, Int.natAbs_of_nonneg hiZ.le⟩
   have hnR : (n : ℝ) = i := by rw [← hn, Int.cast_natCast]
-  obtain ⟨θ, hθ⟩ : ∃ θ : ℝ, θ = l * Φ - n * π := ⟨_, rfl⟩
-  have hθ1 : -(π / 2) ≤ θ := by rw [hθ, hnR]; linarith
-  have hθ2 : θ ≤ π / 2 := by rw [hθ, hnR]; linarith
+  have hθ1 : -(π / 2) ≤ l * Real.arctan √7 - n * π := by rw [hnR]; linarith
+  have hθ2 : l * Real.arctan √7 - n * π ≤ π / 2 := by rw [hnR]; linarith
   have hJ := four_mul_sq_le hθ1 hθ2
-  -- `sin² θ = 7 / 2^(λ+2)`
-  have hsq := sq_snd_mul_seven l n
-  rw [← hΦdef, ← hθ] at hsq
-  have hBZ : (powPair 7 1 1 l).2 ^ 2 * 4 = ((2 : ℤ) ^ l) ^ 2 := by
-    rw [← hB, mul_pow, sq_abs]
-    ring
-  have hBR : ((powPair 7 1 1 l).2 : ℝ) ^ 2 * 4 = ((2 : ℝ) ^ l) ^ 2 := by exact_mod_cast hBZ
-  have h8 : (8 : ℝ) ^ l = ((2 : ℝ) ^ l) ^ 3 := by
-    rw [← pow_mul, mul_comm, pow_mul]
-    norm_num
-  have hsθ : 4 * 2 ^ l * Real.sin θ ^ 2 = 7 := by
-    have h0 : ((2 : ℝ) ^ l) ^ 2 * (4 * 2 ^ l * Real.sin θ ^ 2 - 7) = 0 := by
-      linear_combination (-4) * hsq + 7 * hBR - 4 * Real.sin θ ^ 2 * h8
-    have hne : ((2 : ℝ) ^ l) ^ 2 ≠ 0 := by positivity
-    have h1 := (mul_eq_zero.mp h0).resolve_left hne
-    linarith
+  have hsθ := four_mul_two_pow_mul_sin_sq hB n
+  have h5 := two_mul_abs_lt hl hi0 hd hJ hsθ
   -- Legendre's criterion: `|π/Φ − λ/i| < 1/(2i²)`
-  have hineq : 7 * ((l : ℝ) + 3 / 2) ^ 2 < 4 * 2 ^ l := by
-    have h := seven_mul_sq_lt_two_pow hl
-    have hR : (7 : ℝ) * (2 * l + 3) ^ 2 < 2 ^ (l + 4) := by exact_mod_cast h
-    have e : (2 : ℝ) ^ (l + 4) = 16 * 2 ^ l := by ring
-    nlinarith
-  have hmain : 7 * (π * i) ^ 2 < Φ ^ 2 * (4 * 2 ^ l) := by
-    have h1 : 0 ≤ π * i := mul_nonneg hπ.le hi0.le
-    have h2 : π * i ≤ Φ * (l + 3 / 2) := by linarith
-    have h3 := mul_self_le_mul_self h1 h2
-    calc 7 * (π * i) ^ 2 ≤ 7 * (Φ * (l + 3 / 2)) ^ 2 := by nlinarith
-      _ = Φ ^ 2 * (7 * ((l : ℝ) + 3 / 2) ^ 2) := by ring
-      _ < Φ ^ 2 * (4 * 2 ^ l) := mul_lt_mul_of_pos_left hineq (pow_pos hΦ 2)
-  have h3 : (i : ℝ) ^ 2 * π ^ 2 * Real.sin θ ^ 2 < Φ ^ 2 := by
-    have hY : (0 : ℝ) ≤ 4 * 2 ^ l := by positivity
-    have : (i : ℝ) ^ 2 * π ^ 2 * Real.sin θ ^ 2 * (4 * 2 ^ l) < Φ ^ 2 * (4 * 2 ^ l) := by
-      calc (i : ℝ) ^ 2 * π ^ 2 * Real.sin θ ^ 2 * (4 * 2 ^ l) = 7 * (π * i) ^ 2 := by
-            linear_combination ((i : ℝ) ^ 2 * π ^ 2) * hsθ
-        _ < Φ ^ 2 * (4 * 2 ^ l) := hmain
-    exact lt_of_mul_lt_mul_right this hY
-  have h4 : (2 * i * |θ|) ^ 2 ≤ (i : ℝ) ^ 2 * π ^ 2 * Real.sin θ ^ 2 := by
-    have := mul_le_mul_of_nonneg_left hJ (sq_nonneg (i : ℝ))
-    rw [mul_pow, sq_abs]
-    nlinarith
-  have h5 : 2 * i * |θ| < Φ := by nlinarith [abs_nonneg θ]
-  have hE : |π / Φ - l / i| * (i * Φ) = |θ| := by
-    have e : (π / Φ - l / i) * (i * Φ) = -θ := by
-      calc (π / Φ - l / i) * (i * Φ) = π / Φ * Φ * i - l / i * i * Φ := by ring
-        _ = π * i - l * Φ := by rw [div_mul_cancel₀ _ hΦ.ne', div_mul_cancel₀ _ hi0.ne']
-        _ = -θ := by rw [hθ, hnR]; ring
+  have hE : |π / Real.arctan √7 - l / i| * (i * Real.arctan √7) =
+      |l * Real.arctan √7 - n * π| := by
+    have e : (π / Real.arctan √7 - l / i) * (i * Real.arctan √7) =
+        -(l * Real.arctan √7 - n * π) := by
+      calc (π / Real.arctan √7 - l / i) * (i * Real.arctan √7)
+          = π / Real.arctan √7 * Real.arctan √7 * i - l / i * i * Real.arctan √7 := by ring
+        _ = π * i - l * Real.arctan √7 := by
+          rw [div_mul_cancel₀ _ hΦ.ne', div_mul_cancel₀ _ hi0.ne']
+        _ = -(l * Real.arctan √7 - n * π) := by rw [hnR]; ring
     rw [← abs_of_pos (mul_pos hi0 hΦ), ← abs_mul, e, abs_neg]
-  have hleg : |π / Φ - l / i| < 1 / (2 * (i : ℝ) ^ 2) := by
+  have hleg : |π / Real.arctan √7 - l / i| < 1 / (2 * (i : ℝ) ^ 2) := by
     rw [lt_div_iff₀ (mul_pos two_pos (pow_pos hi0 2))]
-    have : |π / Φ - l / i| * (2 * i ^ 2) * Φ < 1 * Φ := by
-      calc |π / Φ - l / i| * (2 * i ^ 2) * Φ = 2 * i * (|π / Φ - l / i| * (i * Φ)) := by ring
-        _ = 2 * i * |θ| := by rw [hE]
-        _ < Φ := h5
-        _ = 1 * Φ := (one_mul Φ).symm
+    have : |π / Real.arctan √7 - l / i| * (2 * i ^ 2) * Real.arctan √7 <
+        1 * Real.arctan √7 := by
+      calc |π / Real.arctan √7 - l / i| * (2 * i ^ 2) * Real.arctan √7
+          = 2 * i * (|π / Real.arctan √7 - l / i| * (i * Real.arctan √7)) := by ring
+        _ = 2 * i * |l * Real.arctan √7 - n * π| := by rw [hE]
+        _ < Real.arctan √7 := h5
+        _ = 1 * Real.arctan √7 := (one_mul _).symm
     exact lt_of_mul_lt_mul_right this hΦ.le
-  -- the fraction `λ/i` is reduced, because `|2B_μ| ≥ 1` for every `μ ≥ 1`
+  -- the fraction `λ/i` is reduced
   have hcop : Nat.Coprime l n := by
-    by_contra hg
-    have hg2 : 2 ≤ Nat.gcd l n := by
-      have h0 := Nat.gcd_pos_of_pos_left n (by omega : 0 < l)
-      have h1 : Nat.gcd l n ≠ 1 := hg
-      omega
-    obtain ⟨p, hp⟩ := Nat.gcd_dvd_left l n
-    obtain ⟨q, hq⟩ := Nat.gcd_dvd_right l n
-    generalize Nat.gcd l n = g at hg2 hp hq
-    rcases Nat.eq_zero_or_pos p with rfl | hp0
-    · rw [mul_zero] at hp
-      omega
-    obtain ⟨k, rfl⟩ : ∃ k, p = k + 1 := ⟨p - 1, by omega⟩
-    have hlk : k + 2 ≤ l := by nlinarith [Nat.mul_le_mul hg2 (le_refl (k + 1))]
-    have hT : (2 : ℝ) ^ (k + 2) ≤ 2 ^ l := by
-      exact_mod_cast Nat.pow_le_pow_right (n := 2) (by norm_num) hlk
-    have hlR' : (l : ℝ) = g * ((k + 1 : ℕ) : ℝ) := by exact_mod_cast hp
-    have hnR' : (n : ℝ) = g * q := by exact_mod_cast hq
-    obtain ⟨θ', hθ'⟩ : ∃ t : ℝ, t = ((k + 1 : ℕ) : ℝ) * Φ - q * π := ⟨_, rfl⟩
-    have hθθ' : θ = g * θ' := by rw [hθ, hθ', hlR', hnR']; ring
-    have hsq2 := sq_snd_mul_seven (k + 1) q
-    rw [← hΦdef, ← hθ'] at hsq2
-    have hlow : (4 : ℝ) ^ k ≤ ((powPair 7 1 1 (k + 1)).2 : ℝ) ^ 2 := by
-      exact_mod_cast four_pow_le_sq k
-    have hsin : Real.sin θ' ^ 2 ≤ θ' ^ 2 := Real.sin_sq_le_sq
-    have hθb : θ ^ 2 * (16 * 2 ^ l) ≤ 7 * π ^ 2 := by
-      have h1 := mul_le_mul_of_nonneg_left hJ (by positivity : (0 : ℝ) ≤ 4 * 2 ^ l)
-      have h2 : 4 * 2 ^ l * Real.sin θ ^ 2 * π ^ 2 = 7 * π ^ 2 := by rw [hsθ]
-      linarith
-    have h4k : (4 : ℝ) ^ k = (2 ^ k) ^ 2 := by
-      rw [← pow_mul, mul_comm, pow_mul]
-      norm_num
-    have h8k : (8 : ℝ) ^ k = (2 ^ k) ^ 3 := by
-      rw [← pow_mul, mul_comm, pow_mul]
-      norm_num
-    have e3 : (8 : ℝ) ^ (k + 1) * θ' ^ 2 = 8 * (2 ^ k) ^ 3 * θ' ^ 2 := by
-      rw [← h8k]
-      ring
-    have s1 : (7 : ℝ) * (2 ^ k) ^ 2 ≤ 8 * (2 ^ k) ^ 3 * θ' ^ 2 := by
-      have h1 := mul_le_mul_of_nonneg_left hsin (by positivity : (0 : ℝ) ≤ 8 ^ (k + 1))
-      linarith
-    have s2 : (7 : ℝ) * (2 ^ k) ^ 2 * (g : ℝ) ^ 2 * (16 * 2 ^ l) ≤
-        8 * (2 ^ k) ^ 3 * (7 * π ^ 2) := by
-      calc (7 : ℝ) * (2 ^ k) ^ 2 * (g : ℝ) ^ 2 * (16 * 2 ^ l)
-          ≤ 8 * (2 ^ k) ^ 3 * θ' ^ 2 * ((g : ℝ) ^ 2 * (16 * 2 ^ l)) := by
-            have h1 := mul_le_mul_of_nonneg_right s1
-              (by positivity : (0 : ℝ) ≤ (g : ℝ) ^ 2 * (16 * 2 ^ l))
-            linarith
-        _ = 8 * (2 ^ k) ^ 3 * (θ ^ 2 * (16 * 2 ^ l)) := by rw [hθθ']; ring
-        _ ≤ 8 * (2 ^ k) ^ 3 * (7 * π ^ 2) := mul_le_mul_of_nonneg_left hθb (by positivity)
-    have s3 : 2 * (g : ℝ) ^ 2 * 2 ^ l ≤ 2 ^ k * π ^ 2 := by
-      have h1 : (56 * ((2 : ℝ) ^ k) ^ 2) * (2 * (g : ℝ) ^ 2 * 2 ^ l) ≤
-          (56 * ((2 : ℝ) ^ k) ^ 2) * (2 ^ k * π ^ 2) := by linarith
-      exact le_of_mul_le_mul_left h1 (by positivity)
-    have hG : (2 : ℝ) ≤ g := by exact_mod_cast hg2
-    have hG2 : (4 : ℝ) ≤ (g : ℝ) ^ 2 := by nlinarith
-    have hT' : 4 * 2 ^ k ≤ (2 : ℝ) ^ l := by
-      have e : (2 : ℝ) ^ (k + 2) = 4 * 2 ^ k := by ring
-      linarith
-    have hGT : 4 * (4 * 2 ^ k) ≤ (g : ℝ) ^ 2 * 2 ^ l :=
-      mul_le_mul hG2 hT' (by positivity) (by positivity)
-    have hπ2 : π ^ 2 ≤ 16 := by nlinarith [Real.pi_le_four]
-    have h1 : (2 : ℝ) ^ k * π ^ 2 ≤ 2 ^ k * 16 := mul_le_mul_of_nonneg_left hπ2 (by positivity)
-    have hX : (0 : ℝ) < 2 ^ k := by positivity
+    refine coprime_of_sq_le (by omega) ?_
+    have h1 := mul_le_mul_of_nonneg_left hJ (by positivity : (0 : ℝ) ≤ 4 * 2 ^ l)
+    have h2 : 4 * 2 ^ l * Real.sin (l * Real.arctan √7 - n * π) ^ 2 * π ^ 2 = 7 * π ^ 2 := by
+      rw [hsθ]
     linarith
   have hcop' : (l : ℤ).natAbs.Coprime i.natAbs := by
     rw [← hn]
@@ -442,8 +472,8 @@ theorem exists_convergent_eq {l : ℕ} (hl : 7 ≤ l) (hB : 2 * |(powPair 7 1 1 
   have hnum := Rat.num_div_eq_of_coprime hiZ hcop'
   have hden := Rat.den_div_eq_of_coprime hiZ hcop'
   have hdenR : ((((l : ℤ) : ℚ) / (i : ℚ)).den : ℝ) = i := by exact_mod_cast hden
-  obtain ⟨N, hN⟩ := Real.exists_rat_eq_convergent (ξ := π / Φ) (q := ((l : ℤ) : ℚ) / (i : ℚ))
-    (by rw [hdenR]; exact_mod_cast hleg)
+  obtain ⟨N, hN⟩ := Real.exists_rat_eq_convergent (ξ := π / Real.arctan √7)
+    (q := ((l : ℤ) : ℚ) / (i : ℚ)) (by rw [hdenR]; exact_mod_cast hleg)
   refine ⟨N, ?_, ?_, ?_⟩
   · rw [← hN, Int.cast_natCast]
   · rw [← hN]
