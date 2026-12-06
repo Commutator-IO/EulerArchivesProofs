@@ -140,7 +140,8 @@ theorem first_terms :
     ∑ k ∈ range 5,
         ((-1) ^ k * (X ^ pentagonal (-(k : ℤ)) - X ^ pentagonal ((k : ℤ) + 1)) : ℤ⟦X⟧) =
       1 - X - X ^ 2 + X ^ 5 + X ^ 7 - X ^ 12 - X ^ 15 + X ^ 22 + X ^ 26 - X ^ 35 := by
-  simp [sum_range_succ, pentagonal_def] <;> ring
+  simp [sum_range_succ, pentagonal_def]
+  ring
 
 /-- The generalised pentagonal number `k(3k − 1)/2`, as Mathlib's `pentagonal`, written out here
 so that the kernel can compute it. -/
