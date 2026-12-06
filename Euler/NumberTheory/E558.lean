@@ -17,29 +17,30 @@ Leonhard Euler, « Proposita quacunque progressione ab vnitate incipiente, quaer
 terminos ad minimum addi oporteat, vt omnes numeri producantur », Opuscula analytica 1 (1783),
 pp. 296–309.
 
-**What the pages state.** For a progression `1, A, B, C, …`, `Θ` is the least number of its
-terms (repetitions allowed) whose sums make every number. Page 296: every number is a sum of four
-squares or fewer (Fermat, Bachet, Lagrange). Page 297: Béguelin's table: for the series whose
-terms are `1, (n + a)/1, (n + 1)(n + 2a)/1·2, (n + 1)(n + 2)(n + 3a)/1·2·3, …` (the polygonal
-numbers for `n = 2`, their repeated sums for `n > 2`), `Θ = a + 2n − 2`; the six rows of the table
-for `n = 1, …, 6`. Page 298, §. 1: `Θ ≥ A − 1`. Pages 298–300, §§. 2–4: if `B` exceeds `nA − 1`,
-the number `nA − 1` needs `A + n − 2` terms (`2A − 1` needs `A`). Pages 300–303, §§. 4–9: the
-step-by-step bounds for `Θ` as more terms are admitted. Page 303, §. 10: the rule `Θ = a + 2n − 2`
-again, and Béguelin's rule `Θ = a + n − 1` for a series of order `n` whose differences start at
+**What the pages state.** For a progression `1, A, B, C, …`, `Θ` is the least number of its terms
+(repetitions allowed) whose sums make every number. Page 296: every number is a sum of four squares
+or fewer (Fermat, Bachet, Lagrange). Pages 296–297: Béguelin's table, as Euler reports it: for the
+series whose terms are `1, (n + a)/1, (n + 1)(n + 2a)/1·2, (n + 1)(n + 2)(n + 3a)/1·2·3, …` (the
+polygonal numbers for `n = 2`, their repeated sums for `n > 2`), `Θ = a + 2n − 2` (Béguelin's rule);
+the six rows of the table for `n = 1, …, 6`. Page 298, §. 1: `Θ ≥ A − 1`. Pages 298–300, §§. 2–4: if
+`B` exceeds `nA − 1`, the number `nA − 1` needs `A + n − 2` terms (`2A − 1` needs `A`). Pages
+300–303, §§. 4–9: the step-by-step bounds for `Θ` as more terms are admitted. Page 303, §. 10: Euler
+takes Béguelin's rule `Θ = a + 2n − 2` as certain (« de qua adfirmare possumus »), and reports
+Béguelin's broader rule `Θ = a + n − 1` for a series of order `n` whose differences start at
 `a, b, …, i`. Page 304, §. 11: for `1, 2, 4, 7, 11, 16, 22, 29, …` the rule gives `2`, but three
 terms are needed; Béguelin adds `i/a`, which gives `3`. Page 305, §. 12: the series
 `1, 1 + a, 1 + 2a + b, 1 + 3a + 3b, …`; for `a = 1`, `b = 100`, the series
 `1, 2, 103, 304, 605, 1006, 1507, 2108, 2810`, up to `103` `Θ = 51`, up to `304` `Θ = 52`, up to
 `605` `Θ = 53`, still `53` beyond `1006`, against `102` by the rule. Page 306, §. 13: the table of
 `Θ` for `a = 1`, `b = 1, …, 10` (`3, 4, 4, 5, 5, 6, 6, 7, 7, 8`), whence `Θ = 3 + b/2`. Pages
-306–307, §. 14: the same for `a = 2` (`3, 4, 4, 5, 5, 5, 5, 6, 6, 7`), and `Θ = 37` for
-`b = 100`. Pages 307–308, §§. 15–17: the third order `1, 1 + a, 1 + 2a + b, 1 + 3a + 3b + c, …`;
-for `a = 2`, `b = 6`, `c = 1` (`1, 3, 11, 26, 49, …`) the rule gives `4` but `21` needs `5`
-terms; for `a = 2`, `b = 1`, `c = 10` (`1, 3, 6, 20, 55, 121, 228`) the rule gives `9`, but `Θ` is
-« not above `6` ». Page 309, §. 19: up to `2ⁿ` in the double progression `Θ = n` (`Θ = 5` up to
-`2⁵`), up to `3ⁿ` in the triple `Θ = 2n`, up to `mⁿ` `Θ = (m − 1)n`; in Wallis's
-`1, 2, 6, 24, 120, …` `Θ = 3` up to `6`, `6` up to `24`, `n(n − 1)/2` up to `n!`; §. 20: in
-`1, 2, 3, 5, 8, 13, 21, 34, 55`, up to the term of index `n`, `Θ = n/2`, rounded up.
+306–307, §. 14: the same for `a = 2` (`3, 4, 4, 5, 5, 5, 5, 6, 6, 7`), and `Θ = 37` for `b = 100`.
+Pages 307–308, §§. 15–17: the third order `1, 1 + a, 1 + 2a + b, 1 + 3a + 3b + c, …`; for `a = 2`,
+`b = 6`, `c = 1` (`1, 3, 11, 26, 49, …`) the rule gives `4` but `21` needs `5` terms; for `a = 2`,
+`b = 1`, `c = 10` (`1, 3, 6, 20, 55, 121, 228`) the rule gives `9`, but `Θ` is « not above `6` ».
+Page 309, §. 19: up to `2ⁿ` in the double progression `Θ = n` (`Θ = 5` up to `2⁵`), up to `3ⁿ` in
+the triple `Θ = 2n`, up to `mⁿ` `Θ = (m − 1)n`; in Wallis's `1, 2, 6, 24, 120, …` `Θ = 3` up to `6`,
+`6` up to `24`, `n(n − 1)/2` up to `n!`; §. 20: in `1, 2, 3, 5, 8, 13, 21, 34, 55`, up to the term
+of index `n`, `Θ = n/2`, rounded up.
 
 **What this file proves.** `Rep a k n`: `n` is a sum of at most `k` terms `a i`;
 `Suffices a k`: every number is (`Θ ≤ k`); `ThetaUpTo a X v`: every number up to `X` is a sum of
@@ -58,9 +59,11 @@ tables; `Θ` up to `200` for every row; `Θ = 37` up to `1011` for `a = 2`, `b =
 `6`, `24`, `120`; the Fibonacci values `3`, `4`, `4` up to `21`, `34`, `55`.
 
 **Where they differ.**
-* p. 297 and p. 303 (§. 10): the rule `Θ = a + 2n − 2` fails for `n = 3`, `a = 3`
-  (`1, 6, 18, 40, 75, …`: `35` needs `8` terms, not `7`) and for `n = 4`, `a = 1`
-  (`1, 5, 15, 35, 70, …`: `64` needs `8`): `figurate_rule_fails`.
+* p. 297 and p. 303 (§. 10): the rule `Θ = a + 2n − 2` is Béguelin's, which Euler repeats as
+  certain in §. 10; it fails for `n = 3`, `a = 3` (`1, 6, 18, 40, 75, …`: `35` needs `8` terms,
+  not `7`) and for `n = 4`, `a = 1` (`1, 5, 15, 35, 70, …`: `64` needs `8`):
+  `figurate_rule_fails`. The failure at `64` is already in the literature (Dickson, *History of
+  the Theory of Numbers* II, pp. 13–15).
 * p. 307 (§. 14): three values of the table are Euler's slips: for `b = 6`, `7`, `9` five, five
   and six terms do not suffice (`66`, `23`, `61`; `table_fourteen_misprints`); the true values up
   to `200` are `6`, `6`, `7` (`table_fourteen`).
@@ -322,9 +325,9 @@ theorem figurate_rule_holds :
     thetaUpTo_of_bits (figurate_mono 3 4) (M := 6) (w := 20) (by decide +kernel) (by decide)
       (by decide +kernel)⟩
 
-/-- **p. 297** (and p. 303, §. 10): the rule `Θ = a + 2n − 2` fails for `n = 3`, `a = 3`
-(`1, 6, 18, 40, 75, …`: `35` is not a sum of `7` terms) and for `n = 4`, `a = 1`
-(`1, 5, 15, 35, 70, …`: `64` is not); up to `200`, `Θ = 8` for both. -/
+/-- **p. 297** (and p. 303, §. 10): Béguelin's rule `Θ = a + 2n − 2`, which Euler repeats, fails
+for `n = 3`, `a = 3` (`1, 6, 18, 40, 75, …`: `35` is not a sum of `7` terms) and for `n = 4`,
+`a = 1` (`1, 5, 15, 35, 70, …`: `64` is not); up to `200`, `Θ = 8` for both. -/
 @[euler "E558, 297"]
 theorem figurate_rule_fails :
     ¬ Suffices (figurate 3 3) 7 ∧ ¬ Suffices (figurate 4 1) 7 ∧
