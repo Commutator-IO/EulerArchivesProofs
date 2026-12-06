@@ -92,7 +92,7 @@ is divisible by `p`, i.e. `p ∣ (x + y) ^ p − x ^ p − y ^ p` (in Mathlib's 
 `ZMod p` is additive). -/
 theorem dvd_add_pow_sub_pow_sub_pow (hp : p.Prime) (x y : ℤ) :
     (p : ℤ) ∣ (x + y) ^ p - x ^ p - y ^ p := by
-  haveI := Fact.mk hp
+  have := Fact.mk hp
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
   push_cast
   rw [add_pow_char]

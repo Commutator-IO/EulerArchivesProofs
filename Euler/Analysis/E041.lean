@@ -105,30 +105,24 @@ theorem hasSum_zeta_six : HasSum (fun n : ℕ ↦ (1 : ℝ) / (n : ℝ) ^ 6) (π
   convert hasSum_zeta_nat (by norm_num : (3 : ℕ) ≠ 0) using 1
   simp only [Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub]
   rw [bernoulli_eq_bernoulli'_of_ne_one, bernoulli'_six]
-  · first
-      | (simp [Nat.factorial]; ring)
-      | (norm_num [Nat.factorial]; ring)
-      | norm_num [Nat.factorial]
+  · simp [Nat.factorial]
+    ring
   · decide
 
 theorem hasSum_zeta_eight : HasSum (fun n : ℕ ↦ (1 : ℝ) / (n : ℝ) ^ 8) (π ^ 8 / 9450) := by
   convert hasSum_zeta_nat (by norm_num : (4 : ℕ) ≠ 0) using 1
   simp only [Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub]
   rw [bernoulli_eq_bernoulli'_of_ne_one, bernoulli'_eight]
-  · first
-      | (simp [Nat.factorial]; ring)
-      | (norm_num [Nat.factorial]; ring)
-      | norm_num [Nat.factorial]
+  · simp [Nat.factorial]
+    ring
   · decide
 
 theorem hasSum_zeta_ten : HasSum (fun n : ℕ ↦ (1 : ℝ) / (n : ℝ) ^ 10) (π ^ 10 / 93555) := by
   convert hasSum_zeta_nat (by norm_num : (5 : ℕ) ≠ 0) using 1
   simp only [Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub]
   rw [bernoulli_eq_bernoulli'_of_ne_one, bernoulli'_ten]
-  · first
-      | (simp [Nat.factorial]; ring)
-      | (norm_num [Nat.factorial]; ring)
-      | norm_num [Nat.factorial]
+  · simp [Nat.factorial]
+    ring
   · decide
 
 theorem hasSum_zeta_twelve :
@@ -136,10 +130,8 @@ theorem hasSum_zeta_twelve :
   convert hasSum_zeta_nat (by norm_num : (6 : ℕ) ≠ 0) using 1
   simp only [Nat.reduceAdd, Nat.reduceMul, Nat.reduceSub]
   rw [bernoulli_eq_bernoulli'_of_ne_one, bernoulli'_twelve]
-  · first
-      | (simp [Nat.factorial]; ring)
-      | (norm_num [Nat.factorial]; ring)
-      | norm_num [Nat.factorial]
+  · simp [Nat.factorial]
+    ring
   · decide
 
 /-! ### Euler's sums -/

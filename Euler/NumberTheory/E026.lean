@@ -71,8 +71,7 @@ bar under it). -/
 theorem five_dvd_sq_add_one_iff (a : ℤ) :
     5 ∣ a ^ 2 + 1 ↔ ∃ b, a = 5 * b + 3 ∨ a = 5 * b - 3 := by
   obtain ⟨q, r, hr0, hr5, rfl⟩ : ∃ q r : ℤ, 0 ≤ r ∧ r < 5 ∧ a = 5 * q + r :=
-    ⟨a / 5, a % 5, Int.emod_nonneg a (by norm_num), Int.emod_lt_of_pos a (by norm_num),
-      (Int.ediv_add_emod a 5).symm⟩
+    ⟨a / 5, a % 5, by omega, by omega, by omega⟩
   have key : (5 : ℤ) ∣ (5 * q + r) ^ 2 + 1 ↔ (5 : ℤ) ∣ r ^ 2 + 1 := by
     rw [show (5 * q + r) ^ 2 + 1 = 5 * (5 * q ^ 2 + 2 * q * r) + (r ^ 2 + 1) by ring,
       dvd_add_right (dvd_mul_right _ _)]
@@ -133,43 +132,42 @@ theorem mersenne_divisors :
 
 section Legendre
 
-variable {n : ℕ}
+variable {n : ℕ} [Fact (2 * n + 1).Prime]
 
 /-- Euler's criterion: for `p = 2n + 1` prime, `p ∣ a ^ n − (a / p)`. -/
-theorem dvd_pow_sub_legendreSym (hp : (2 * n + 1).Prime) (a : ℤ) :
+theorem dvd_pow_sub_legendreSym (a : ℤ) :
     (2 * n + 1 : ℤ) ∣ a ^ n - legendreSym (2 * n + 1) a := by
-  haveI := Fact.mk hp
   have h := legendreSym.eq_pow (2 * n + 1) a
   rw [show (2 * n + 1) / 2 = n by omega] at h
   have e : ((2 * n + 1 : ℕ) : ℤ) = 2 * n + 1 := by push_cast; ring
   rw [← e, ← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sub, Int.cast_pow, h, sub_self]
 
-theorem dvd_pow_sub_one_of_legendreSym (hp : (2 * n + 1).Prime) {a : ℤ}
+theorem dvd_pow_sub_one_of_legendreSym {a : ℤ}
     (h : legendreSym (2 * n + 1) a = 1) : (2 * n + 1 : ℤ) ∣ a ^ n - 1 := by
-  have := dvd_pow_sub_legendreSym hp a
+  have := dvd_pow_sub_legendreSym (n := n) a
   rwa [h] at this
 
-theorem dvd_pow_add_one_of_legendreSym (hp : (2 * n + 1).Prime) {a : ℤ}
+theorem dvd_pow_add_one_of_legendreSym {a : ℤ}
     (h : legendreSym (2 * n + 1) a = -1) : (2 * n + 1 : ℤ) ∣ a ^ n + 1 := by
-  have := dvd_pow_sub_legendreSym hp a
+  have := dvd_pow_sub_legendreSym (n := n) a
   rwa [h, sub_neg_eq_add] at this
 
-theorem dvd_pow_add_pow_of_legendreSym (hp : (2 * n + 1).Prime) {a b : ℤ}
+theorem dvd_pow_add_pow_of_legendreSym {a b : ℤ}
     (h : legendreSym (2 * n + 1) a + legendreSym (2 * n + 1) b = 0) :
     (2 * n + 1 : ℤ) ∣ a ^ n + b ^ n := by
-  have h1 := dvd_pow_sub_legendreSym hp a
-  have h2 := dvd_pow_sub_legendreSym hp b
+  have h1 := dvd_pow_sub_legendreSym (n := n) a
+  have h2 := dvd_pow_sub_legendreSym (n := n) b
   have e : a ^ n + b ^ n = (a ^ n - legendreSym (2 * n + 1) a) +
       (b ^ n - legendreSym (2 * n + 1) b) +
       (legendreSym (2 * n + 1) a + legendreSym (2 * n + 1) b) := by ring
   rw [e, h, add_zero]
   exact dvd_add h1 h2
 
-theorem dvd_pow_sub_pow_of_legendreSym (hp : (2 * n + 1).Prime) {a b : ℤ}
+theorem dvd_pow_sub_pow_of_legendreSym {a b : ℤ}
     (h : legendreSym (2 * n + 1) a - legendreSym (2 * n + 1) b = 0) :
     (2 * n + 1 : ℤ) ∣ a ^ n - b ^ n := by
-  have h1 := dvd_pow_sub_legendreSym hp a
-  have h2 := dvd_pow_sub_legendreSym hp b
+  have h1 := dvd_pow_sub_legendreSym (n := n) a
+  have h2 := dvd_pow_sub_legendreSym (n := n) b
   have e : a ^ n - b ^ n = (a ^ n - legendreSym (2 * n + 1) a) -
       (b ^ n - legendreSym (2 * n + 1) b) +
       (legendreSym (2 * n + 1) a - legendreSym (2 * n + 1) b) := by ring
@@ -177,24 +175,20 @@ theorem dvd_pow_sub_pow_of_legendreSym (hp : (2 * n + 1).Prime) {a b : ℤ}
   exact dvd_sub h1 h2
 
 /-- `(2/p) = 1` for `p = 2n + 1` prime with `n ≡ 0, 3 mod 4`, i.e. `p ≡ 1, 7 mod 8`. -/
-theorem legendreSym_two_eq_one (hp : (2 * n + 1).Prime) (h : n % 4 = 0 ∨ n % 4 = 3) :
+theorem legendreSym_two_eq_one (h : n % 4 = 0 ∨ n % 4 = 3) :
     legendreSym (2 * n + 1) 2 = 1 := by
-  haveI := Fact.mk hp
   rw [legendreSym.at_two (p := 2 * n + 1) (by omega), ZMod.χ₈_nat_eq_if_mod_eight,
     if_neg (by omega), if_pos (by omega)]
 
 /-- `(2/p) = −1` for `p = 2n + 1` prime with `n ≡ 1, 2 mod 4`, i.e. `p ≡ 3, 5 mod 8`. -/
-theorem legendreSym_two_eq_neg_one (hp : (2 * n + 1).Prime) (h : n % 4 = 1 ∨ n % 4 = 2) :
+theorem legendreSym_two_eq_neg_one (h : n % 4 = 1 ∨ n % 4 = 2) :
     legendreSym (2 * n + 1) 2 = -1 := by
-  haveI := Fact.mk hp
   rw [legendreSym.at_two (p := 2 * n + 1) (by omega), ZMod.χ₈_nat_eq_if_mod_eight,
     if_neg (by omega), if_neg (by omega)]
 
 /-- Quadratic reciprocity for `3`: `(3/p) = (−1) ^ n (p/3)` for `p = 2n + 1` prime. -/
-theorem legendreSym_three (hp : (2 * n + 1).Prime) :
+theorem legendreSym_three :
     legendreSym (2 * n + 1) 3 = (-1) ^ n * legendreSym 3 ((2 * n + 1 : ℕ) : ℤ) := by
-  haveI := Fact.mk hp
-  haveI := Nat.fact_prime_three
   have h := legendreSym.quadratic_reciprocity' (p := 3) (q := 2 * n + 1) (by decide)
     (by omega)
   have e : 3 / 2 * ((2 * n + 1) / 2) = n := by
@@ -203,21 +197,19 @@ theorem legendreSym_three (hp : (2 * n + 1).Prime) :
   exact h
 
 theorem legendreSym_three_of_emod_one {x : ℤ} (h : x % 3 = 1) : legendreSym 3 x = 1 := by
-  haveI := Nat.fact_prime_three
   have h' : x % ((3 : ℕ) : ℤ) = 1 := by exact_mod_cast h
   rw [legendreSym.mod 3 x, h', legendreSym.at_one]
 
 theorem legendreSym_three_of_emod_two {x : ℤ} (h : x % 3 = 2) : legendreSym 3 x = -1 := by
-  haveI := Nat.fact_prime_three
   have h' : x % ((3 : ℕ) : ℤ) = 2 := by exact_mod_cast h
   rw [legendreSym.mod 3 x, h', legendreSym.at_two (p := 3) (by decide),
     ZMod.χ₈_nat_eq_if_mod_eight]
   first | decide | norm_num
 
 /-- `(3/p) = 1` for `p = 2n + 1` prime with `n ≡ 0, 5 mod 6`, i.e. `p ≡ ±1 mod 12`. -/
-theorem legendreSym_three_eq_one (hp : (2 * n + 1).Prime) (h : n % 6 = 0 ∨ n % 6 = 5) :
+theorem legendreSym_three_eq_one (h : n % 6 = 0 ∨ n % 6 = 5) :
     legendreSym (2 * n + 1) 3 = 1 := by
-  rw [legendreSym_three hp]
+  rw [legendreSym_three (n := n)]
   rcases h with h | h
   · have he : Even n := ⟨n / 2, by omega⟩
     have h3 : ((2 * n + 1 : ℕ) : ℤ) % 3 = 1 := by push_cast; omega
@@ -228,9 +220,9 @@ theorem legendreSym_three_eq_one (hp : (2 * n + 1).Prime) (h : n % 6 = 0 ∨ n %
     norm_num
 
 /-- `(3/p) = −1` for `p = 2n + 1` prime with `n ≡ 2, 3 mod 6`, i.e. `p ≡ ±5 mod 12`. -/
-theorem legendreSym_three_eq_neg_one (hp : (2 * n + 1).Prime) (h : n % 6 = 2 ∨ n % 6 = 3) :
+theorem legendreSym_three_eq_neg_one (h : n % 6 = 2 ∨ n % 6 = 3) :
     legendreSym (2 * n + 1) 3 = -1 := by
-  rw [legendreSym_three hp]
+  rw [legendreSym_three (n := n)]
   rcases h with h | h
   · have he : Even n := ⟨n / 2, by omega⟩
     have h3 : ((2 * n + 1 : ℕ) : ℤ) % 3 = 2 := by push_cast; omega
@@ -239,10 +231,47 @@ theorem legendreSym_three_eq_neg_one (hp : (2 * n + 1).Prime) (h : n % 6 = 2 ∨
     have h3 : ((2 * n + 1 : ℕ) : ℤ) % 3 = 1 := by push_cast; omega
     rw [ho.neg_one_pow, legendreSym_three_of_emod_one h3, mul_one]
 
-theorem legendreSym_six (hp : (2 * n + 1).Prime) :
+theorem legendreSym_six :
     legendreSym (2 * n + 1) 6 = legendreSym (2 * n + 1) 2 * legendreSym (2 * n + 1) 3 := by
-  haveI := Fact.mk hp
   rw [show (6 : ℤ) = 2 * 3 by norm_num, legendreSym.mul]
+
+/-- `(6/p) = −1` and `(3/p) = −(2/p)` for `p = 2n + 1` prime and `n ≡ 3, 5, 6, 8 mod 12`. -/
+theorem legendreSym_of_mod_twelve_add
+    (h : n % 12 = 3 ∨ n % 12 = 5 ∨ n % 12 = 6 ∨ n % 12 = 8) :
+    legendreSym (2 * n + 1) 3 + legendreSym (2 * n + 1) 2 = 0 ∧
+      legendreSym (2 * n + 1) 6 = -1 := by
+  rw [legendreSym_six (n := n)]
+  rcases h with h | h | h | h
+  · rw [legendreSym_three_eq_neg_one (n := n) (by omega),
+      legendreSym_two_eq_one (n := n) (by omega)]
+    norm_num
+  · rw [legendreSym_three_eq_one (n := n) (by omega),
+      legendreSym_two_eq_neg_one (n := n) (by omega)]
+    norm_num
+  · rw [legendreSym_three_eq_one (n := n) (by omega),
+      legendreSym_two_eq_neg_one (n := n) (by omega)]
+    norm_num
+  · rw [legendreSym_three_eq_neg_one (n := n) (by omega),
+      legendreSym_two_eq_one (n := n) (by omega)]
+    norm_num
+
+/-- `(6/p) = 1` and `(3/p) = (2/p)` for `p = 2n + 1` prime and `n ≡ 0, 2, 9, 11 mod 12`. -/
+theorem legendreSym_of_mod_twelve_sub
+    (h : n % 12 = 0 ∨ n % 12 = 2 ∨ n % 12 = 9 ∨ n % 12 = 11) :
+    legendreSym (2 * n + 1) 3 - legendreSym (2 * n + 1) 2 = 0 ∧
+      legendreSym (2 * n + 1) 6 = 1 := by
+  rw [legendreSym_six (n := n)]
+  rcases h with h | h | h | h
+  · rw [legendreSym_three_eq_one (n := n) (by omega), legendreSym_two_eq_one (n := n) (by omega)]
+    norm_num
+  · rw [legendreSym_three_eq_neg_one (n := n) (by omega),
+      legendreSym_two_eq_neg_one (n := n) (by omega)]
+    norm_num
+  · rw [legendreSym_three_eq_neg_one (n := n) (by omega),
+      legendreSym_two_eq_neg_one (n := n) (by omega)]
+    norm_num
+  · rw [legendreSym_three_eq_one (n := n) (by omega), legendreSym_two_eq_one (n := n) (by omega)]
+    norm_num
 
 end Legendre
 
@@ -251,14 +280,16 @@ end Legendre
 /-- `2m + 1`, when prime, divides `2 ^ m + 1` if `m = 4p + 1` or `m = 4p + 2`. -/
 @[euler "E26, 106"]
 theorem dvd_two_pow_add_one {m : ℕ} (hp : (2 * m + 1).Prime) (h : m % 4 = 1 ∨ m % 4 = 2) :
-    (2 * m + 1 : ℤ) ∣ 2 ^ m + 1 :=
-  dvd_pow_add_one_of_legendreSym hp (legendreSym_two_eq_neg_one hp h)
+    (2 * m + 1 : ℤ) ∣ 2 ^ m + 1 := by
+  have := Fact.mk hp
+  exact dvd_pow_add_one_of_legendreSym (legendreSym_two_eq_neg_one h)
 
 /-- `2m + 1`, when prime, divides `2 ^ m − 1` if `m = 4p` or `m = 4p − 1`. -/
 @[euler "E26, 106"]
 theorem dvd_two_pow_sub_one {m : ℕ} (hp : (2 * m + 1).Prime) (h : m % 4 = 0 ∨ m % 4 = 3) :
-    (2 * m + 1 : ℤ) ∣ 2 ^ m - 1 :=
-  dvd_pow_sub_one_of_legendreSym hp (legendreSym_two_eq_one hp h)
+    (2 * m + 1 : ℤ) ∣ 2 ^ m - 1 := by
+  have := Fact.mk hp
+  exact dvd_pow_sub_one_of_legendreSym (legendreSym_two_eq_one h)
 
 /-! ### Page 105: the theorem on `n = 4m − 1` -/
 
@@ -305,8 +336,8 @@ theorem not_perfect_two_pow_forty_mul : ¬ (2 ^ 40 * (2 ^ 41 - 1)).Perfect := by
     Nat.Coprime.sum_divisors_mul (by norm_num)] at h
   have h2 : ∑ d ∈ (2 ^ 40).divisors, d = 2 ^ 41 - 1 := by
     rw [← ArithmeticFunction.sigma_one_apply,
-      ArithmeticFunction.sigma_one_apply_prime_pow Nat.prime_two, Nat.geomSum_eq le_rfl] <;>
-      norm_num
+      ArithmeticFunction.sigma_one_apply_prime_pow Nat.prime_two, Nat.geomSum_eq le_rfl]
+    norm_num
   rw [h2, Nat.sum_divisors_eq_sum_properDivisors_add_self] at h
   obtain ⟨S, hS⟩ : ∃ S, S = ∑ i ∈ (2 ^ 41 - 1).properDivisors, i := ⟨_, rfl⟩
   rw [← hS] at h
@@ -321,7 +352,7 @@ writes `n + 1` for `p`). -/
 @[euler "E26, 106"]
 theorem dvd_pow_sub_pow {p : ℕ} (hp : p.Prime) {a b : ℤ} (ha : ¬ (p : ℤ) ∣ a)
     (hb : ¬ (p : ℤ) ∣ b) : (p : ℤ) ∣ a ^ (p - 1) - b ^ (p - 1) := by
-  haveI := Fact.mk hp
+  have := Fact.mk hp
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at ha hb ⊢
   rw [Int.cast_sub, Int.cast_pow, Int.cast_pow, ZMod.pow_card_sub_one_eq_one ha,
     ZMod.pow_card_sub_one_eq_one hb, sub_self]
@@ -358,7 +389,9 @@ when divided by `n ^ m`. -/
 theorem theorem_II {n : ℕ} (hn : n.Prime) (a m : ℕ) :
     a ^ (n ^ (m - 1) * (n - 1)) % n ^ m = 0 ∨ a ^ (n ^ (m - 1) * (n - 1)) % n ^ m = 1 := by
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · left; simp
+  · left
+    rw [pow_zero]
+    exact Nat.mod_one _
   by_cases ha : n ∣ a
   · left
     apply Nat.mod_eq_zero_of_dvd
@@ -417,15 +450,16 @@ divisible by all of them. -/
 @[euler "E26, 107"]
 theorem theorem_III_mod {S : Finset ℕ} (hS : ∀ p ∈ S, p.Prime) (a : ℕ)
     (h : (∀ p ∈ S, ¬ p ∣ a) ∨ ∀ p ∈ S, p ∣ a) :
-    a ^ S.lcm (fun p ↦ p - 1) % ∏ p ∈ S, p = 0 ∨ a ^ S.lcm (fun p ↦ p - 1) % ∏ p ∈ S, p = 1 := by
+    a ^ S.lcm (fun p ↦ p - 1) % (∏ p ∈ S, p) = 0 ∨
+      a ^ S.lcm (fun p ↦ p - 1) % (∏ p ∈ S, p) = 1 := by
   rcases h with h | h
-  · have e : a ^ S.lcm (fun p ↦ p - 1) % ∏ p ∈ S, p = 1 % ∏ p ∈ S, p := theorem_III hS h
-    by_cases hN : ∏ p ∈ S, p = 1
+  · have e : a ^ S.lcm (fun p ↦ p - 1) % (∏ p ∈ S, p) = 1 % (∏ p ∈ S, p) := theorem_III hS h
+    by_cases hN : (∏ p ∈ S, p) = 1
     · left; rw [hN, Nat.mod_one]
     · right; rw [e]; exact Nat.one_mod_eq_one.mpr hN
   · left
     apply Nat.mod_eq_zero_of_dvd
-    have hNa : ∏ p ∈ S, p ∣ a := Finset.prod_primes_dvd a (fun p hp ↦ (hS p hp).prime) h
+    have hNa : (∏ p ∈ S, p) ∣ a := Finset.prod_primes_dvd a (fun p hp ↦ (hS p hp).prime) h
     have hA : S.lcm (fun p ↦ p - 1) ≠ 0 := by
       rw [Ne, Finset.lcm_eq_zero_iff]
       rintro ⟨p, hp, hp0⟩
@@ -444,76 +478,50 @@ theorem theorem_III_needs_clause : 2 ^ Nat.lcm (2 - 1) (3 - 1) % (2 * 3) = 4 := 
 or `n = 6p + 3`. -/
 @[euler "E26, 107"]
 theorem theorem_IV_add {n : ℕ} (hp : (2 * n + 1).Prime) (h : n % 6 = 2 ∨ n % 6 = 3) :
-    (2 * n + 1 : ℤ) ∣ 3 ^ n + 1 :=
-  dvd_pow_add_one_of_legendreSym hp (legendreSym_three_eq_neg_one hp h)
+    (2 * n + 1 : ℤ) ∣ 3 ^ n + 1 := by
+  have := Fact.mk hp
+  exact dvd_pow_add_one_of_legendreSym (legendreSym_three_eq_neg_one h)
 
 /-- **Theorem IV**, second part. For `2n + 1` prime, `2n + 1` divides `3 ^ n − 1` if `n = 6p` or
 `n = 6p − 1`. -/
 @[euler "E26, 107"]
 theorem theorem_IV_sub {n : ℕ} (hp : (2 * n + 1).Prime) (h : n % 6 = 0 ∨ n % 6 = 5) :
-    (2 * n + 1 : ℤ) ∣ 3 ^ n - 1 :=
-  dvd_pow_sub_one_of_legendreSym hp (legendreSym_three_eq_one hp h)
-
-/-- `(6/p) = −1` and `(3/p) = −(2/p)` for `p = 2n + 1` prime and `n ≡ 3, 5, 6, 8 mod 12`. -/
-theorem legendreSym_of_mod_twelve_add {n : ℕ} (hp : (2 * n + 1).Prime)
-    (h : n % 12 = 3 ∨ n % 12 = 5 ∨ n % 12 = 6 ∨ n % 12 = 8) :
-    legendreSym (2 * n + 1) 3 + legendreSym (2 * n + 1) 2 = 0 ∧
-      legendreSym (2 * n + 1) 6 = -1 := by
-  rw [legendreSym_six hp]
-  rcases h with h | h | h | h
-  · rw [legendreSym_three_eq_neg_one hp (by omega), legendreSym_two_eq_one hp (by omega)]
-    norm_num
-  · rw [legendreSym_three_eq_one hp (by omega), legendreSym_two_eq_neg_one hp (by omega)]
-    norm_num
-  · rw [legendreSym_three_eq_one hp (by omega), legendreSym_two_eq_neg_one hp (by omega)]
-    norm_num
-  · rw [legendreSym_three_eq_neg_one hp (by omega), legendreSym_two_eq_one hp (by omega)]
-    norm_num
-
-/-- `(6/p) = 1` and `(3/p) = (2/p)` for `p = 2n + 1` prime and `n ≡ 0, 2, 9, 11 mod 12`. -/
-theorem legendreSym_of_mod_twelve_sub {n : ℕ} (hp : (2 * n + 1).Prime)
-    (h : n % 12 = 0 ∨ n % 12 = 2 ∨ n % 12 = 9 ∨ n % 12 = 11) :
-    legendreSym (2 * n + 1) 3 - legendreSym (2 * n + 1) 2 = 0 ∧
-      legendreSym (2 * n + 1) 6 = 1 := by
-  rw [legendreSym_six hp]
-  rcases h with h | h | h | h
-  · rw [legendreSym_three_eq_one hp (by omega), legendreSym_two_eq_one hp (by omega)]
-    norm_num
-  · rw [legendreSym_three_eq_neg_one hp (by omega), legendreSym_two_eq_neg_one hp (by omega)]
-    norm_num
-  · rw [legendreSym_three_eq_neg_one hp (by omega), legendreSym_two_eq_neg_one hp (by omega)]
-    norm_num
-  · rw [legendreSym_three_eq_one hp (by omega), legendreSym_two_eq_one hp (by omega)]
-    norm_num
+    (2 * n + 1 : ℤ) ∣ 3 ^ n - 1 := by
+  have := Fact.mk hp
+  exact dvd_pow_sub_one_of_legendreSym (legendreSym_three_eq_one h)
 
 /-- **Theorem V**, first part. For `2n + 1` prime, `2n + 1` divides `3 ^ n + 2 ^ n` if
 `n = 12p + 3, 12p + 5, 12p + 6` or `12p + 8`. -/
 @[euler "E26, 107"]
 theorem theorem_V_add {n : ℕ} (hp : (2 * n + 1).Prime)
     (h : n % 12 = 3 ∨ n % 12 = 5 ∨ n % 12 = 6 ∨ n % 12 = 8) :
-    (2 * n + 1 : ℤ) ∣ 3 ^ n + 2 ^ n :=
-  dvd_pow_add_pow_of_legendreSym hp (legendreSym_of_mod_twelve_add hp h).1
+    (2 * n + 1 : ℤ) ∣ 3 ^ n + 2 ^ n := by
+  have := Fact.mk hp
+  exact dvd_pow_add_pow_of_legendreSym (legendreSym_of_mod_twelve_add h).1
 
 /-- **Theorem V**, second part. For `2n + 1` prime, `2n + 1` divides `3 ^ n − 2 ^ n` if
 `n = 12p, 12p + 2, 12p + 9` or `12p + 11`. -/
 @[euler "E26, 107"]
 theorem theorem_V_sub {n : ℕ} (hp : (2 * n + 1).Prime)
     (h : n % 12 = 0 ∨ n % 12 = 2 ∨ n % 12 = 9 ∨ n % 12 = 11) :
-    (2 * n + 1 : ℤ) ∣ 3 ^ n - 2 ^ n :=
-  dvd_pow_sub_pow_of_legendreSym hp (legendreSym_of_mod_twelve_sub hp h).1
+    (2 * n + 1 : ℤ) ∣ 3 ^ n - 2 ^ n := by
+  have := Fact.mk hp
+  exact dvd_pow_sub_pow_of_legendreSym (legendreSym_of_mod_twelve_sub h).1
 
 /-- **Theorem VI**, first part: `6 ^ n + 1` under the conditions of `3 ^ n + 2 ^ n`. -/
 @[euler "E26, 107"]
 theorem theorem_VI_add {n : ℕ} (hp : (2 * n + 1).Prime)
     (h : n % 12 = 3 ∨ n % 12 = 5 ∨ n % 12 = 6 ∨ n % 12 = 8) :
-    (2 * n + 1 : ℤ) ∣ 6 ^ n + 1 :=
-  dvd_pow_add_one_of_legendreSym hp (legendreSym_of_mod_twelve_add hp h).2
+    (2 * n + 1 : ℤ) ∣ 6 ^ n + 1 := by
+  have := Fact.mk hp
+  exact dvd_pow_add_one_of_legendreSym (legendreSym_of_mod_twelve_add h).2
 
 /-- **Theorem VI**, second part: `6 ^ n − 1` under the conditions of `3 ^ n − 2 ^ n`. -/
 @[euler "E26, 107"]
 theorem theorem_VI_sub {n : ℕ} (hp : (2 * n + 1).Prime)
     (h : n % 12 = 0 ∨ n % 12 = 2 ∨ n % 12 = 9 ∨ n % 12 = 11) :
-    (2 * n + 1 : ℤ) ∣ 6 ^ n - 1 :=
-  dvd_pow_sub_one_of_legendreSym hp (legendreSym_of_mod_twelve_sub hp h).2
+    (2 * n + 1 : ℤ) ∣ 6 ^ n - 1 := by
+  have := Fact.mk hp
+  exact dvd_pow_sub_one_of_legendreSym (legendreSym_of_mod_twelve_sub h).2
 
 end Euler.E026
