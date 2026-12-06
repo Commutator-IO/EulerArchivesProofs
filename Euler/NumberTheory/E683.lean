@@ -107,7 +107,7 @@ theorem exists_pow_eq {R : Type*} [CommRing R] (n a b : R) (k : ℕ) :
   | zero => exact ⟨1, 0, by ring⟩
   | succ k ih =>
     obtain ⟨x, y, h⟩ := ih
-    exact ⟨x * a - n * y * b, x * b + y * a, by rw [pow_succ, h]; ring⟩
+    exact ⟨x * a - n * y * b, x * b + y * a, by rw [pow_succ (a ^ 2 + n * b ^ 2) k, h]; ring⟩
 
 /-- **p. 4** (§ 3): `2 = (½)² + 7(½)²` and `4 = (3/2)² + 7(½)²`. -/
 @[euler "E683, 4"]
@@ -161,6 +161,12 @@ abbrev SearchOK (l : ℕ) : Prop :=
     2 ^ l - 7 < (isqrt (2 ^ l - 7) + 1) * (isqrt (2 ^ l - 7) + 1) ∧
     (isqrt (2 ^ l - 7) * isqrt (2 ^ l - 7) = 2 ^ l - 7 → 3 ≤ l →
       (l, isqrt (2 ^ l - 7)) ∈ solutions)
+
+instance (l : ℕ) : Decidable (SearchOK l) :=
+  inferInstanceAs (Decidable (isqrt (2 ^ l - 7) * isqrt (2 ^ l - 7) ≤ 2 ^ l - 7 ∧
+    2 ^ l - 7 < (isqrt (2 ^ l - 7) + 1) * (isqrt (2 ^ l - 7) + 1) ∧
+    (isqrt (2 ^ l - 7) * isqrt (2 ^ l - 7) = 2 ^ l - 7 → 3 ≤ l →
+      (l, isqrt (2 ^ l - 7)) ∈ solutions)))
 
 theorem searchOK_0 : ∀ k < 64, SearchOK k := by
   decide +kernel
@@ -285,8 +291,8 @@ theorem powPair_norm (n a b : ℤ) (k : ℕ) :
   induction k with
   | zero => simp [powPair]
   | succ k ih =>
+    rw [pow_succ (a ^ 2 + n * b ^ 2) k, ← ih]
     simp only [powPair]
-    rw [pow_succ, ← ih]
     ring
 
 theorem re_im_pow (z : ℂ) (k : ℕ) :
@@ -296,8 +302,9 @@ theorem re_im_pow (z : ℂ) (k : ℕ) :
     conv_lhs => rw [← norm_mul_cos_add_sin_mul_I z]
     rw [mul_pow, cos_add_sin_mul_I_pow]
     push_cast
+    rfl
   rw [h]
-  constructor <;> simp
+  constructor <;> simp [-ofReal_cos, -ofReal_sin, -ofReal_pow]
 
 /-- **p. 6** (§ 6): `‖a + b√−n‖² = aa + nbb`: Euler's `p = √N`. -/
 @[euler "E683, 6"]
