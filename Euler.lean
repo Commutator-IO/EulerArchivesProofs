@@ -13,5 +13,7 @@ public import Euler.NumberTheory.E026
 public import Euler.NumberTheory.E036
 public import Euler.NumberTheory.E054
 public import Euler.NumberTheory.E072
+public import Euler.NumberTheory.E558
+public import Euler.NumberTheory.E776
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E866
