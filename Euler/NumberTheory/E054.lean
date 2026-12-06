@@ -26,16 +26,21 @@ whose terms but the first and the last are divisible by `p`, so that `p ∣ 2 ^ 
 hence `p ∣ (a + b) ^ p − (a + b)` for every `b`, and from `a = 2` every `(b + 2) ^ p − (b + 2)`,
 whence the theorem.
 
-**What this file proves.** Each of these statements, in the order of the pages. The second proof
-of the case `a = 2` (p. 144, *Aliter*) is followed literally: `2 ^ p = ∑ C(p, k)` and
+**What this file proves.** Each of these statements, in the order of the pages. The first proof
+of the case `a = 2` (pp. 143–144) is followed through the identity
+`2 ^ (2q) − 1 = C(2q+1, 2) + C(2q+1, 4) + ⋯ + C(2q+1, 2q)` (`two_pow_sub_one_eq_sum_choose`).
+The second proof (p. 144, *Aliter*) is followed literally: `2 ^ p = ∑ C(p, k)` and
 `p ∣ C(p, k)` for `0 < k < p`. For `(x + y) ^ p` the binomial argument is Mathlib's
 `add_pow_char` in `ZMod p` (`dvd_add_pow_sub_pow_sub_pow`). Divisibility is in `ℕ` where
 Euler's quantity is a natural number and nothing is subtracted beyond it, and in `ℤ` otherwise.
 
-**Where they differ.** The first proof of the case `a = 2` (p. 143–144, pairing the terms of
-`(1 + 1) ^ (p−1)`) is not formalised; the second is. The induction of §. 7 starts here from
-`a = 0` (`0 ^ p − 0 = 0`), which gives every `a ≥ 0`, where Euler starts from `a = 2`; his
-start is `dvd_two_add_pow_sub`. Mathlib already has Fermat's little theorem
+**Where they differ.** Both proofs of the case `a = 2` are followed. In the first (pp. 143–144),
+Euler pairs the terms of `(1 + 1) ^ (p−1)` after the first and adds each pair as
+`C(p−1, 2j−1) + C(p−1, 2j) = C(p, 2j)` (Pascal's rule, `Nat.choose_succ_succ'`), where he
+multiplies out the fractions; that `p` divides `C(p, 2j)`, since no factor of the denominator
+can cancel the prime `p`, is Mathlib's `Nat.Prime.dvd_choose_self`. The induction of §. 7 starts
+here from `a = 0` (`0 ^ p − 0 = 0`), which gives every `a ≥ 0`, where Euler starts from `a = 2`;
+his start is `dvd_two_add_pow_sub`. Mathlib already has Fermat's little theorem
 (`ZMod.pow_card_sub_one_eq_one`, `Int.ModEq.pow_card_sub_one_eq_one`); it is not used here.
 -/
 
@@ -44,6 +49,43 @@ namespace Euler.E054
 variable {p : ℕ}
 
 /-! ### Pages 143–145: the case `a = 2` -/
+
+/-- Gather the terms of `∑_{k ≤ 2n} f k` after the first two by two. -/
+theorem sum_range_pairs (f : ℕ → ℕ) (n : ℕ) :
+    ∑ k ∈ Finset.range (2 * n + 1), f k =
+      f 0 + ∑ j ∈ Finset.range n, (f (2 * j + 1) + f (2 * j + 1 + 1)) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [show 2 * (n + 1) + 1 = 2 * n + 1 + 1 + 1 by ring, Finset.sum_range_succ _ (2 * n + 1 + 1),
+      Finset.sum_range_succ _ (2 * n + 1), ih, Finset.sum_range_succ _ n]
+    ring
+
+/-- **pp. 143–144, first proof.** For `p = 2q + 1`, `2 ^ (p−1) − 1 = (1 + 1) ^ (p−1) − 1` is the
+sum of the `p − 1` terms `C(p−1, k)`, `0 < k < p`; gathered two by two, they give
+`C(p−1, 2j−1) + C(p−1, 2j) = C(p, 2j)`: `2 ^ (p−1) − 1 = C(p, 2) + C(p, 4) + ⋯ + C(p, p−1)`. -/
+@[euler "E54, 143–144"]
+theorem two_pow_sub_one_eq_sum_choose (q : ℕ) :
+    2 ^ (2 * q) - 1 = ∑ j ∈ Finset.range q, Nat.choose (2 * q + 1) (2 * j + 2) := by
+  rw [← Nat.sum_range_choose (2 * q), sum_range_pairs, Nat.choose_zero_right,
+    Nat.add_sub_cancel_left]
+  exact Finset.sum_congr rfl fun j _ ↦ (Nat.choose_succ_succ' (2 * q) (2 * j + 1)).symm
+
+/-- **p. 144.** The last of these terms is `C(p, p−1) = p`. -/
+@[euler "E54, 144"]
+theorem choose_last (q : ℕ) : Nat.choose (2 * q + 1) (2 * q) = 2 * q + 1 :=
+  Nat.choose_succ_self_right (2 * q)
+
+/-- **pp. 143–144, first proof.** For `p` an odd prime, `2 ^ (p−1) − 1` is divisible by `p`: each
+`C(p, 2j)`, `0 < 2j < p`, is. -/
+@[euler "E54, 143–144"]
+theorem dvd_two_pow_pred_sub_one_of_pairs (hp : p.Prime) (h2 : p ≠ 2) :
+    p ∣ 2 ^ (p - 1) - 1 := by
+  obtain ⟨q, rfl⟩ := hp.odd_of_ne_two h2
+  rw [Nat.add_sub_cancel, two_pow_sub_one_eq_sum_choose]
+  refine Finset.dvd_sum fun j hj ↦ hp.dvd_choose_self (by omega) ?_
+  rw [Finset.mem_range] at hj
+  omega
 
 /-- **p. 144, *Aliter*.** `2 ^ p − 2` is divisible by `p`: in `2 ^ p = (1 + 1) ^ p = ∑ C(p, k)`,
 the first and the last terms are `1` and every other one is divisible by `p`. -/
