@@ -503,7 +503,6 @@ theorem hasSum_euler_form {r : ℕ} (hr : r ≠ 0) {c : ℚ}
   rw [← hc, Nat.factorial_succ]
   push_cast
   field_simp
-  ring
 
 /-- **p. 126**, row 1: `1 + 1/2^2 + 1/3^2 + ⋯ = 2^1/(1·2⋯3) · 1/2 · π^2`. -/
 @[euler "E63, 126"]
@@ -513,7 +512,8 @@ theorem sum_inv_pow_two :
   convert hasSum_euler_form (r := 1) (by norm_num) (c := 1 / 2)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_two]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 2: `1 + 1/2^4 + 1/3^4 + ⋯ = 2^3/(1·2⋯5) · 1/6 · π^4`. -/
 @[euler "E63, 126"]
@@ -523,7 +523,8 @@ theorem sum_inv_pow_four :
   convert hasSum_euler_form (r := 2) (by norm_num) (c := 1 / 6)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_four]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 3: `1 + 1/2^6 + 1/3^6 + ⋯ = 2^5/(1·2⋯7) · 1/6 · π^6`. -/
 @[euler "E63, 126"]
@@ -533,7 +534,8 @@ theorem sum_inv_pow_six :
   convert hasSum_euler_form (r := 3) (by norm_num) (c := 1 / 6)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       E041.bernoulli'_six]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 4: `1 + 1/2^8 + 1/3^8 + ⋯ = 2^7/(1·2⋯9) · 3/10 · π^8`. -/
 @[euler "E63, 126"]
@@ -543,7 +545,8 @@ theorem sum_inv_pow_eight :
   convert hasSum_euler_form (r := 4) (by norm_num) (c := 3 / 10)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       E041.bernoulli'_eight]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 5: `1 + 1/2^10 + 1/3^10 + ⋯ = 2^9/(1·2⋯11) · 5/6 · π^10`. -/
 @[euler "E63, 126"]
@@ -553,7 +556,8 @@ theorem sum_inv_pow_ten :
   convert hasSum_euler_form (r := 5) (by norm_num) (c := 5 / 6)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       E041.bernoulli'_ten]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 6: `1 + 1/2^12 + 1/3^12 + ⋯ = 2^11/(1·2⋯13) · 691/210 · π^12`. -/
 @[euler "E63, 126"]
@@ -563,7 +567,8 @@ theorem sum_inv_pow_twelve :
   convert hasSum_euler_form (r := 6) (by norm_num) (c := 691 / 210)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       E041.bernoulli'_twelve]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 7: `1 + 1/2^14 + 1/3^14 + ⋯ = 2^13/(1·2⋯15) · 35/2 · π^14`. -/
 @[euler "E63, 126"]
@@ -573,7 +578,8 @@ theorem sum_inv_pow_fourteen :
   convert hasSum_euler_form (r := 7) (by norm_num) (c := 35 / 2)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_fourteen]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 8: `1 + 1/2^16 + 1/3^16 + ⋯ = 2^15/(1·2⋯17) · 3617/30 · π^16`. -/
 @[euler "E63, 126"]
@@ -583,7 +589,8 @@ theorem sum_inv_pow_sixteen :
   convert hasSum_euler_form (r := 8) (by norm_num) (c := 3617 / 30)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_sixteen]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 9: `1 + 1/2^18 + 1/3^18 + ⋯ = 2^17/(1·2⋯19) · 43867/42 · π^18`. -/
 @[euler "E63, 126"]
@@ -593,7 +600,8 @@ theorem sum_inv_pow_eighteen :
   convert hasSum_euler_form (r := 9) (by norm_num) (c := 43867 / 42)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_eighteen]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 10: `1 + 1/2^20 + 1/3^20 + ⋯ = 2^19/(1·2⋯21) · 1222277/110 · π^20`. -/
 @[euler "E63, 126"]
@@ -603,7 +611,8 @@ theorem sum_inv_pow_twenty :
   convert hasSum_euler_form (r := 10) (by norm_num) (c := 1222277 / 110)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_twenty]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 11: `1 + 1/2^22 + 1/3^22 + ⋯ = 2^21/(1·2⋯23) · 854513/6 · π^22`. -/
 @[euler "E63, 126"]
@@ -613,7 +622,8 @@ theorem sum_inv_pow_twentyTwo :
   convert hasSum_euler_form (r := 11) (by norm_num) (c := 854513 / 6)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_twentyTwo]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 12: `1 + 1/2^24 + 1/3^24 + ⋯ = 2^23/(1·2⋯25) · 1181820455/546 · π^24`.
 -/
@@ -624,7 +634,8 @@ theorem sum_inv_pow_twentyFour :
   convert hasSum_euler_form (r := 12) (by norm_num) (c := 1181820455 / 546)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_twentyFour]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 /-- **p. 126**, row 13: `1 + 1/2^26 + 1/3^26 + ⋯ = 2^25/(1·2⋯27) · 76977927/2 · π^26`. -/
 @[euler "E63, 126"]
@@ -634,6 +645,7 @@ theorem sum_inv_pow_twentySix :
   convert hasSum_euler_form (r := 13) (by norm_num) (c := 76977927 / 2)
     (by simp only [Nat.reduceMul]; rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num),
       bernoulli'_twentySix]; norm_num)
-    using 1 <;> norm_num
+    using 1
+  norm_num
 
 end Euler.E063

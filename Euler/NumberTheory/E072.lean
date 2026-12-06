@@ -137,7 +137,6 @@ theorem sum_odd_sq_sub_one :
       push_cast
       ring]
     field_simp
-    ring
   rw [e]
   convert hasSum_one_div_mul_succ.mul_left (1 / 4) using 1
   norm_num
@@ -302,8 +301,8 @@ theorem goldbach :
     exact (hA a).tsum_eq
   have hG1 : HasSum (fun x : ℕ × ℕ ↦ 1 / ((x.1 + 2 : ℕ) : ℝ) ^ (x.2 + 2)) 1 := by
     have h := hG.hasSum.prod_fiberwise hA
-    rw [← h.unique hasSum_one_div_mul_succ]
-    exact hG.hasSum
+    convert hG.hasSum using 1
+    exact (h.unique hasSum_one_div_mul_succ).symm
   -- transported to the double series `∑_m ∑_{k ≥ 1} m^(-k)` over the perfect powers
   let e := Equiv.ofBijective pairMap pairMap_bijective
   have hH : HasSum (fun y : PerfectPowers × ℕ ↦ 1 / ((y.1 : ℕ) : ℝ) ^ (y.2 + 1)) 1 := by
@@ -441,9 +440,11 @@ theorem tendsto_euler_product {n : ℕ} (hn : 2 ≤ n) :
     Tendsto (fun N : ℕ ↦ ∏ p ∈ N.primesBelow, (p : ℝ) ^ n / ((p : ℝ) ^ n - 1)) atTop
       (𝓝 (∑' k : ℕ, 1 / (k : ℝ) ^ n)) := by
   have h := EulerProduct.eulerProduct_completely_multiplicative (summable_powInvHom hn)
-  rw [tsum_congr fun k ↦ one_div ((k : ℝ) ^ n)]
-  refine h.congr fun N ↦ prod_congr rfl fun p hp ↦ ?_
-  exact (factor_eq hn p (Nat.prime_of_mem_primesBelow hp).two_le).symm
+  convert h using 1
+  · funext N
+    exact prod_congr rfl fun p hp ↦ factor_eq hn p (Nat.prime_of_mem_primesBelow hp).two_le
+  · congr 1
+    exact tsum_congr fun k ↦ one_div _
 
 /-- **Theorem 8, Cor. 1, p. 176**: `π²/6 = 4·9·25·49·121⋯/(3·8·24·48·120⋯)`. -/
 @[euler "E72, 176"]
@@ -530,6 +531,7 @@ theorem tendsto_prod_odd_primes :
     (by norm_num) tendsto_prod_two
   convert h using 2
   norm_num
+  ring
 
 /-- **Theorem 4, Cor. 4, p. 168**: two denominators of the series for `π/4`: `21³ − 1 = 9260`
 (printed `9200`) and `29³ − 1 = 24388` (a blurred digit on the scan). -/
@@ -556,7 +558,7 @@ theorem tendsto_sum_inv_primes :
   refine h.congr fun N ↦ ?_
   rw [Nat.primesBelow, sum_filter]
   refine sum_congr rfl fun i _ ↦ ?_
-  by_cases hp : i.Prime <;> simp [hp, Set.indicator_apply]
+  by_cases hp : i.Prime <;> simp [hp]
 
 /-- **Theorem 19, p. 188**: `l(p/(p − 1)) = 1/p + 1/(2p²) + 1/(3p³) + ⋯`, for every `x > 1` in
 place of the prime `p`; summed over the primes, `A + B/2 + C/3 + ⋯ = l(2/1) + l(3/2) + l(5/4) + ⋯`.
@@ -574,6 +576,7 @@ theorem hasSum_log_div_pred {x : ℝ} (hx : 1 < x) :
   convert h using 1
   · funext k
     field_simp
+    rw [← mul_pow, mul_one_div_cancel hx0, one_pow]
   · rw [← Real.log_inv]
     congr 1
     field_simp
