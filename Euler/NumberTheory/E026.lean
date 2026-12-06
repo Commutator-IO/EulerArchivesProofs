@@ -177,14 +177,18 @@ theorem dvd_pow_sub_pow_of_legendreSym {a b : ℤ}
 /-- `(2/p) = 1` for `p = 2n + 1` prime with `n ≡ 0, 3 mod 4`, i.e. `p ≡ 1, 7 mod 8`. -/
 theorem legendreSym_two_eq_one (h : n % 4 = 0 ∨ n % 4 = 3) :
     legendreSym (2 * n + 1) 2 = 1 := by
-  rw [legendreSym.at_two (p := 2 * n + 1) (by omega), ZMod.χ₈_nat_eq_if_mod_eight,
-    if_neg (by omega), if_pos (by omega)]
+  have h1 : ¬ (2 * n + 1) % 2 = 0 := by omega
+  have h2 : (2 * n + 1) % 8 = 1 ∨ (2 * n + 1) % 8 = 7 := by omega
+  rw [legendreSym.at_two (p := 2 * n + 1) (by omega), ZMod.χ₈_nat_eq_if_mod_eight]
+  simp [h1, h2]
 
 /-- `(2/p) = −1` for `p = 2n + 1` prime with `n ≡ 1, 2 mod 4`, i.e. `p ≡ 3, 5 mod 8`. -/
 theorem legendreSym_two_eq_neg_one (h : n % 4 = 1 ∨ n % 4 = 2) :
     legendreSym (2 * n + 1) 2 = -1 := by
-  rw [legendreSym.at_two (p := 2 * n + 1) (by omega), ZMod.χ₈_nat_eq_if_mod_eight,
-    if_neg (by omega), if_neg (by omega)]
+  have h1 : ¬ (2 * n + 1) % 2 = 0 := by omega
+  have h2 : ¬ ((2 * n + 1) % 8 = 1 ∨ (2 * n + 1) % 8 = 7) := by omega
+  rw [legendreSym.at_two (p := 2 * n + 1) (by omega), ZMod.χ₈_nat_eq_if_mod_eight]
+  simp [h1, h2]
 
 /-- Quadratic reciprocity for `3`: `(3/p) = (−1) ^ n (p/3)` for `p = 2n + 1` prime. -/
 theorem legendreSym_three :
@@ -204,7 +208,7 @@ theorem legendreSym_three_of_emod_two {x : ℤ} (h : x % 3 = 2) : legendreSym 3 
   have h' : x % ((3 : ℕ) : ℤ) = 2 := by exact_mod_cast h
   rw [legendreSym.mod 3 x, h', legendreSym.at_two (p := 3) (by decide),
     ZMod.χ₈_nat_eq_if_mod_eight]
-  first | decide | norm_num
+  decide
 
 /-- `(3/p) = 1` for `p = 2n + 1` prime with `n ≡ 0, 5 mod 6`, i.e. `p ≡ ±1 mod 12`. -/
 theorem legendreSym_three_eq_one (h : n % 6 = 0 ∨ n % 6 = 5) :
