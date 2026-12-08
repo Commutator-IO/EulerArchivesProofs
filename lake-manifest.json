@@ -15,6 +15,18 @@
    "configFile": "lakefile.lean"
   },
   {
+   "url": "https://github.com/mycaule/lean-pool",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "cc5f7b852f7b1e6299de739d3f538b8ccd109bc3",
+   "name": "«lean-pool»",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "cc5f7b852f7b1e6299de739d3f538b8ccd109bc3",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/plausible",
    "type": "git",
    "subDir": null,
@@ -95,6 +107,18 @@
    "name": "batteries",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/TauCetiProject/TauCeti",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "aa3cfad1274c06cff25f2b58848498b3c3f68d0f",
+   "name": "TauCeti",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "aa3cfad1274c06cff25f2b58848498b3c3f68d0f",
    "inherited": true,
    "configFile": "lakefile.toml"
   },

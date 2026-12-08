@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.NumberTheoryToolkit.ChineseRemainderSolvable
 import Euler.Attr
 
 @[expose] public section
@@ -328,19 +329,8 @@ theorem ex_fifteen : ¬ ∃ z : ℤ, z ≡ 13 [ZMOD 24] ∧ z ≡ 9 [ZMOD 15] :=
 by `b` exactly when the greatest common divisor of `a` and `b` divides `v = p − q`. -/
 @[euler "E36, 57"]
 theorem exists_iff_gcd_dvd (a b p q : ℤ) :
-    (∃ z, z ≡ p [ZMOD a] ∧ z ≡ q [ZMOD b]) ↔ (Int.gcd a b : ℤ) ∣ p - q := by
-  constructor
-  · rintro ⟨z, h1, h2⟩
-    have e : p - q = (z - q) - (z - p) := by ring
-    rw [e]
-    exact dvd_sub ((Int.gcd_dvd_right a b).trans (Int.modEq_iff_dvd.1 h2.symm))
-      ((Int.gcd_dvd_left a b).trans (Int.modEq_iff_dvd.1 h1.symm))
-  · rintro ⟨t, ht⟩
-    have hg := Int.gcd_eq_gcd_ab a b
-    refine ⟨p - a * Int.gcdA a b * t, Int.modEq_iff_dvd.2 ⟨Int.gcdA a b * t, by ring⟩,
-      Int.modEq_iff_dvd.2 ⟨-(Int.gcdB a b * t), ?_⟩⟩
-    rw [hg] at ht
-    linear_combination -ht
+    (∃ z, z ≡ p [ZMOD a] ∧ z ≡ q [ZMOD b]) ↔ (Int.gcd a b : ℤ) ∣ p - q :=
+  Int.exists_modEq_and_modEq_iff_gcd_dvd a b p q
 
 /-- **pp. 57–58, §. 16.** The alternating series: `a (1/ab − 1/bc + 1/cd − …)`, stopped at the
 term `± 1 / (r k · r (k+1))`, equals `(−1)^k P_k / r (k+1)`, the coefficient of the rule. -/
@@ -443,9 +433,8 @@ theorem twenty (n b p q : ℤ) :
 for their least common multiple. -/
 @[euler "E36, 60–61"]
 theorem modEq_lcm_iff (s : Finset ℤ) (p z : ℤ) :
-    (∀ d ∈ s, z ≡ p [ZMOD d]) ↔ z ≡ p [ZMOD s.lcm id] := by
-  simp only [Int.modEq_iff_dvd]
-  exact Finset.lcm_dvd_iff.symm
+    (∀ d ∈ s, z ≡ p [ZMOD d]) ↔ z ≡ p [ZMOD s.lcm id] :=
+  Int.forall_modEq_iff_modEq_finset_lcm s p z
 
 /-- **p. 61, §. 22.** Leaving `1` divided by `2, 3, 4, 5, 6` is leaving `1` divided by `60`. -/
 @[euler "E36, 61"]

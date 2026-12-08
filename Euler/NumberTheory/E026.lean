@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.NumberTheoryToolkit.LegendreSymbolThree
 import Euler.Attr
 
 @[expose] public section
@@ -190,48 +191,24 @@ theorem legendreSym_two_eq_neg_one (h : n % 4 = 1 ∨ n % 4 = 2) :
 
 /-- Quadratic reciprocity for `3`: `(3/p) = (−1) ^ n (p/3)` for `p = 2n + 1` prime. -/
 theorem legendreSym_three :
-    legendreSym (2 * n + 1) 3 = (-1) ^ n * legendreSym 3 ((2 * n + 1 : ℕ) : ℤ) := by
-  have h := legendreSym.quadratic_reciprocity' (p := 3) (q := 2 * n + 1) (by decide)
-    (by omega)
-  have e : 3 / 2 * ((2 * n + 1) / 2) = n := by
-    rw [show (3 : ℕ) / 2 = 1 from rfl, one_mul]; omega
-  rw [e, Nat.cast_ofNat] at h
-  exact h
+    legendreSym (2 * n + 1) 3 = (-1) ^ n * legendreSym 3 ((2 * n + 1 : ℕ) : ℤ) :=
+  legendreSym.at_three
 
-theorem legendreSym_three_of_emod_one {x : ℤ} (h : x % 3 = 1) : legendreSym 3 x = 1 := by
-  have h' : x % ((3 : ℕ) : ℤ) = 1 := by exact_mod_cast h
-  rw [legendreSym.mod 3 x, h', legendreSym.at_one]
+theorem legendreSym_three_of_emod_one {x : ℤ} (h : x % 3 = 1) : legendreSym 3 x = 1 :=
+  legendreSym.three_of_emod_eq_one h
 
-theorem legendreSym_three_of_emod_two {x : ℤ} (h : x % 3 = 2) : legendreSym 3 x = -1 := by
-  have h' : x % ((3 : ℕ) : ℤ) = 2 := by exact_mod_cast h
-  rw [legendreSym.mod 3 x, h', legendreSym.at_two (p := 3) (by decide),
-    ZMod.χ₈_nat_eq_if_mod_eight]
-  decide
+theorem legendreSym_three_of_emod_two {x : ℤ} (h : x % 3 = 2) : legendreSym 3 x = -1 :=
+  legendreSym.three_of_emod_eq_two h
 
 /-- `(3/p) = 1` for `p = 2n + 1` prime with `n ≡ 0, 5 mod 6`, i.e. `p ≡ ±1 mod 12`. -/
 theorem legendreSym_three_eq_one (h : n % 6 = 0 ∨ n % 6 = 5) :
-    legendreSym (2 * n + 1) 3 = 1 := by
-  rw [legendreSym_three (n := n)]
-  rcases h with h | h
-  · have he : Even n := ⟨n / 2, by omega⟩
-    have h3 : ((2 * n + 1 : ℕ) : ℤ) % 3 = 1 := by push_cast; omega
-    rw [he.neg_one_pow, legendreSym_three_of_emod_one h3, one_mul]
-  · have ho : Odd n := ⟨n / 2, by omega⟩
-    have h3 : ((2 * n + 1 : ℕ) : ℤ) % 3 = 2 := by push_cast; omega
-    rw [ho.neg_one_pow, legendreSym_three_of_emod_two h3]
-    norm_num
+    legendreSym (2 * n + 1) 3 = 1 :=
+  legendreSym.at_three_eq_one h
 
 /-- `(3/p) = −1` for `p = 2n + 1` prime with `n ≡ 2, 3 mod 6`, i.e. `p ≡ ±5 mod 12`. -/
 theorem legendreSym_three_eq_neg_one (h : n % 6 = 2 ∨ n % 6 = 3) :
-    legendreSym (2 * n + 1) 3 = -1 := by
-  rw [legendreSym_three (n := n)]
-  rcases h with h | h
-  · have he : Even n := ⟨n / 2, by omega⟩
-    have h3 : ((2 * n + 1 : ℕ) : ℤ) % 3 = 2 := by push_cast; omega
-    rw [he.neg_one_pow, legendreSym_three_of_emod_two h3, one_mul]
-  · have ho : Odd n := ⟨n / 2, by omega⟩
-    have h3 : ((2 * n + 1 : ℕ) : ℤ) % 3 = 1 := by push_cast; omega
-    rw [ho.neg_one_pow, legendreSym_three_of_emod_one h3, mul_one]
+    legendreSym (2 * n + 1) 3 = -1 :=
+  legendreSym.at_three_eq_neg_one h
 
 theorem legendreSym_six :
     legendreSym (2 * n + 1) 6 = legendreSym (2 * n + 1) 2 * legendreSym (2 * n + 1) 3 := by

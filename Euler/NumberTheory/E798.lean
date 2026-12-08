@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.NumberTheoryToolkit.SigmaRatio
 import Euler.Attr
 
 @[expose] public section
@@ -169,86 +170,35 @@ theorem sigma_one_one : σ 1 1 = 1 :=
   sigma_one 1
 
 /-- No number is greater than the sum of its divisors (p. 93). -/
-theorem le_sigma (b : ℕ) : b ≤ σ 1 b := by
-  rcases Nat.eq_zero_or_pos b with rfl | hb
-  · simp
-  · rw [sigma_one_apply]
-    exact single_le_sum (f := fun i ↦ i) (fun _ _ ↦ Nat.zero_le _) (Nat.mem_divisors_self b hb.ne')
+theorem le_sigma (b : ℕ) : b ≤ σ 1 b :=
+  ArithmeticFunction.le_sigma_one b
 
 /-- For `k ≥ 2`, `k σ(d) < σ(dk)`: the divisors `e k`, `e ∣ d`, and the divisor `1`. -/
 theorem mul_sigma_lt_sigma_mul {d k : ℕ} (hd : 0 < d) (hk : 2 ≤ k) :
-    k * σ 1 d < σ 1 (d * k) := by
-  have hk0 : 0 < k := by omega
-  have hinj : Set.InjOn (· * k) (d.divisors : Set ℕ) := by
-    intro x _ y _ h
-    exact Nat.eq_of_mul_eq_mul_right hk0 h
-  have h1 : (1 : ℕ) ∉ d.divisors.image (· * k) := by
-    intro h
-    obtain ⟨e, _, he⟩ := mem_image.mp h
-    have hdvd : k ∣ 1 := Dvd.intro_left e he
-    have := Nat.le_of_dvd Nat.one_pos hdvd
-    omega
-  have hsub : insert 1 (d.divisors.image (· * k)) ⊆ (d * k).divisors := by
-    intro f hf
-    rw [mem_insert] at hf
-    rw [Nat.mem_divisors]
-    refine ⟨?_, (Nat.mul_pos hd hk0).ne'⟩
-    rcases hf with rfl | hf
-    · exact one_dvd _
-    · obtain ⟨e, he, rfl⟩ := mem_image.mp hf
-      exact mul_dvd_mul_right (Nat.dvd_of_mem_divisors he) k
-  calc k * σ 1 d = ∑ f ∈ d.divisors.image (· * k), f := by
-        rw [sigma_one_apply, mul_sum, sum_image hinj]
-        exact sum_congr rfl fun e _ ↦ Nat.mul_comm k e
-    _ < 1 + ∑ f ∈ d.divisors.image (· * k), f := by omega
-    _ = ∑ f ∈ insert 1 (d.divisors.image (· * k)), f := (sum_insert (f := fun i ↦ i) h1).symm
-    _ ≤ σ 1 (d * k) := by
-        rw [sigma_one_apply]
-        exact sum_le_sum_of_subset hsub
+    k * σ 1 d < σ 1 (d * k) :=
+  ArithmeticFunction.mul_sigma_one_lt_sigma_one_mul hd hk
 
 /-- For `k ≥ 1`, `k σ(d) ≤ σ(dk)`: a multiple of `d` has at least the ratio `σ(d)/d`. -/
-theorem mul_sigma_le_sigma_mul {d k : ℕ} (hd : 0 < d) (hk : 0 < k) :
-    k * σ 1 d ≤ σ 1 (d * k) := by
-  rcases Nat.lt_or_ge k 2 with hk2 | hk2
-  · obtain rfl : k = 1 := by omega
-    simp
-  · exact (mul_sigma_lt_sigma_mul hd hk2).le
+theorem mul_sigma_le_sigma_mul {d k : ℕ} (_hd : 0 < d) (_hk : 0 < k) :
+    k * σ 1 d ≤ σ 1 (d * k) :=
+  ArithmeticFunction.mul_sigma_one_le_sigma_one_mul
 
 /-- If `n σ(b) = m b` with `n` prime to `m`, then `b = n k` and `σ(n k) = m k`. -/
 theorem sigma_ratio_aux {n m b : ℕ} (hn : 0 < n) (hcop : Nat.Coprime n m)
-    (h : n * σ 1 b = m * b) : ∃ k, b = n * k ∧ σ 1 (n * k) = m * k := by
-  obtain ⟨k, rfl⟩ : n ∣ b := hcop.dvd_of_dvd_mul_left ⟨σ 1 b, h.symm⟩
-  refine ⟨k, rfl, ?_⟩
-  apply Nat.eq_of_mul_eq_mul_left hn
-  rw [h]
-  ring
+    (h : n * σ 1 b = m * b) : ∃ k, b = n * k ∧ σ 1 (n * k) = m * k :=
+  ArithmeticFunction.exists_eq_mul_of_mul_sigma_one_eq hn hcop h
 
 /-- Euler's « unde fit » (pp. 92–94): if `σ(b)/b = m/n` in lowest terms and `σ(n) = m`, then
 `b = n`, and no other number. -/
 theorem eq_of_sigma_ratio {n m b : ℕ} (hn : 0 < n) (hb : 0 < b) (hcop : Nat.Coprime n m)
-    (hσ : σ 1 n = m) (h : n * σ 1 b = m * b) : b = n := by
-  obtain ⟨k, rfl, hk⟩ := sigma_ratio_aux hn hcop h
-  rcases Nat.lt_or_ge k 2 with hk2 | hk2
-  · obtain rfl | rfl : k = 0 ∨ k = 1 := by omega
-    · simp at hb
-    · simp
-  · have hlt := mul_sigma_lt_sigma_mul hn hk2
-    rw [hk, hσ, Nat.mul_comm k m] at hlt
-    exact absurd hlt (lt_irrefl _)
+    (hσ : σ 1 n = m) (h : n * σ 1 b = m * b) : b = n :=
+  ArithmeticFunction.eq_of_mul_sigma_one_eq hn hb hcop hσ h
 
 /-- Euler's impossibilities (pp. 93–94): if `σ(b)/b = m/n` in lowest terms, `σ(n)/n` is a lower
 bound, so `m < σ(n)` makes the equation impossible. -/
 theorem sigma_ratio_ne {n m b : ℕ} (hn : 0 < n) (hb : 0 < b) (hcop : Nat.Coprime n m)
-    (hlt : m < σ 1 n) : n * σ 1 b ≠ m * b := by
-  intro h
-  obtain ⟨k, rfl, hk⟩ := sigma_ratio_aux hn hcop h
-  have hk0 : 0 < k := by
-    rcases Nat.eq_zero_or_pos k with rfl | hk0
-    · simp at hb
-    · exact hk0
-  have hle := mul_sigma_le_sigma_mul hn hk0
-  rw [hk] at hle
-  nlinarith [hle, hlt, hk0]
+    (hlt : m < σ 1 n) : n * σ 1 b ≠ m * b :=
+  ArithmeticFunction.mul_sigma_one_ne_of_lt hn hb hcop hlt
 
 /-! ### Pages 86–87: notation, prime powers, products -/
 
