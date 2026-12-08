@@ -29,6 +29,11 @@ lake build
 Lean v4.36.0, Mathlib `6c9a0a0` (`lakefile.toml`), the pin of QuillenArchivesProofs and
 GrothendieckArchivesProofs. Every warning is an error, so a `sorry` fails the build.
 
+The general lemmas first proved here for E026, E036, E041, E072 and E798 (Legendre symbol at 3,
+the two-modulus Chinese remainder criterion, odd reciprocal powers, perfect powers, the product of
+`p/(p − 1)`, the ratio `σ(n)/n`) now live in lean-pool's `NumberTheoryToolkit`, and the Euler
+theorems call them under their own names.
+
 ## Licence
 
 Apache 2.0 (`LICENSE`); see `NOTICE`.

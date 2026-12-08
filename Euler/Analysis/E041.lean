@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.NumberTheoryToolkit.OddReciprocalPowers
 import Euler.Attr
 
 @[expose] public section
@@ -228,24 +229,8 @@ theorem sum_inv_pow_twelve :
 /-- The sum over the odd numbers of `1/n^m` is `(1 − 1/2^m)` times the sum over all: the even
 terms are `1/2^m` times the whole series. -/
 theorem hasSum_odd {m : ℕ} {z : ℝ} (hz : HasSum (fun n : ℕ ↦ 1 / (n : ℝ) ^ m) z) :
-    HasSum (fun k : ℕ ↦ 1 / (2 * k + 1 : ℝ) ^ m) (z - z / 2 ^ m) := by
-  have he : HasSum (fun k : ℕ ↦ 1 / ((2 * k : ℕ) : ℝ) ^ m) (z / 2 ^ m) := by
-    convert hz.div_const (2 ^ m) using 1
-    funext k
-    push_cast
-    rw [mul_pow, div_div, mul_comm ((k : ℝ) ^ m)]
-  have hs : Summable (fun k : ℕ ↦ 1 / ((2 * k + 1 : ℕ) : ℝ) ^ m) :=
-    hz.summable.comp_injective (i := fun k : ℕ ↦ 2 * k + 1) fun x y hxy ↦ by
-      have : 2 * x + 1 = 2 * y + 1 := hxy
-      omega
-  have h := HasSum.even_add_odd (f := fun n : ℕ ↦ 1 / (n : ℝ) ^ m) he hs.hasSum
-  have e : (fun k : ℕ ↦ 1 / (2 * k + 1 : ℝ) ^ m) =
-      fun k : ℕ ↦ 1 / ((2 * k + 1 : ℕ) : ℝ) ^ m := by
-    funext k
-    simp
-  rw [e]
-  convert hs.hasSum using 1
-  linear_combination hz.unique h
+    HasSum (fun k : ℕ ↦ 1 / (2 * k + 1 : ℝ) ^ m) (z - z / 2 ^ m) :=
+  hasSum_one_div_two_mul_add_one_pow hz
 
 /-- From the sine series `∑ sin(πn/2)/n^m` to Euler's alternating sum over the odd numbers. -/
 theorem hasSum_alternating_odd {m : ℕ} {a : ℝ}

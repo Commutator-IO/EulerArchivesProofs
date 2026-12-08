@@ -6,6 +6,8 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.NumberTheoryToolkit.PerfectPowerSeries
+public import LeanPool.NumberTheoryToolkit.PrimesBelowProduct
 import Euler.Attr
 
 @[expose] public section
@@ -171,157 +173,34 @@ theorem sum_sq_sub_one : HasSum (fun k : ℕ ↦ 1 / (((k + 2 : ℕ) : ℝ) ^ 2 
 /-! ### Theorem 1 -/
 
 /-- A perfect power: `aᵇ` with `a, b ≥ 2`. -/
-def IsPerfectPower (m : ℕ) : Prop :=
-  ∃ a b, 2 ≤ a ∧ 2 ≤ b ∧ a ^ b = m
+abbrev IsPerfectPower (m : ℕ) : Prop :=
+  Nat.IsPerfectPower m
 
-theorem isPerfectPower_pow {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) : IsPerfectPower (a ^ b) := by
-  unfold IsPerfectPower
-  exact ⟨a, b, ha, hb, rfl⟩
+theorem isPerfectPower_pow {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) : IsPerfectPower (a ^ b) :=
+  Nat.isPerfectPower_pow ha hb
 
-theorem IsPerfectPower.two_le {m : ℕ} (h : IsPerfectPower m) : 2 ≤ m := by
-  obtain ⟨a, b, ha, hb, rfl⟩ := h
-  exact ha.trans (le_self_pow (by omega) (by omega))
+theorem IsPerfectPower.two_le {m : ℕ} (h : IsPerfectPower m) : 2 ≤ m :=
+  Nat.IsPerfectPower.two_le h
 
 /-- Every `m ≥ 2` is a power `nᵉ` (`e ≥ 1`) of a base `n` that is not a perfect power. -/
 theorem exists_root (m : ℕ) (hm : 2 ≤ m) :
-    ∃ n e, 2 ≤ n ∧ ¬IsPerfectPower n ∧ 1 ≤ e ∧ n ^ e = m := by
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    by_cases hp : IsPerfectPower m
-    · obtain ⟨a, b, ha, hb, rfl⟩ := hp
-      have hlt : a < a ^ b := by
-        calc a = a ^ 1 := (pow_one a).symm
-          _ < a ^ b := pow_lt_pow_right₀ (by omega) (by omega)
-      obtain ⟨n, e, hn, hnp, he, rfl⟩ := ih a hlt ha
-      exact ⟨n, e * b, hn, hnp, Nat.mul_pos he (by omega), pow_mul n e b⟩
-    · exact ⟨m, 1, hm, hp, le_rfl, pow_one m⟩
+    ∃ n e, 2 ≤ n ∧ ¬IsPerfectPower n ∧ 1 ≤ e ∧ n ^ e = m :=
+  Nat.exists_pow_eq_of_not_isPerfectPower m hm
 
 /-- The base that is not a perfect power is unique, and so is the exponent. -/
 theorem root_unique {n n' e e' : ℕ} (hn : 2 ≤ n) (hp : ¬IsPerfectPower n)
     (hp' : ¬IsPerfectPower n') (he : 1 ≤ e) (he' : 1 ≤ e') (h : n ^ e = n' ^ e') :
-    n = n' ∧ e = e' := by
-  obtain ⟨c, hc, hc'⟩ := Nat.exists_eq_pow_of_pow_eq_pow (Or.inl (by omega)) h
-  have hg : 0 < Nat.gcd e e' := Nat.gcd_pos_of_pos_left _ he
-  have h1 : 1 ≤ e' / Nat.gcd e e' := Nat.div_pos (Nat.le_of_dvd he' (Nat.gcd_dvd_right e e')) hg
-  have h2 : 1 ≤ e / Nat.gcd e e' := Nat.div_pos (Nat.le_of_dvd he (Nat.gcd_dvd_left e e')) hg
-  have hc2 : 2 ≤ c := by
-    by_contra hlt
-    have : c ^ (e' / Nat.gcd e e') ≤ 1 := pow_le_one₀ (Nat.zero_le c) (by omega)
-    omega
-  have k1 : e' / Nat.gcd e e' = 1 := by
-    by_contra hk
-    exact hp (by rw [hc]; exact isPerfectPower_pow hc2 (by omega))
-  have k2 : e / Nat.gcd e e' = 1 := by
-    by_contra hk
-    exact hp' (by rw [hc']; exact isPerfectPower_pow hc2 (by omega))
-  rw [k1, pow_one] at hc
-  rw [k2, pow_one] at hc'
-  have hnn : n = n' := hc.trans hc'.symm
-  subst hnn
-  exact ⟨rfl, Nat.pow_right_injective hn h⟩
-
-/-- The base of `a + 2`. -/
-noncomputable def rootOf (a : ℕ) : ℕ :=
-  (exists_root (a + 2) (by omega)).choose
-
-/-- The exponent of `a + 2` over its base. -/
-noncomputable def expOf (a : ℕ) : ℕ :=
-  (exists_root (a + 2) (by omega)).choose_spec.choose
-
-theorem rootOf_spec (a : ℕ) :
-    2 ≤ rootOf a ∧ ¬IsPerfectPower (rootOf a) ∧ 1 ≤ expOf a ∧ rootOf a ^ expOf a = a + 2 :=
-  (exists_root (a + 2) (by omega)).choose_spec.choose_spec
-
-/-- The perfect powers. -/
-abbrev PerfectPowers : Type := {m : ℕ // IsPerfectPower m}
-
-/-- `(a, j) ↦ (m, k)` with `m^(k+1) = (a + 2)^(j+2)`: if `a + 2 = nᵉ`, then `m = n^(j+2)` and
-`k + 1 = e`. -/
-noncomputable def pairMap (x : ℕ × ℕ) : PerfectPowers × ℕ :=
-  (⟨rootOf x.1 ^ (x.2 + 2), isPerfectPower_pow (rootOf_spec x.1).1 (by omega)⟩, expOf x.1 - 1)
-
-theorem pairMap_pow (x : ℕ × ℕ) :
-    ((pairMap x).1 : ℕ) ^ ((pairMap x).2 + 1) = (x.1 + 2) ^ (x.2 + 2) := by
-  obtain ⟨_, _, he, hpow⟩ := rootOf_spec x.1
-  change (rootOf x.1 ^ (x.2 + 2)) ^ (expOf x.1 - 1 + 1) = (x.1 + 2) ^ (x.2 + 2)
-  rw [Nat.sub_add_cancel he, ← pow_mul, mul_comm, pow_mul, hpow]
-
-theorem pairMap_bijective : Function.Bijective pairMap := by
-  constructor
-  · rintro ⟨a, j⟩ ⟨a', j'⟩ hx
-    obtain ⟨hn, hp, he, hpow⟩ := rootOf_spec a
-    obtain ⟨_, hp', he', hpow'⟩ := rootOf_spec a'
-    have h1 : rootOf a ^ (j + 2) = rootOf a' ^ (j' + 2) :=
-      congrArg Subtype.val (congrArg Prod.fst hx)
-    have h2 : expOf a - 1 = expOf a' - 1 := congrArg Prod.snd hx
-    obtain ⟨hr, hj⟩ := root_unique hn hp hp' (by omega) (by omega) h1
-    have hexp : expOf a = expOf a' := by omega
-    have ha : a + 2 = a' + 2 := by rw [← hpow, ← hpow', hr, hexp]
-    simp only [Prod.mk.injEq]
-    omega
-  · rintro ⟨⟨m, hm⟩, k⟩
-    obtain ⟨n, t, hn, hnp, ht, hnt⟩ := exists_root m hm.two_le
-    have ht2 : 2 ≤ t := by
-      by_contra h
-      have : t = 1 := by omega
-      subst this
-      rw [pow_one] at hnt
-      exact hnp (by rw [hnt]; exact hm)
-    have hnk : 2 ≤ n ^ (k + 1) := hn.trans (le_self_pow (by omega) (by omega))
-    refine ⟨(n ^ (k + 1) - 2, t - 2), ?_⟩
-    obtain ⟨hr, hp, he, hpow⟩ := rootOf_spec (n ^ (k + 1) - 2)
-    rw [Nat.sub_add_cancel hnk] at hpow
-    obtain ⟨hrn, hek⟩ := root_unique hr hp hnp he (by omega) hpow
-    refine Prod.ext (Subtype.ext ?_) ?_
-    · change rootOf (n ^ (k + 1) - 2) ^ (t - 2 + 2) = m
-      rw [hrn, Nat.sub_add_cancel ht2, hnt]
-    · change expOf (n ^ (k + 1) - 2) - 1 = k
-      omega
+    n = n' ∧ e = e' :=
+  Nat.eq_of_pow_eq_pow_of_not_isPerfectPower hn hp hp' he he' h
 
 /-- **Theorem 1 (Goldbach), pp. 161–162.** `1/3 + 1/7 + 1/8 + 1/15 + 1/24 + 1/26 + 1/31 + ⋯ = 1`:
 the sum of `1/(m − 1)` over the perfect powers `m = aᵇ` (`a, b ≥ 2`), each counted once, is `1`. -/
 @[euler "E72, 161–162"]
 theorem goldbach :
-    HasSum (fun m : {m : ℕ // IsPerfectPower m} ↦ 1 / (((m : ℕ) : ℝ) - 1)) 1 := by
-  -- the double series `∑_{a ≥ 2} ∑_{j ≥ 2} a^(-j)`
-  have hA : ∀ a : ℕ, HasSum (fun j : ℕ ↦ 1 / ((a + 2 : ℕ) : ℝ) ^ (j + 2))
-      (1 / ((a : ℝ) + 2) * (1 / ((a : ℝ) + 1))) := by
-    intro a
-    have h := (hasSum_inv_pow_succ (x := ((a + 2 : ℕ) : ℝ)) (by norm_cast; omega)).mul_left
-      (1 / ((a + 2 : ℕ) : ℝ))
-    convert h using 1
-    · funext j
-      ring
-    · push_cast
-      ring
-  have hG : Summable (fun x : ℕ × ℕ ↦ 1 / ((x.1 + 2 : ℕ) : ℝ) ^ (x.2 + 2)) := by
-    refine (summable_prod_of_nonneg (fun _ ↦ by positivity)).mpr ⟨fun a ↦ (hA a).summable, ?_⟩
-    convert hasSum_one_div_mul_succ.summable using 1
-    funext a
-    exact (hA a).tsum_eq
-  have hG1 : HasSum (fun x : ℕ × ℕ ↦ 1 / ((x.1 + 2 : ℕ) : ℝ) ^ (x.2 + 2)) 1 := by
-    have h := hG.hasSum.prod_fiberwise hA
-    convert hG.hasSum using 1
-    exact (h.unique hasSum_one_div_mul_succ).symm
-  -- transported to the double series `∑_m ∑_{k ≥ 1} m^(-k)` over the perfect powers
-  let e := Equiv.ofBijective pairMap pairMap_bijective
-  have hH : HasSum (fun y : PerfectPowers × ℕ ↦ 1 / ((y.1 : ℕ) : ℝ) ^ (y.2 + 1)) 1 := by
-    rw [← e.hasSum_iff]
-    convert hG1 using 1
-    funext x
-    change 1 / (((pairMap x).1 : ℕ) : ℝ) ^ ((pairMap x).2 + 1) =
-      1 / ((x.1 + 2 : ℕ) : ℝ) ^ (x.2 + 2)
-    rw [← Nat.cast_pow, ← Nat.cast_pow, pairMap_pow]
-  exact hH.prod_fiberwise fun m ↦ hasSum_inv_pow_succ (x := ((m : ℕ) : ℝ))
-    (by exact_mod_cast Nat.lt_of_lt_of_le one_lt_two m.2.two_le)
+    HasSum (fun m : {m : ℕ // IsPerfectPower m} ↦ 1 / (((m : ℕ) : ℝ) - 1)) 1 :=
+  Nat.hasSum_one_div_sub_one_isPerfectPower
 
 /-! ### Theorem 7 -/
-
-/-- `m ↦ 1/m`, completely multiplicative. -/
-noncomputable def invHom : ℕ →* ℝ where
-  toFun m := (m : ℝ)⁻¹
-  map_one' := by simp
-  map_mul' a b := by simp only [Nat.cast_mul, mul_inv]
 
 /-- **Theorem 7, pp. 172–174**, for the primes below `N`: the product
 `2·3·5·7⋯/(1·2·4·6⋯)` of `p/(p − 1)` over the primes `p < N` is the sum of `1/m` over the
@@ -330,46 +209,16 @@ removes from `1 + 1/2 + 1/3 + ⋯` the multiples of `2`, then of `3`, … -/
 @[euler "E72, 172–174"]
 theorem hasSum_smoothNumbers (N : ℕ) :
     HasSum (fun m : N.smoothNumbers ↦ 1 / ((m : ℕ) : ℝ))
-      (∏ p ∈ N.primesBelow, (p : ℝ) / (p - 1)) := by
-  have hf : ∀ {p : ℕ}, p.Prime → ‖invHom p‖ < 1 := fun {p} hp ↦ by
-    change ‖((p : ℝ))⁻¹‖ < 1
-    rw [norm_inv, Real.norm_natCast]
-    exact inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
-  have h := (EulerProduct.summable_and_hasSum_smoothNumbers_prod_primesBelow_geometric hf N).2
-  convert h using 1
-  · funext m
-    exact one_div _
-  · refine prod_congr rfl fun p hp ↦ ?_
-    have hp1 : (1 : ℝ) < p := by exact_mod_cast (Nat.prime_of_mem_primesBelow hp).one_lt
-    have hp0 : (p : ℝ) ≠ 0 := (by linarith : (0 : ℝ) < p).ne'
-    have hp1' : (p : ℝ) - 1 ≠ 0 := (sub_pos.mpr hp1).ne'
-    change (p : ℝ) / (p - 1) = (1 - (p : ℝ)⁻¹)⁻¹
-    field_simp
+      (∏ p ∈ N.primesBelow, (p : ℝ) / (p - 1)) :=
+  Nat.hasSum_one_div_smoothNumbers N
 
 /-- **Theorem 7, pp. 173–174**, and Cor. 1: the product `2·3·5·7·11⋯/(1·2·4·6·10⋯)` is
 infinite: over the primes below `N` it is at least `1 + 1/2 + ⋯ + 1/(N − 1)`, and tends to
 infinity with `N`. -/
 @[euler "E72, 173–174"]
 theorem tendsto_prod_atTop :
-    Tendsto (fun N : ℕ ↦ ∏ p ∈ N.primesBelow, (p : ℝ) / (p - 1)) atTop atTop := by
-  have key : ∀ N : ℕ, ∑ i ∈ range N, (1 / ((i : ℝ) + 1)) ≤
-      ∏ p ∈ (N + 1).primesBelow, (p : ℝ) / (p - 1) := by
-    intro N
-    have h := (hasSum_subtype_iff_indicator (f := fun m : ℕ ↦ 1 / (m : ℝ))).mp
-      (hasSum_smoothNumbers (N + 1))
-    have hle := sum_le_hasSum (range (N + 1))
-      (fun i _ ↦ Set.indicator_nonneg (fun m _ ↦ one_div_nonneg.mpr (Nat.cast_nonneg m)) i) h
-    rw [sum_range_succ'] at hle
-    have h0 : ((N + 1).smoothNumbers).indicator (fun m : ℕ ↦ 1 / (m : ℝ)) 0 = 0 := by
-      simp [Set.indicator_apply]
-    rw [h0, add_zero] at hle
-    refine le_trans (le_of_eq ?_) hle
-    refine sum_congr rfl fun i hi ↦ ?_
-    have hi' := Finset.mem_range.mp hi
-    rw [Set.indicator_of_mem (Nat.mem_smoothNumbers_of_lt (Nat.succ_pos i) (by omega))]
-    simp
-  exact (tendsto_add_atTop_iff_nat 1).mp
-    (tendsto_atTop_mono key Real.tendsto_sum_range_one_div_nat_succ_atTop)
+    Tendsto (fun N : ℕ ↦ ∏ p ∈ N.primesBelow, (p : ℝ) / (p - 1)) atTop atTop :=
+  Nat.tendsto_prod_primesBelow_div_sub_one_atTop
 
 /-- **Theorem 7, Cor. 2, p. 174**: `4·9·16·25·36⋯/(3·8·15·24·35⋯) = 2`, the product of
 `n²/(n² − 1)` over `n ≥ 2`, as the limit of its partial products. -/
