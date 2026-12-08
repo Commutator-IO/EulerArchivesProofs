@@ -15,14 +15,14 @@
    "configFile": "lakefile.lean"
   },
   {
-   "url": "https://github.com/mycaule/lean-pool",
+   "url": "https://github.com/LeanPool/lean-pool",
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "cc5f7b852f7b1e6299de739d3f538b8ccd109bc3",
+   "rev": "768cb36b41ebf4de57125c25c366e336c9ef79d9",
    "name": "«lean-pool»",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "cc5f7b852f7b1e6299de739d3f538b8ccd109bc3",
+   "inputRev": "768cb36b41ebf4de57125c25c366e336c9ef79d9",
    "inherited": false,
    "configFile": "lakefile.toml"
   },
