@@ -10,8 +10,8 @@ warningAsError = true
 # E026, E036, E041, E072 and E798 and now imported back, module by module, at lean-pool's paths.
 # Pinned to the fork branch mycaule/numeric-projection-subtype: lean-pool's main after PR 1239
 # (7800291) plus `m.property` for a `m.2` that Mathlib 6c9a0a0's numericProjections linter
-# rejects (PR 1241); to be moved to LeanPool/lean-pool's main once PR 1241 is merged. lean-pool is on Lean v4.36.0
-# with Mathlib fc4f59e; a workspace has one Mathlib, the one below, and only the modules imported
+# rejects (PR 1241); to be moved to LeanPool/lean-pool's main once PR 1241 is merged.
+# lean-pool is on Lean v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below, and only the modules imported
 # here are compiled, with lean-pool's own options (PrimesBelowProduct builds one Tau Ceti module).
 [[require]]
 name = "lean-pool"
