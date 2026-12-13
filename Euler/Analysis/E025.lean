@@ -47,6 +47,11 @@ variable {K : Type*} [Field K]
 theorem add_div_eq (n p q : K) (hp : p ≠ 0) : n + q / p = (p * n + q) / p := by
   rw [eq_div_iff hp, add_mul, div_mul_cancel₀ _ hp]; ring
 
+/-- A term in Euler's shape `x/D · 1/(n + q/p)` is `x p/(D (p n + q))`. -/
+theorem euler_shape (n p q x D : K) (hp : p ≠ 0) :
+    x / D * (1 / (n + q / p)) = x * p / (D * (p * n + q)) := by
+  rw [add_div_eq n p q hp, one_div_div, div_mul_div_comm]
+
 /-- **p. 80**, three factors, in the polynomial denominators `an + b`. -/
 theorem three_factors_poly (n a b c e f g : K)
     (h₁ : a * n + b ≠ 0) (h₂ : c * n + e ≠ 0) (h₃ : f * n + g ≠ 0)
@@ -58,7 +63,13 @@ theorem three_factors_poly (n a b c e f g : K)
   have hca : b * c - a * e ≠ 0 := fun hz ↦ hac (by linear_combination -hz)
   have hfa : b * f - a * g ≠ 0 := fun hz ↦ haf (by linear_combination -hz)
   have hfc : e * f - c * g ≠ 0 := fun hz ↦ hcf (by linear_combination -hz)
-  field_simp
+  rw [div_add_div _ _ (mul_ne_zero (mul_ne_zero hac haf) h₁)
+      (mul_ne_zero (mul_ne_zero hca hcf) h₂),
+    div_add_div _ _ (mul_ne_zero (mul_ne_zero (mul_ne_zero hac haf) h₁)
+      (mul_ne_zero (mul_ne_zero hca hcf) h₂)) (mul_ne_zero (mul_ne_zero hfa hfc) h₃),
+    div_eq_div_iff (mul_ne_zero (mul_ne_zero h₁ h₂) h₃) (mul_ne_zero (mul_ne_zero
+      (mul_ne_zero (mul_ne_zero hac haf) h₁) (mul_ne_zero (mul_ne_zero hca hcf) h₂))
+      (mul_ne_zero (mul_ne_zero hfa hfc) h₃))]
   ring
 
 /-- **p. 80**, Euler's three-factor formula, as printed: the coefficient of
@@ -71,12 +82,36 @@ theorem three_factors (n a b c e f g : K) (ha : a ≠ 0) (hc : c ≠ 0) (hf : f 
       a / ((a * e - b * c) * (a * g - b * f)) * (1 / (n + b / a)) +
       c / ((b * c - a * e) * (c * g - e * f)) * (1 / (n + e / c)) +
       f / ((b * f - a * g) * (e * f - c * g)) * (1 / (n + g / f)) := by
-  rw [three_factors_poly n a b c e f g h₁ h₂ h₃ hac haf hcf, add_div_eq n a b ha,
-    add_div_eq n c e hc, add_div_eq n f g hf]
+  rw [euler_shape n a b _ _ ha, euler_shape n c e _ _ hc, euler_shape n f g _ _ hf,
+    three_factors_poly n a b c e f g h₁ h₂ h₃ hac haf hcf]
+  ring
+
+/-- **p. 80**, four factors, in the polynomial denominators: the numerators are cubes. -/
+theorem four_factors_poly (n a b c e f g h k : K)
+    (h₁ : a * n + b ≠ 0) (h₂ : c * n + e ≠ 0) (h₃ : f * n + g ≠ 0)
+    (h₄ : h * n + k ≠ 0) (hac : a * e - b * c ≠ 0) (haf : a * g - b * f ≠ 0)
+    (hah : a * k - b * h ≠ 0) (hcf : c * g - e * f ≠ 0) (hch : c * k - e * h ≠ 0)
+    (hfh : f * k - g * h ≠ 0) :
+    1 / ((a * n + b) * (c * n + e) * (f * n + g) * (h * n + k)) =
+      a ^ 3 / ((a * e - b * c) * (a * g - b * f) * (a * k - b * h) * (a * n + b)) +
+      c ^ 3 / ((b * c - a * e) * (c * g - e * f) * (c * k - e * h) * (c * n + e)) +
+      f ^ 3 / ((b * f - a * g) * (e * f - c * g) * (f * k - g * h) * (f * n + g)) +
+      h ^ 3 / ((b * h - a * k) * (e * h - c * k) * (g * h - f * k) * (h * n + k)) := by
   have hca : b * c - a * e ≠ 0 := fun hz ↦ hac (by linear_combination -hz)
   have hfa : b * f - a * g ≠ 0 := fun hz ↦ haf (by linear_combination -hz)
+  have hha : b * h - a * k ≠ 0 := fun hz ↦ hah (by linear_combination -hz)
   have hfc : e * f - c * g ≠ 0 := fun hz ↦ hcf (by linear_combination -hz)
-  field_simp
+  have hhc : e * h - c * k ≠ 0 := fun hz ↦ hch (by linear_combination -hz)
+  have hhf : g * h - f * k ≠ 0 := fun hz ↦ hfh (by linear_combination -hz)
+  have dA := mul_ne_zero (mul_ne_zero (mul_ne_zero hac haf) hah) h₁
+  have dC := mul_ne_zero (mul_ne_zero (mul_ne_zero hca hcf) hch) h₂
+  have dF := mul_ne_zero (mul_ne_zero (mul_ne_zero hfa hfc) hfh) h₃
+  have dH := mul_ne_zero (mul_ne_zero (mul_ne_zero hha hhc) hhf) h₄
+  rw [div_add_div _ _ dA dC, div_add_div _ _ (mul_ne_zero dA dC) dF,
+    div_add_div _ _ (mul_ne_zero (mul_ne_zero dA dC) dF) dH,
+    div_eq_div_iff (mul_ne_zero (mul_ne_zero (mul_ne_zero h₁ h₂) h₃) h₄)
+      (mul_ne_zero (mul_ne_zero (mul_ne_zero dA dC) dF) dH)]
+  ring
 
 /-- **p. 80**, four factors, corrected: in Euler's shape the coefficient of `1/(n + b/a)` is
 `a²/((ae−bc)(ag−bf)(ak−bh))`, not `a/(…)` as printed. -/
@@ -91,14 +126,9 @@ theorem four_factors (n a b c e f g h k : K) (ha : a ≠ 0) (hc : c ≠ 0) (hf :
       c ^ 2 / ((b * c - a * e) * (c * g - e * f) * (c * k - e * h)) * (1 / (n + e / c)) +
       f ^ 2 / ((b * f - a * g) * (e * f - c * g) * (f * k - g * h)) * (1 / (n + g / f)) +
       h ^ 2 / ((b * h - a * k) * (e * h - c * k) * (g * h - f * k)) * (1 / (n + k / h)) := by
-  rw [add_div_eq n a b ha, add_div_eq n c e hc, add_div_eq n f g hf, add_div_eq n h k hh]
-  have hca : b * c - a * e ≠ 0 := fun hz ↦ hac (by linear_combination -hz)
-  have hfa : b * f - a * g ≠ 0 := fun hz ↦ haf (by linear_combination -hz)
-  have hha : b * h - a * k ≠ 0 := fun hz ↦ hah (by linear_combination -hz)
-  have hfc : e * f - c * g ≠ 0 := fun hz ↦ hcf (by linear_combination -hz)
-  have hhc : e * h - c * k ≠ 0 := fun hz ↦ hch (by linear_combination -hz)
-  have hhf : g * h - f * k ≠ 0 := fun hz ↦ hfh (by linear_combination -hz)
-  field_simp
+  rw [euler_shape n a b _ _ ha, euler_shape n c e _ _ hc, euler_shape n f g _ _ hf,
+    euler_shape n h k _ _ hh,
+    four_factors_poly n a b c e f g h k h₁ h₂ h₃ h₄ hac haf hah hcf hch hfh]
   ring
 
 /-- The right side of Euler's printed four-factor formula (misprints `fk − gk` and `k x^(k/h)`
@@ -112,6 +142,7 @@ def fourPrinted (n a b c e f g h k : ℚ) : ℚ :=
 /-- **p. 80**: Euler's printed four-factor formula is false — at
 `(n, a, b, c, e, f, g, h, k) = (3, 2, 1, 3, 5, 1, 4, 5, 2)`, where no factor or difference
 vanishes, the left side is `1/11662` and the printed right side `−13627/1994202`. -/
+set_option maxRecDepth 20000 in
 @[euler "E25, 80"]
 theorem four_factors_printed_false :
     ¬ ∀ n a b c e f g h k : ℚ,
