@@ -139,10 +139,10 @@ def fourPrinted (n a b c e f g h k : ℚ) : ℚ :=
   f / ((b * f - a * g) * (e * f - c * g) * (f * k - g * h)) * (1 / (n + g / f)) +
   h / ((b * h - a * k) * (e * h - c * k) * (g * h - f * k)) * (1 / (n + k / h))
 
+set_option maxRecDepth 20000 in
 /-- **p. 80**: Euler's printed four-factor formula is false — at
 `(n, a, b, c, e, f, g, h, k) = (3, 2, 1, 3, 5, 1, 4, 5, 2)`, where no factor or difference
 vanishes, the left side is `1/11662` and the printed right side `−13627/1994202`. -/
-set_option maxRecDepth 20000 in
 @[euler "E25, 80"]
 theorem four_factors_printed_false :
     ¬ ∀ n a b c e f g h k : ℚ,
