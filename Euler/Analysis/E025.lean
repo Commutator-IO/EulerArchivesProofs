@@ -18,7 +18,7 @@ Petropolitanae 6 (1732/33, publ. 1738), pp. 68–97. Pages are those of that pri
 
 **What the page states.** For the general term `xⁿ/((an+b)(cn+e)(fn+g))` the summatory term is
 a sum of three pieces `a x^(−b/a) ∫ x^(b/a) dx (1−xⁿ)/(1−x) / ((ae−bc)(ag−bf))` and two like
-it (pp. 79–80). Since `x^(−b/a) ∫₀ˣ x^(b/a) (1−xⁿ)/(1−x) dx = Σ_{m<n} x^m/(m + b/a)`, the page
+it (pp. 79–80). Since `x^(−b/a) ∫₀ˣ x^(b/a) (1−xⁿ)/(1−x) dx = Σ_{j=1}^{n} x^j/(j + b/a)`, the page
 rests on the partial fractions
 `1/((an+b)(cn+e)(fn+g)) = Σ a/((ae−bc)(ag−bf)) · 1/(n + b/a)`. For four factors
 `(an+b)(cn+e)(fn+g)(hn+k)` Euler prints the same shape with first powers `a, c, f, h` and the
