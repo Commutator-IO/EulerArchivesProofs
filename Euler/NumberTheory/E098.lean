@@ -25,6 +25,7 @@ another way. Corollary 3 (p. 144): then `α³βx⁴ + kαβ³y⁴` is never a sq
 corollaries for every `k ≠ 0` such that `4k` is not a fourth power (`corollary_one_first`,
 `corollary_one`, `corollary_three`), through the identity
 `(x⁴ − 4ky⁴)² + k(2xy)⁴ = (x⁴ + 4ky⁴)²` (`key_identity`).
+Corollary 3 also has a direct proof, by one identity (`corollary_three_direct`).
 
 **Where they differ.**
 * The variables are integers other than `0`, as Euler supposes without saying it, and the square
@@ -111,6 +112,37 @@ theorem corollary_three {k : ℤ} (h : Never k) (hk : ∀ t : ℤ, 4 * k ≠ t ^
   refine corollary_one h hk (α := 2 * α) (by simp [hα]) hβ hx hy ?_ ⟨4 * z, ?_⟩
   · rw [e]; exact mul_ne_zero (by norm_num) h0
   · rw [e, hz]; ring
+
+/-- The identity behind the direct proof of Corollary 3. -/
+theorem direct_identity (U V : ℤ) :
+    (U - V) ^ 4 + 16 * U * V * (U + V) ^ 2 = (U ^ 2 + 6 * U * V + V ^ 2) ^ 2 := by
+  ring
+
+/-- **Corollary 3, proved directly**: one use of the hypothesis, with `a = α²x⁴ − kβ²y⁴` and
+`b = 2xyz`, in place of Euler's two uses of Theorem 9. -/
+theorem corollary_three_direct {k : ℤ} (h : Never k) (hk : ∀ t : ℤ, 4 * k ≠ t ^ 4) {α β x y : ℤ}
+    (hα : α ≠ 0) (hβ : β ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0)
+    (h0 : α ^ 3 * β * x ^ 4 + k * α * β ^ 3 * y ^ 4 ≠ 0) :
+    ¬ IsSquare (α ^ 3 * β * x ^ 4 + k * α * β ^ 3 * y ^ 4) := by
+  rintro ⟨z, hz⟩
+  have hz0 : z ≠ 0 := by
+    rintro rfl
+    exact h0 (by simpa using hz)
+  have hz4 : z ^ 4 = (α ^ 3 * β * x ^ 4 + k * α * β ^ 3 * y ^ 4) ^ 2 := by rw [hz]; ring
+  by_cases ha : α ^ 2 * x ^ 4 - k * β ^ 2 * y ^ 4 = 0
+  · -- `a = 0`: then `4k` is a fourth power
+    have hd : α * β * x * y ≠ 0 := by simp [hα, hβ, hx, hy]
+    have h2 : z ^ 4 = 4 * k * (α * β * x * y) ^ 4 := by
+      rw [hz4]
+      linear_combination α ^ 2 * β ^ 2 * (α ^ 2 * x ^ 4 - k * β ^ 2 * y ^ 4) * ha
+    obtain ⟨t, rfl⟩ : α * β * x * y ∣ z :=
+      (Int.pow_dvd_pow_iff (by norm_num : (4 : ℕ) ≠ 0)).1 ⟨4 * k, by rw [h2]; ring⟩
+    refine hk t (mul_right_cancel₀ (pow_ne_zero 4 hd) ?_)
+    rw [← h2]; ring
+  · refine h _ (2 * x * y * z) ha (by simp [hx, hy, hz0]) ⟨(α ^ 2 * x ^ 4) ^ 2 +
+      6 * (α ^ 2 * x ^ 4) * (k * β ^ 2 * y ^ 4) + (k * β ^ 2 * y ^ 4) ^ 2, ?_⟩
+    rw [← sq, ← direct_identity]
+    linear_combination 16 * k * x ^ 4 * y ^ 4 * hz4
 
 /-! ### The exceptions `k = 4t⁴` -/
 

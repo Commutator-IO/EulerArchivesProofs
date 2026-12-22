@@ -10,6 +10,7 @@ public import Euler.Analysis.E025
 public import Euler.Analysis.E041
 public import Euler.Analysis.E063
 public import Euler.Analysis.E097
+public import Euler.Analysis.E302
 public import Euler.Analysis.E590
 public import Euler.Combinatorics.E053
 public import Euler.NumberTheory.E026
@@ -21,6 +22,8 @@ public import Euler.NumberTheory.E369
 public import Euler.NumberTheory.E558
 public import Euler.NumberTheory.E683
 public import Euler.NumberTheory.E683Convergents
+public import Euler.NumberTheory.E716
+public import Euler.NumberTheory.E773
 public import Euler.NumberTheory.E776
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E866
