@@ -30,6 +30,11 @@ cusps `φ = 0` and `φ = π` (`arc_first`, `arc_second`, `arc_through`). The cur
 of the sixth order (`eval_P`), and `v` is a root of a monic cubic with coefficients in `ℝ[x, y]`
 (`isAlgebraicIn_v`).
 
+**Already known.** Allégret, « Mémoire sur la représentation des transcendantes par des arcs de
+courbe », Ann. Sci. Éc. Norm. Supér. (2) 2 (1873), pp. 149–200, gives algebraic curves whose arc is
+a logarithm, « contrairement à l'assertion d'Euler » (p. 166, and pp. 183–184). His formulas for the
+arc are other than those used here.
+
 **Limits.** The arc is Euler's integral `∫ √(x'² + y'²) dφ`. The formulas cover the arcs of one turn
 from the cusp `φ = 0`; an arc through that cusp is the sum of two of them. That the sextic is
 irreducible is not proved here, nor needed. Theorem II of the same memoir (only the circle has all
