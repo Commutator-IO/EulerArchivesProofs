@@ -15,6 +15,7 @@ public import Euler.Analysis.E503
 public import Euler.Analysis.E590
 public import Euler.Analysis.E735
 public import Euler.Combinatorics.E053
+public import Euler.Geometry.E012
 public import Euler.Geometry.E147
 public import Euler.Geometry.E325
 public import Euler.NumberTheory.E026
