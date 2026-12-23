@@ -6,14 +6,17 @@ Authors: Michel Hua
 module
 
 public import Euler.Attr
+public import Euler.Analysis.ContFrac
 public import Euler.Analysis.E025
 public import Euler.Analysis.E041
 public import Euler.Analysis.E063
 public import Euler.Analysis.E097
 public import Euler.Analysis.E302
 public import Euler.Analysis.E503
+public import Euler.Analysis.E522
 public import Euler.Analysis.E579
 public import Euler.Analysis.E590
+public import Euler.Analysis.E594
 public import Euler.Analysis.E735
 public import Euler.Combinatorics.E053
 public import Euler.Geometry.E012
