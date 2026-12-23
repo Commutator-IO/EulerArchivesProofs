@@ -23,7 +23,9 @@ prime to `N`, there are squares `x²`, `y²`, `z²` *prime to `N`* such that `N`
 **What this file proves.** The theorem is true for every prime `N ≥ 7` (`theorem_six`), and so is
 the corollary (`corollary_one`). It is false for `N = 2`, `3` and `5` (`fails_two`, `fails_three`,
 `fails_five`), hence true exactly when `N ≥ 7` (`theorem_six_iff`). For `N = 5` it fails exactly
-when `λ² ≡ μ² ≡ ν²`, and for `N = 3` unless `λ ≡ μ ≡ ν` (`five_iff`, `three_iff`).
+when `λ² ≡ μ² ≡ ν²`, and for `N = 3` unless `λ ≡ μ ≡ ν` (`five_iff`, `three_iff`). If the squares
+are only asked not to be all divisible by `N`, as in Euler's Theorem V, the statement is true for
+every prime (`theorem_six_weak`).
 
 **Where the page goes wrong.** In step 3° Euler takes `ma + n`, which is not a residue, for a
 non-residue, though it can be `0`; and step 4° needs a residue other than `1`.
@@ -80,6 +82,17 @@ theorem move {l m n x : F} (h30 : (30 : F) ≠ 0) (hl : l ≠ 0) (hm : m ≠ 0) 
     right_ne_zero_of_mul h1, ?_⟩
   linear_combination (m * t ^ 2 + l) ^ 2 * h
 
+/-- There are `x`, `y` with `λx² + μy² + ν = 0` in a finite field with an odd number of elements. -/
+theorem exists_root [Fintype F] {l m n : F} (hodd : Fintype.card F % 2 = 1) (hl : l ≠ 0)
+    (hm : m ≠ 0) : ∃ x y : F, l * x ^ 2 + m * y ^ 2 + n = 0 := by
+  obtain ⟨x, y, h⟩ := FiniteField.exists_root_sum_quadratic
+    (f := Polynomial.C l * Polynomial.X ^ 2)
+    (g := Polynomial.C m * Polynomial.X ^ 2 + Polynomial.C n)
+    (Polynomial.degree_C_mul_X_pow 2 hl) (by compute_degree!) hodd
+  simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_pow,
+    Polynomial.eval_X] at h
+  exact ⟨x, y, by linear_combination h⟩
+
 /-- Theorem VI over a finite field in which `30 ≠ 0`. -/
 theorem exists_ne_zero [Fintype F] {l m n : F} (h30 : (30 : F) ≠ 0) (hl : l ≠ 0) (hm : m ≠ 0)
     (hn : n ≠ 0) :
@@ -89,12 +102,7 @@ theorem exists_ne_zero [Fintype F] {l m n : F} (h30 : (30 : F) ≠ 0) (hl : l �
     refine FiniteField.odd_card_of_char_ne_two fun hc ↦ h30 ?_
     have : (2 : F) = 0 := by exact_mod_cast (ringChar.spec F 2).2 hc.dvd
     linear_combination 15 * this
-  obtain ⟨x, y, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := Polynomial.C l * Polynomial.X ^ 2)
-    (g := Polynomial.C m * Polynomial.X ^ 2 + Polynomial.C n)
-    (Polynomial.degree_C_mul_X_pow 2 hl) (by compute_degree!) hodd
-  simp only [Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_pow,
-    Polynomial.eval_X] at h
+  obtain ⟨x, y, h⟩ := exists_root (n := n) hodd hl hm
   by_cases hy : y = 0
   · subst hy
     have h' : l * x ^ 2 + n = 0 := by linear_combination h
@@ -140,6 +148,29 @@ theorem corollary_one {N : ℕ} (hN : N.Prime) (h7 : 7 ≤ N) {l m n f : ℤ} (h
         = l * (x * (f / z)) ^ 2 + m * (y * (f / z)) ^ 2 + n * (z * (f / z)) ^ 2 := by rw [← e]
       _ = (l * x ^ 2 + m * y ^ 2 + n * z ^ 2) * (f / z) ^ 2 := by ring
       _ = 0 := by rw [h, zero_mul]
+
+/-- **Theorem VI weakened** holds for every prime `N`: the three squares are not all divisible by
+`N`, as in Euler's Theorem V, instead of each prime to `N`. -/
+@[euler "E445, 64-67"]
+theorem theorem_six_weak {N : ℕ} (hN : N.Prime) {l m n : ℤ} (hl : ¬(N : ℤ) ∣ l)
+    (hm : ¬(N : ℤ) ∣ m) :
+    ∃ x y z : ℤ, ¬((N : ℤ) ∣ x ∧ (N : ℤ) ∣ y ∧ (N : ℤ) ∣ z) ∧
+      (N : ℤ) ∣ l * x ^ 2 + m * y ^ 2 + n * z ^ 2 := by
+  rcases hN.eq_two_or_odd with rfl | hodd
+  · refine ⟨1, 1, 0, by norm_num, ?_⟩
+    push_cast at hl hm ⊢
+    omega
+  · have := Fact.mk hN
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd] at hl hm
+    obtain ⟨x, y, h⟩ := exists_root (F := ZMod N) (n := (n : ZMod N))
+      (by rwa [ZMod.card]) hl hm
+    obtain ⟨x, rfl⟩ := ZMod.intCast_surjective x
+    obtain ⟨y, rfl⟩ := ZMod.intCast_surjective y
+    refine ⟨x, y, 1, fun h1 ↦ ?_, ?_⟩
+    · exact hN.one_lt.ne' (Nat.dvd_one.1 (by exact_mod_cast h1.2.2))
+    · rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+      push_cast
+      linear_combination h
 
 /-! ### The primes `2`, `3` and `5` -/
 
