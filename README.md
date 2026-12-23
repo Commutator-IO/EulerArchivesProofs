@@ -15,7 +15,7 @@ the file proves that they do not). No proof uses `sorry`, `native_decide` or an 
 ## Layout
 
 - `Euler/<Topic>/E026.lean`: one file per work, in topic directories as in Mathlib
-  (`NumberTheory/`, `Analysis/`, `Combinatorics/`), the namespace `Euler.E026`.
+  (`NumberTheory/`, `Analysis/`, `Combinatorics/`, `Geometry/`), the namespace `Euler.E026`.
 - `Euler/Attr.lean`: the source attribute, `@[euler "E26, 105"]` — the work and the page of its
   original printing. An annotation only.
 
