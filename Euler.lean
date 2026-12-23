@@ -12,6 +12,7 @@ public import Euler.Analysis.E063
 public import Euler.Analysis.E097
 public import Euler.Analysis.E302
 public import Euler.Analysis.E503
+public import Euler.Analysis.E579
 public import Euler.Analysis.E590
 public import Euler.Analysis.E735
 public import Euler.Combinatorics.E053
