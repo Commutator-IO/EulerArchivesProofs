@@ -45,8 +45,10 @@ form, used here. Functions are taken on an open set `U` symmetric about `0`, wit
 only in some other variable, is Euler's own condition (§§ 21, 27, 32).
 
 **Limits.** That the change of variable keeps functions algebraic when `λ/μ` is rational is not
-proved, except in the example, where everything is explicit. The literature on this memoir has not
-been searched.
+proved, except in the example, where everything is explicit. The correction is in Euler's earlier
+memoir E173 (Opuscula 3, 1751): the curves for a fractional exponent are hard to get from the first
+form, « although they are in fact contained in it » (§ 7, p. 58), and its second general rule (§ 19,
+pp. 66–67) is the solution of § 35, doubled. He gives no proof there.
 -/
 
 open Set Filter Topology Polynomial
