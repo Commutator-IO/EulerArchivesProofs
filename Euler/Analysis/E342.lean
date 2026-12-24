@@ -1,0 +1,168 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
+module
+
+public import Mathlib
+import Euler.Attr
+
+@[expose] public section
+
+/-!
+# Euler, E342: when is `x = a` a particular integral? (§§ 547–552, pp. 394–397)
+
+Leonhard Euler, « Institutionum calculi integralis volumen primum », Petropoli 1768.
+
+**What the pages state.** Let `dy = dx/Q` with `Q = 0` for `x = a`. Then `x = a` satisfies the
+equation; Euler calls it a particular integral when `∫ dx/Q` is infinite for `x = a`, so that
+`x = a` comes from the complete integral with an infinite constant. For `Q = (a - x)ⁿR` he finds
+the rule: `x = a` is a particular integral if `dQ/dx` is finite or zero there, and is not one if
+`dQ/dx` is infinite (§§ 549–551). § 552 adds that the same rule holds for transcendental
+functions, « since they are equivalent to such powers ».
+
+**What this file proves.** The first half is true for every `Q` that has a derivative on the left
+at `a` (`particular_of_deriv`). The second half is false for transcendental functions: for
+`Q = (a - x) log (1/(a - x))` the derivative is infinite at `a` (`deriv_infinite`), and yet every
+solution becomes infinite there (`particular`), so that `x = a` is a particular integral.
+`rule_fails` puts the two together.
+
+**Limits.** `Q` is taken positive on the left of `a`, and as a function of `x` alone. The power
+rule itself, which is right, is not proved here. I have not seen the notes of the Opera Omnia
+(I.11) on this work.
+-/
+
+namespace Euler.E342
+
+open Real Set Filter Topology
+
+/-- A function that grows at least as fast as one that becomes infinite at `a` does so too. -/
+theorem infinite_of_le {y f Y F : ℝ → ℝ} {a b : ℝ} (hb : b < a)
+    (hy : ∀ x ∈ Ioo b a, HasDerivAt y (f x) x) (hY : ∀ x ∈ Ioo b a, HasDerivAt Y (F x) x)
+    (hF : ∀ x ∈ Ioo b a, F x ≤ f x) (h : Tendsto Y (𝓝[<] a) atTop) :
+    Tendsto y (𝓝[<] a) atTop := by
+  have hd : ∀ x ∈ Ioo b a, HasDerivAt (fun x => y x - Y x) (f x - F x) x :=
+    fun x hx => (hy x hx).sub (hY x hx)
+  have hm : MonotoneOn (fun x => y x - Y x) (Ioo b a) := by
+    apply monotoneOn_of_deriv_nonneg (convex_Ioo b a)
+    · exact fun x hx => (hd x hx).continuousAt.continuousWithinAt
+    · rw [interior_Ioo]
+      exact fun x hx => (hd x hx).differentiableAt.differentiableWithinAt
+    · rw [interior_Ioo]
+      intro x hx
+      rw [(hd x hx).deriv]
+      exact sub_nonneg.2 (hF x hx)
+  obtain ⟨c, hc⟩ := exists_between hb
+  refine tendsto_atTop_mono' _ ?_ (tendsto_atTop_add_const_right _ (y c - Y c) h)
+  filter_upwards [Ioo_mem_nhdsLT hc.2] with x hx
+  have := hm ⟨hc.1, hc.2⟩ ⟨hc.1.trans hx.1, hx.2⟩ hx.1.le
+  simp only at this
+  linarith
+
+/-- `log (a - x)` becomes negatively infinite when `x` comes to `a` from the left. -/
+theorem log_sub (a : ℝ) : Tendsto (fun x => log (a - x)) (𝓝[<] a) atBot := by
+  apply tendsto_log_nhdsGT_zero.comp
+  apply tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩
+  · have : Tendsto (fun x : ℝ => a - x) (𝓝 a) (𝓝 (a - a)) := tendsto_const_nhds.sub tendsto_id
+    rw [sub_self] at this
+    exact this.mono_left nhdsWithin_le_nhds
+  · filter_upwards [self_mem_nhdsWithin] with x hx
+    exact sub_pos.2 (mem_Iio.1 hx)
+
+theorem hasDerivAt_log_sub {a x : ℝ} (hx : x < a) :
+    HasDerivAt (fun x => log (a - x)) (-(1 / (a - x))) x := by
+  have h := ((hasDerivAt_id x).const_sub a).log (sub_pos.2 hx).ne'
+  exact h.congr_deriv (by simp [neg_div])
+
+/-- **§ 550, right for all functions**: if `Q` vanishes at `a` and has a derivative there, every
+solution of `dy = dx/Q` becomes infinite at `a`, and `x = a` is a particular integral. -/
+@[euler "E342, 396"]
+theorem particular_of_deriv {Q y : ℝ → ℝ} {a b m : ℝ} (hb : b < a) (h0 : Q a = 0)
+    (hQ : HasDerivWithinAt Q m (Iio a) a) (hpos : ∀ x ∈ Ioo b a, 0 < Q x)
+    (hy : ∀ x ∈ Ioo b a, HasDerivAt y (1 / Q x) x) : Tendsto y (𝓝[<] a) atTop := by
+  set K : ℝ := |m| + 1 with hK
+  have hK0 : 0 < K := by positivity
+  have hs := (hasDerivWithinAt_iff_tendsto_slope' (by simp)).1 hQ
+  have hm : -K < m := by have := neg_abs_le m; linarith
+  obtain ⟨c, hc, hsub⟩ := (mem_nhdsLT_iff_exists_Ioo_subset' hb).1
+    (inter_mem (hs.eventually (lt_mem_nhds hm)) (Ioo_mem_nhdsLT hb))
+  have hle : ∀ x ∈ Ioo c a, Q x ≤ K * (a - x) := by
+    intro x hx
+    have h1 : -K < slope Q a x := (hsub hx).1
+    rw [slope_def_field, h0, sub_zero, lt_div_iff_of_neg (sub_neg.2 hx.2)] at h1
+    linarith
+  refine infinite_of_le (Y := fun x => K⁻¹ * -log (a - x)) (F := fun x => K⁻¹ * (1 / (a - x)))
+    hc (fun x hx => hy x (hsub hx).2) ?_ ?_ ?_
+  · intro x hx
+    simpa using ((hasDerivAt_log_sub hx.2).neg).const_mul K⁻¹
+  · intro x hx
+    have : K⁻¹ * (1 / (a - x)) = 1 / (K * (a - x)) := by
+      rw [one_div, one_div, mul_inv]
+    rw [this]
+    exact one_div_le_one_div_of_le (hpos x (hsub hx).2) (hle x hx)
+  · exact (tendsto_neg_atBot_atTop.comp (log_sub a)).const_mul_atTop (inv_pos.2 hK0)
+
+/-- A transcendental function that vanishes at `a`: `(a - x) log (1/(a - x))`. -/
+noncomputable def Q (a x : ℝ) : ℝ := (a - x) * log (1 / (a - x))
+
+theorem Q_eq (a x : ℝ) : Q a x = (a - x) * -log (a - x) := by
+  rw [Q, one_div, log_inv]
+
+theorem Q_zero (a : ℝ) : Q a a = 0 := by simp [Q]
+
+theorem Q_pos {a x : ℝ} (hx : x ∈ Ioo (a - 1) a) : 0 < Q a x := by
+  rw [Q_eq]
+  have h1 : 0 < a - x := sub_pos.2 hx.2
+  have h2 : a - x < 1 := by linarith [hx.1]
+  exact mul_pos h1 (neg_pos.2 (log_neg h1 h2))
+
+/-- `Q` vanishes at `a` also as a limit. -/
+theorem Q_tendsto (a : ℝ) : Tendsto (Q a) (𝓝 a) (𝓝 0) := by
+  have h : Continuous fun x : ℝ => -((a - x) * log (a - x)) :=
+    (continuous_mul_log.comp (continuous_const.sub continuous_id)).neg
+  have := h.tendsto a
+  simp only [sub_self, zero_mul, neg_zero] at this
+  exact this.congr fun x => by rw [Q_eq]; ring
+
+theorem hasDerivAt_Q {a x : ℝ} (hx : x < a) : HasDerivAt (Q a) (1 + log (a - x)) x := by
+  have h := ((hasDerivAt_id x).const_sub a).mul (hasDerivAt_log_sub hx).neg
+  have hne : a - x ≠ 0 := (sub_pos.2 hx).ne'
+  refine (h.congr_of_eventuallyEq (.of_forall fun x => Q_eq a x)).congr_deriv ?_
+  simp only [id, Pi.neg_apply]
+  field_simp
+  ring
+
+/-- `dQ/dx` is infinite for `x = a`: by Euler's rule `x = a` would not be a particular integral. -/
+theorem deriv_infinite (a : ℝ) : Tendsto (deriv (Q a)) (𝓝[<] a) atBot := by
+  refine (tendsto_atBot_add_const_left _ 1 (log_sub a)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  exact (hasDerivAt_Q hx).deriv.symm
+
+/-- Yet every solution of `dy = dx/Q` becomes infinite at `a`. -/
+theorem particular {a b : ℝ} {y : ℝ → ℝ} (hb : b < a)
+    (hy : ∀ x ∈ Ioo b a, HasDerivAt y (1 / Q a x) x) : Tendsto y (𝓝[<] a) atTop := by
+  have hc : max b (a - 1) < a := max_lt hb (by linarith)
+  refine infinite_of_le (Y := fun x => log (-log (a - x))) (F := fun x => 1 / Q a x) hc
+    (fun x hx => hy x ⟨(le_max_left _ _).trans_lt hx.1, hx.2⟩) ?_ (fun _ _ => le_rfl) ?_
+  · intro x hx
+    have h1 : 0 < a - x := sub_pos.2 hx.2
+    have h2 : a - x < 1 := by linarith [(le_max_right b (a - 1)).trans_lt hx.1]
+    have h3 : 0 < -log (a - x) := neg_pos.2 (log_neg h1 h2)
+    have h := (hasDerivAt_log_sub hx.2).neg.log h3.ne'
+    refine h.congr_deriv ?_
+    rw [Q_eq, neg_neg, div_div, Pi.neg_apply]
+  · exact tendsto_log_atTop.comp (tendsto_neg_atBot_atTop.comp (log_sub a))
+
+/-- **§ 552 is false**: Euler's rule, that `x = a` is not a particular integral when `dQ/dx` is
+infinite, fails for a transcendental function. There is a `Q`, positive on the left of `a` and
+zero at `a`, whose derivative is infinite there, and all of whose solutions become infinite. -/
+@[euler "E342, 397"]
+theorem rule_fails (a : ℝ) : ∃ Q : ℝ → ℝ, Q a = 0 ∧ Tendsto Q (𝓝 a) (𝓝 0) ∧
+    (∀ x ∈ Ioo (a - 1) a, 0 < Q x) ∧ Tendsto (deriv Q) (𝓝[<] a) atBot ∧
+    ∀ y : ℝ → ℝ, (∀ x ∈ Ioo (a - 1) a, HasDerivAt y (1 / Q x) x) →
+      Tendsto y (𝓝[<] a) atTop :=
+  ⟨Q a, Q_zero a, Q_tendsto a, fun _ hx => Q_pos hx, deriv_infinite a,
+    fun _ hy => particular (by linarith) hy⟩
+
+end Euler.E342
