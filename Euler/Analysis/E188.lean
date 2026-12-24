@@ -1,0 +1,441 @@
+/-
+Copyright (c) 2026 Michel Hua. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Michel Hua
+-/
+module
+
+public import Mathlib
+import Euler.Attr
+
+@[expose] public section
+
+/-!
+# Euler, E188: linear equations with a second member, the rule for a repeated factor (§§ 15–16, 22)
+
+Leonhard Euler, « Methodus aequationes differentiales altiorum graduum integrandi ulterius
+promota », Novi Commentarii academiae scientiarum Petropolitanae 3
+(1750/51), printed 1753, pp. 3–35.
+
+**What the pages state.** For the equation `X = A y + B y' + C y'' + D y''' + …` with constant
+coefficients Euler forms `P = A + B z + C zz + D z³ + …` and gives one part of the integral for each
+factor of `P`; the sum of the parts is `y`.
+
+* Rule I (§ 22): a factor `z - k` gives `e^{kx}/K · ∫ e^{-kx} X dx`, with `K = B + 2Ck + 3Dkk + …`;
+* Rule II (§§ 15–16, 22): a factor `(z - k)²` gives `e^{kx}/K · ∫ dx ∫ e^{-kx} X dx`, with
+  `K = C + 3Dk + 6Ekk + …`, that is `K = Q(k)` if `P = (z - k)² Q`.
+
+**What this file proves.** Rule II omits a term. For `P = (z - α)² Q`, where `Q` has distinct real
+roots, all different from `α`:
+
+* `corrected`: `y` is a solution if and only if it is the sum of the parts of Rules I and II and of
+  `-Q'(α)/Q(α)² · e^{αx} ∫ e^{-αx} X dx`, for some values of the constants of integration;
+* `euler_error`: the sum of Euler's parts gives, when put into the equation,
+  `X + Q'(α)/Q(α)² · Q(d/dx)(X' - α X)`;
+* `euler_iff`: so his rule is right exactly when `Q'(α) = 0` or `Q(d/dx)(X' - α X) = 0`;
+* `example_euler`, `example_right`: for `y''' - 2y'' + y' = e^{2x}` his rules give `3/2 e^{2x}`,
+  which is no solution; `1/2 e^{2x}` is one.
+
+**Limits.** `X` is infinitely differentiable, and the integrals are taken from `0`, with free
+constants. The triple and quadruple factors (Rules III, IV) and the imaginary ones (Rules V–VII) are
+not treated here.
+-/
+
+open Real Polynomial Finset
+open scoped ContDiff
+namespace Euler.E188
+
+/-! ### The partial fractions -/
+
+section Algebra
+
+variable (Δ α : ℝ) (s : Finset ℝ)
+
+/-- The factor `Q = Δ (z - γ)(z - δ)…` that is left when `(z - α)²` is taken out of `P`. -/
+noncomputable def Q : ℝ[X] := C Δ * ∏ γ ∈ s, (X - C γ)
+
+/-- `P = (z - α)² Q`. -/
+noncomputable def P : ℝ[X] := (X - C α) ^ 2 * Q Δ s
+
+/-- `Q` without its factor `z - γ`. -/
+noncomputable def R (γ : ℝ) : ℝ[X] := C Δ * ∏ δ ∈ s.erase γ, (X - C δ)
+
+variable {Δ α s}
+
+theorem mul_R {γ : ℝ} (hγ : γ ∈ s) : (X - C γ) * R Δ s γ = Q Δ s := by
+  rw [R, Q, ← mul_prod_erase s _ hγ]; ring
+
+theorem eval_Q_ne (hΔ : Δ ≠ 0) (hα : α ∉ s) : (Q Δ s).eval α ≠ 0 := by
+  simp only [Q, eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+  exact mul_ne_zero hΔ (prod_ne_zero_iff.2 fun γ hγ h => hα (by rwa [sub_eq_zero.1 h]))
+
+theorem eval_R_ne (hΔ : Δ ≠ 0) (γ : ℝ) : (R Δ s γ).eval γ ≠ 0 := by
+  simp only [R, eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+  exact mul_ne_zero hΔ (prod_ne_zero_iff.2 fun δ hδ h =>
+    (mem_erase.1 hδ).1 (sub_eq_zero.1 h).symm)
+
+theorem eval_R_of_ne {γ δ : ℝ} (hδ : δ ∈ s) (h : δ ≠ γ) : (R Δ s γ).eval δ = 0 := by
+  simp only [R, eval_mul, eval_C, eval_prod, eval_sub, eval_X]
+  rw [prod_eq_zero (mem_erase.2 ⟨h, hδ⟩) (sub_self δ), mul_zero]
+
+theorem eval_Q_root {γ : ℝ} (hγ : γ ∈ s) : (Q Δ s).eval γ = 0 := by
+  rw [← mul_R hγ]; simp
+
+/-- Euler's `K` of Rule I is `P'(γ)`. -/
+theorem derivative_P {γ : ℝ} (hγ : γ ∈ s) :
+    (derivative (P Δ α s)).eval γ = (γ - α) ^ 2 * (R Δ s γ).eval γ := by
+  rw [P, ← mul_R hγ]
+  simp [derivative_mul, derivative_pow]
+
+/-- Euler's `K` of Rule II, `ddP/(2 dz²)` for `z = α`, is `Q(α)` (**§ 16**). -/
+@[euler "E188, 24"]
+theorem derivative2_P : (derivative (derivative (P Δ α s))).eval α = 2 * (Q Δ s).eval α := by
+  rw [P]
+  simp [derivative_mul, derivative_pow]
+
+theorem natDegree_Q_le : (Q Δ s).natDegree ≤ #s := by
+  rw [Q]
+  refine (natDegree_C_mul_le _ _).trans ?_
+  rw [natDegree_prod_of_monic _ _ fun γ _ => monic_X_sub_C γ]
+  simp
+
+theorem natDegree_R_le {γ : ℝ} (hγ : γ ∈ s) : (R Δ s γ).natDegree + 1 ≤ #s := by
+  have h : (R Δ s γ).natDegree ≤ #(s.erase γ) := natDegree_Q_le (Δ := Δ) (s := s.erase γ)
+  have := card_erase_add_one hγ
+  omega
+
+/-- The decomposition of `1/P` that Euler looks for in **§ 15**, multiplied by `P`. The second term
+is the one that he loses. -/
+theorem fractions (hΔ : Δ ≠ 0) (hα : α ∉ s) :
+    C (1 / (Q Δ s).eval α) * Q Δ s
+      - C ((derivative (Q Δ s)).eval α / (Q Δ s).eval α ^ 2) * ((X - C α) * Q Δ s)
+      + ∑ γ ∈ s, C (1 / ((γ - α) ^ 2 * (R Δ s γ).eval γ)) * ((X - C α) ^ 2 * R Δ s γ) = 1 := by
+  have ha := eval_Q_ne hΔ hα
+  set a := (Q Δ s).eval α with hadef
+  set b := (derivative (Q Δ s)).eval α with hbdef
+  set S := ∑ γ ∈ s, C (1 / ((γ - α) ^ 2 * (R Δ s γ).eval γ)) * R Δ s γ with hS
+  have hsum : ∑ γ ∈ s, C (1 / ((γ - α) ^ 2 * (R Δ s γ).eval γ)) * ((X - C α) ^ 2 * R Δ s γ)
+      = (X - C α) ^ 2 * S := by
+    rw [hS, mul_sum]; exact sum_congr rfl fun _ _ => by ring
+  rw [hsum]
+  obtain ⟨H, hH⟩ : (X - C α) ∣ C (1 / a) * Q Δ s - C (b / a ^ 2) * ((X - C α) * Q Δ s) - 1 := by
+    rw [dvd_iff_isRoot, IsRoot.def]
+    simp [← hadef, ha]
+  have hHα : H.eval α = 0 := by
+    have h := congrArg (fun p => (derivative p).eval α) hH
+    simp only [derivative_mul, derivative_sub, derivative_C, derivative_X, derivative_one, eval_add,
+      eval_sub, eval_mul, eval_C, eval_X, sub_self, zero_mul, sub_zero,
+      one_mul, zero_add, add_zero, ← hadef, ← hbdef] at h
+    rw [← h]; field_simp; ring
+  obtain ⟨T, hT⟩ : (X - C α) ∣ H := dvd_iff_isRoot.2 hHα
+  have hG : C (1 / a) * Q Δ s - C (b / a ^ 2) * ((X - C α) * Q Δ s) + (X - C α) ^ 2 * S - 1
+      = (X - C α) ^ 2 * (T + S) := by linear_combination hH + (X - C α) * hT
+  suffices h : T + S = 0 by rw [h, mul_zero] at hG; linear_combination hG
+  by_contra hne
+  have hSdeg : S = 0 ∨ S.natDegree + 1 ≤ #s := by
+    rcases s.eq_empty_or_nonempty with h | h
+    · left; rw [hS, h, sum_empty]
+    · right
+      have : S.natDegree ≤ #s - 1 := natDegree_sum_le_of_forall_le _ _ fun γ hγ =>
+        (natDegree_C_mul_le _ _).trans (by have := natDegree_R_le (Δ := Δ) hγ; omega)
+      have := h.card_pos
+      omega
+  have hQ := natDegree_Q_le (Δ := Δ) (s := s)
+  have hx2 : ((X - C α) ^ 2 : ℝ[X]).natDegree = 2 := by simp
+  have hx1 : (X - C α : ℝ[X]).natDegree = 1 := natDegree_X_sub_C α
+  have hdeg : ((X - C α) ^ 2 * (T + S)).natDegree ≤ #s + 1 := by
+    rw [← hG]
+    refine (natDegree_sub_le _ _).trans (max_le ((natDegree_add_le _ _).trans (max_le
+      ((natDegree_sub_le _ _).trans (max_le ?_ ?_)) ?_)) (by simp))
+    · exact (natDegree_C_mul_le _ _).trans (by omega)
+    · refine (natDegree_C_mul_le _ _).trans (natDegree_mul_le.trans ?_)
+      omega
+    · rcases hSdeg with h | h
+      · simp [h]
+      · exact natDegree_mul_le.trans (by omega)
+  rw [natDegree_mul (pow_ne_zero 2 (X_sub_C_ne_zero α)) hne, hx2] at hdeg
+  refine hne (eq_zero_of_degree_lt_of_eval_finset_eq_zero s
+    ((degree_eq_natDegree hne).trans_lt (by exact_mod_cast (by omega : (T + S).natDegree < #s)))
+    fun γ hγ => ?_)
+  have hγα : γ - α ≠ 0 := fun h => hα (by rwa [← sub_eq_zero.1 h])
+  have h := congrArg (eval γ) hG
+  have hSγ : S.eval γ = 1 / (γ - α) ^ 2 := by
+    rw [hS, ← coe_evalRingHom, map_sum]
+    simp only [coe_evalRingHom]
+    rw [sum_eq_single_of_mem γ hγ fun δ _ hδ => by
+      rw [eval_mul, eval_R_of_ne hγ hδ.symm, mul_zero], eval_mul, eval_C]
+    have := eval_R_ne (s := s) hΔ γ
+    field_simp
+  have h0 : (γ - α) ^ 2 * (T + S).eval γ = 0 := by
+    simp only [eval_mul, eval_sub, eval_add, eval_pow, eval_C, eval_X, eval_one, eval_Q_root hγ,
+      hSγ] at h ⊢
+    rw [← h]; field_simp; ring
+  exact (mul_eq_zero.1 h0).resolve_left (pow_ne_zero 2 hγα)
+
+end Algebra
+
+/-! ### The functions, their derivatives and the integral parts -/
+
+/-- The infinitely differentiable functions. -/
+def Sm : Submodule ℝ (ℝ → ℝ) where
+  carrier := {f | ContDiff ℝ ∞ f}
+  add_mem' hf hg := by
+    rw [Set.mem_ofPred_eq] at *
+    exact hf.add hg
+  zero_mem' := by
+    rw [Set.mem_ofPred_eq]
+    exact contDiff_const
+  smul_mem' c f hf := by
+    rw [Set.mem_ofPred_eq] at *
+    exact hf.const_smul c
+
+theorem mem_Sm {f : ℝ → ℝ} : f ∈ Sm ↔ ContDiff ℝ ∞ f := by
+  rw [Sm, Submodule.mem_mk]
+  exact Set.mem_ofPred_eq ▸ Iff.rfl
+
+theorem smooth (f : Sm) : ContDiff ℝ ∞ (f : ℝ → ℝ) := mem_Sm.1 f.2
+
+theorem diff (f : Sm) : Differentiable ℝ (f : ℝ → ℝ) :=
+  (smooth f).differentiable (by simp)
+
+/-- The derivative `d/dx`. -/
+noncomputable def D : Sm →ₗ[ℝ] Sm where
+  toFun f := ⟨deriv f, mem_Sm.2 (contDiff_infty_iff_deriv.1 (smooth f)).2⟩
+  map_add' f g := Subtype.ext <| funext fun x =>
+    deriv_add (diff f x) (diff g x)
+  map_smul' c f := Subtype.ext <| funext fun x =>
+    deriv_const_smul c (diff f x)
+
+theorem D_apply (f : Sm) (x : ℝ) : (D f : ℝ → ℝ) x = deriv (f : ℝ → ℝ) x := rfl
+
+theorem D_pow (n : ℕ) (f : Sm) : ((D ^ n) f : ℝ → ℝ) = iteratedDeriv n (f : ℝ → ℝ) := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ', iteratedDeriv_succ, ← ih]; rfl
+
+/-- `aeval D p y` is the second member `A y + B y' + C y'' + …` of Euler's equation, `A`, `B`, `C`,
+… being the coefficients of `p`. -/
+theorem aeval_D (p : ℝ[X]) (y : Sm) (x : ℝ) : (aeval D p y : ℝ → ℝ) x =
+    ∑ n ∈ range (p.natDegree + 1), p.coeff n * iteratedDeriv n (y : ℝ → ℝ) x := by
+  rw [aeval_eq_sum_range, LinearMap.sum_apply, Submodule.coe_sum, Finset.sum_apply]
+  refine sum_congr rfl fun n _ => ?_
+  rw [LinearMap.smul_apply, Submodule.coe_smul, Pi.smul_apply, D_pow, smul_eq_mul]
+
+theorem hasDerivAt_integral (f : ℝ → ℝ) (hf : Continuous f) (x : ℝ) :
+    HasDerivAt (fun x => ∫ t in (0 : ℝ)..x, f t) (f x) x :=
+  (hf.integral_hasStrictDerivAt 0 x).hasDerivAt
+
+theorem contDiff_integral {f : ℝ → ℝ} (hf : ContDiff ℝ ∞ f) :
+    ContDiff ℝ ∞ fun x => ∫ t in (0 : ℝ)..x, f t :=
+  contDiff_infty_iff_deriv.2 ⟨fun x => (hasDerivAt_integral f hf.continuous x).differentiableAt, by
+    rwa [show deriv (fun x => ∫ t in (0 : ℝ)..x, f t) = f from
+      funext fun x => (hasDerivAt_integral f hf.continuous x).deriv]⟩
+
+/-- `e^{kx} ∫ e^{-kx} X dx`, with the constant `c` of the integration. -/
+@[euler "E188, 32"]
+noncomputable def part (k c : ℝ) (f : Sm) : Sm :=
+  ⟨fun x => exp (k * x) * (c + ∫ t in (0 : ℝ)..x, exp (-(k * t)) * (f : ℝ → ℝ) t), by
+    have h : ContDiff ℝ ∞ fun t => exp (-(k * t)) * (f : ℝ → ℝ) t :=
+      (contDiff_exp.comp (contDiff_const.mul contDiff_id).neg).mul (smooth f)
+    exact mem_Sm.2 <| (contDiff_exp.comp (contDiff_const.mul contDiff_id)).mul
+      (contDiff_const.add (contDiff_integral h))⟩
+
+theorem part_apply (k c : ℝ) (f : Sm) (x : ℝ) : (part k c f : ℝ → ℝ) x =
+    exp (k * x) * (c + ∫ t in (0 : ℝ)..x, exp (-(k * t)) * (f : ℝ → ℝ) t) := rfl
+
+/-- The part of Rule II, `e^{kx} ∫ dx ∫ e^{-kx} X dx`, is `part` taken twice. -/
+@[euler "E188, 32"]
+theorem part_part (k c c' : ℝ) (f : Sm) (x : ℝ) : (part k c' (part k c f) : ℝ → ℝ) x =
+    exp (k * x) * (c' + ∫ u in (0 : ℝ)..x,
+      (c + ∫ t in (0 : ℝ)..u, exp (-(k * t)) * (f : ℝ → ℝ) t)) := by
+  rw [part_apply]
+  congr 2
+  refine intervalIntegral.integral_congr fun u _ => ?_
+  simp only [part_apply]
+  rw [← mul_assoc, ← exp_add, neg_add_cancel, exp_zero, one_mul]
+
+theorem aeval_linear (k : ℝ) (y : Sm) : aeval D (X - C k) y = D y - k • y := by
+  simp [aeval_C, Module.algebraMap_end_apply]
+
+theorem part_spec (k c : ℝ) (f : Sm) : aeval D (X - C k) (part k c f) = f := by
+  rw [aeval_linear]
+  ext x
+  have hc : Continuous fun t => exp (-(k * t)) * (f : ℝ → ℝ) t := by
+    have := (smooth f).continuous
+    fun_prop
+  have h1 : HasDerivAt (fun x => exp (k * x)) (exp (k * x) * k) x := by
+    simpa using ((hasDerivAt_id x).const_mul k).exp
+  have h := h1.mul ((hasDerivAt_integral _ hc x).const_add c)
+  have h2 : (D (part k c f) : ℝ → ℝ) x = _ := h.deriv
+  have h3 : exp (k * x) * exp (-(k * x)) = 1 := by rw [← exp_add, add_neg_cancel, exp_zero]
+  simp only [Submodule.coe_sub, Submodule.coe_smul, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, h2,
+    part_apply]
+  linear_combination (f : ℝ → ℝ) x * h3
+
+/-- Every solution of `y' - k y = X` is `e^{kx} ∫ e^{-kx} X dx`. -/
+theorem eq_part {k : ℝ} {y f : Sm} (h : aeval D (X - C k) y = f) :
+    y = part k ((y : ℝ → ℝ) 0) f := by
+  set w := y - part k ((y : ℝ → ℝ) 0) f with hw
+  have hw' : D w = k • w := by
+    rw [← sub_eq_zero, ← aeval_linear, hw, map_sub, h, part_spec, sub_self]
+  have hd (x : ℝ) : HasDerivAt (fun x => exp (-(k * x)) * (w : ℝ → ℝ) x) 0 x := by
+    have h1 : HasDerivAt (fun x => exp (-(k * x))) (exp (-(k * x)) * -k) x := by
+      simpa using ((hasDerivAt_id x).const_mul k).neg.exp
+    have h2 : HasDerivAt (w : ℝ → ℝ) (k * (w : ℝ → ℝ) x) x := by
+      have := (diff w x).hasDerivAt
+      rwa [← D_apply, hw'] at this
+    convert h1.mul h2 using 1
+    ring
+  have h0 : (w : ℝ → ℝ) 0 = 0 := by simp [hw, part_apply]
+  have : w = 0 := by
+    ext x
+    have := is_const_of_deriv_eq_zero (fun x => (hd x).differentiableAt) (fun x => (hd x).deriv) x 0
+    simp only [h0, mul_zero] at this
+    simpa using this
+  exact sub_eq_zero.1 this
+
+/-! ### Rule II -/
+
+variable {Δ α : ℝ} {s : Finset ℝ}
+
+/-- The sum of the parts that Euler's Rules I and II give for `P = (z - α)² Q`; `c`, `c'` and `d γ`
+are the constants of integration. -/
+@[euler "E188, 32"]
+noncomputable def eulerSum (Δ α : ℝ) (s : Finset ℝ) (c c' : ℝ) (d : ℝ → ℝ) (f : Sm) : Sm :=
+  (1 / (Q Δ s).eval α) • part α c' (part α c f)
+    + ∑ γ ∈ s, (1 / (derivative (P Δ α s)).eval γ) • part γ (d γ) f
+
+/-- The term that is wanting. -/
+noncomputable def missing (Δ α : ℝ) (s : Finset ℝ) (c : ℝ) (f : Sm) : Sm :=
+  ((derivative (Q Δ s)).eval α / (Q Δ s).eval α ^ 2) • part α c f
+
+theorem aeval_mul' (p q : ℝ[X]) (y : Sm) : aeval D (p * q) y = aeval D p (aeval D q y) := by
+  rw [map_mul]; rfl
+
+theorem aeval_C_mul (a : ℝ) (p : ℝ[X]) (y : Sm) : aeval D (C a * p) y = a • aeval D p y := by
+  rw [aeval_mul', aeval_C, Module.algebraMap_end_apply]
+
+theorem fractions_apply (hΔ : Δ ≠ 0) (hα : α ∉ s) (y : Sm) :
+    (1 / (Q Δ s).eval α) • aeval D (Q Δ s) y
+      - ((derivative (Q Δ s)).eval α / (Q Δ s).eval α ^ 2) • aeval D ((X - C α) * Q Δ s) y
+      + ∑ γ ∈ s, (1 / (derivative (P Δ α s)).eval γ) • aeval D ((X - C α) ^ 2 * R Δ s γ) y
+      = y := by
+  have h := congrArg (fun p => aeval D p y) (fractions hΔ hα)
+  simp only [map_add, map_sub, map_sum, LinearMap.add_apply, LinearMap.sub_apply,
+    LinearMap.sum_apply, aeval_C_mul, map_one, one_apply_eq_self] at h
+  rw [sum_congr rfl fun γ hγ => by rw [derivative_P hγ]]
+  exact h
+
+theorem P_missing (c : ℝ) (f : Sm) : aeval D (P Δ α s) (missing Δ α s c f) =
+    ((derivative (Q Δ s)).eval α / (Q Δ s).eval α ^ 2) • aeval D ((X - C α) * Q Δ s) f := by
+  rw [missing, map_smul, show P Δ α s = (X - C α) * Q Δ s * (X - C α) by rw [P]; ring,
+    aeval_mul', part_spec]
+
+/-- With the missing term the sum is a solution, whatever the constants. -/
+theorem solution (hΔ : Δ ≠ 0) (hα : α ∉ s) (c c' : ℝ) (d : ℝ → ℝ) (f : Sm) :
+    aeval D (P Δ α s) (eulerSum Δ α s c c' d f - missing Δ α s c f) = f := by
+  have h1 : aeval D (P Δ α s) (part α c' (part α c f)) = aeval D (Q Δ s) f := by
+    rw [show P Δ α s = Q Δ s * (X - C α) * (X - C α) by rw [P]; ring, aeval_mul', part_spec,
+      aeval_mul', part_spec]
+  have h2 (γ : ℝ) (hγ : γ ∈ s) :
+      aeval D (P Δ α s) (part γ (d γ) f) = aeval D ((X - C α) ^ 2 * R Δ s γ) f := by
+    rw [show P Δ α s = (X - C α) ^ 2 * R Δ s γ * (X - C γ) by rw [P, ← mul_R hγ]; ring,
+      aeval_mul', part_spec]
+  rw [map_sub, P_missing, eulerSum, map_add, map_smul, h1, map_sum,
+    sum_congr rfl fun γ hγ => by rw [map_smul, h2 γ hγ]]
+  conv_rhs => rw [← fractions_apply hΔ hα f]
+  abel
+
+/-- **The rule corrected.** If `P = (z - α)² Q`, the integral of `X = A y + B y' + C y'' + …` is the
+sum of Euler's parts less `Q'(α)/Q(α)² · e^{αx} ∫ e^{-αx} X dx`, and there is no other. The inner
+integral has the same constant in the part of `(z - α)²` and in the new term. -/
+@[euler "E188, 24"]
+theorem corrected (hΔ : Δ ≠ 0) (hα : α ∉ s) (y f : Sm) : aeval D (P Δ α s) y = f ↔
+    ∃ (c c' : ℝ) (d : ℝ → ℝ), y = eulerSum Δ α s c c' d f - missing Δ α s c f := by
+  constructor
+  · intro h
+    have hu := eq_part (k := α) (y := aeval D ((X - C α) * Q Δ s) y) (f := f) (by
+      rw [← aeval_mul', ← h, P]; congr 2; ring)
+    have hv := eq_part (k := α) (y := aeval D (Q Δ s) y) (aeval_mul' _ _ _).symm
+    have hw (γ : ℝ) (hγ : γ ∈ s) := eq_part (k := γ)
+      (y := aeval D ((X - C α) ^ 2 * R Δ s γ) y) (f := f) (by
+        rw [← aeval_mul', ← h, P, ← mul_R hγ]; congr 2; ring)
+    refine ⟨(aeval D ((X - C α) * Q Δ s) y : ℝ → ℝ) 0, (aeval D (Q Δ s) y : ℝ → ℝ) 0,
+      fun γ => (aeval D ((X - C α) ^ 2 * R Δ s γ) y : ℝ → ℝ) 0, ?_⟩
+    rw [eulerSum, missing, ← hu, ← hv, sum_congr rfl fun γ hγ => by rw [← hw γ hγ]]
+    conv_lhs => rw [← fractions_apply hΔ hα y]
+    abel
+  · rintro ⟨c, c', d, rfl⟩
+    exact solution hΔ hα c c' d f
+
+/-- **What Euler's sum gives**, put into the equation: `X + Q'(α)/Q(α)² · Q(d/dx)(X' - α X)`. -/
+@[euler "E188, 24"]
+theorem euler_error (hΔ : Δ ≠ 0) (hα : α ∉ s) (c c' : ℝ) (d : ℝ → ℝ) (f : Sm) :
+    aeval D (P Δ α s) (eulerSum Δ α s c c' d f) = f +
+      ((derivative (Q Δ s)).eval α / (Q Δ s).eval α ^ 2) • aeval D (Q Δ s) (D f - α • f) := by
+  have h := solution hΔ hα c c' d f
+  rw [map_sub, P_missing, sub_eq_iff_eq_add] at h
+  rw [h, mul_comm (X - C α), aeval_mul', aeval_linear]
+
+/-- **When Euler's rule is right**: only if `Q'(α) = 0`, or if `X' - α X` is annulled by `Q`. -/
+@[euler "E188, 24"]
+theorem euler_iff (hΔ : Δ ≠ 0) (hα : α ∉ s) (c c' : ℝ) (d : ℝ → ℝ) (f : Sm) :
+    aeval D (P Δ α s) (eulerSum Δ α s c c' d f) = f ↔
+      (derivative (Q Δ s)).eval α = 0 ∨ aeval D (Q Δ s) (D f - α • f) = 0 := by
+  rw [euler_error hΔ hα, add_eq_left, smul_eq_zero, div_eq_zero_iff]
+  simp [eval_Q_ne hΔ hα]
+
+/-- If `P` has no factor but `(z - α)²`, the rule is right. -/
+theorem euler_square (hΔ : Δ ≠ 0) (α c c' : ℝ) (d : ℝ → ℝ) (f : Sm) :
+    aeval D (P Δ α ∅) (eulerSum Δ α ∅ c c' d f) = f :=
+  (euler_iff hΔ (notMem_empty α) c c' d f).2 (Or.inl (by simp [Q]))
+
+/-! ### An example -/
+
+theorem iteratedDeriv_exp2 (a : ℝ) (n : ℕ) :
+    iteratedDeriv n (fun x : ℝ => a * exp (2 * x)) = fun x => 2 ^ n * (a * exp (2 * x)) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [iteratedDeriv_succ, ih]
+    ext x
+    have h : HasDerivAt (fun x : ℝ => exp (2 * x)) (exp (2 * x) * 2) x := by
+      simpa using ((hasDerivAt_id x).const_mul 2).exp
+    rw [((h.const_mul a).const_mul (2 ^ n)).deriv, pow_succ]
+    ring
+
+/-- `y = 1/2 e^{2x}` satisfies `y''' - 2y'' + y' = e^{2x}`. -/
+theorem example_right (x : ℝ) : let y : ℝ → ℝ := fun x => 1 / 2 * exp (2 * x)
+    iteratedDeriv 3 y x - 2 * iteratedDeriv 2 y x + iteratedDeriv 1 y x = exp (2 * x) := by
+  simp only [iteratedDeriv_exp2]; ring
+
+/-- For `y''' - 2y'' + y' = e^{2x}`, where `P = z (z - 1)²`, the parts of Euler's rules are
+`1/2 e^{2x}` for `z` and `e^x ∫ dx ∫ e^x dx = e^{2x}` for `(z - 1)²`. -/
+theorem example_parts (x : ℝ) :
+    exp (0 * x) * (1 / 2 + ∫ t in (0 : ℝ)..x, exp (-(0 * t)) * exp (2 * t)) = 1 / 2 * exp (2 * x) ∧
+    exp (1 * x) * (1 + ∫ u in (0 : ℝ)..x, (1 + ∫ t in (0 : ℝ)..u, exp (-(1 * t)) * exp (2 * t)))
+      = exp (2 * x) := by
+  have h1 (u : ℝ) : ∫ t in (0 : ℝ)..u, exp (-(1 * t)) * exp (2 * t) = exp u - 1 := by
+    rw [intervalIntegral.integral_congr (g := exp) fun t _ => by
+      simp only [← exp_add]; congr 1; ring, integral_exp, exp_zero]
+  constructor
+  · have h2 : ∫ t in (0 : ℝ)..x, exp (-(0 * t)) * exp (2 * t) = 1 / 2 * exp (2 * x) - 1 / 2 := by
+      rw [intervalIntegral.integral_congr (g := fun t => exp (2 * t)) fun t _ => by simp,
+        intervalIntegral.integral_comp_mul_left (fun t => exp t) two_ne_zero, integral_exp]
+      simp; ring
+    rw [h2, zero_mul, exp_zero]; ring
+  · rw [intervalIntegral.integral_congr (g := exp) fun u _ => by simp only [h1]; ring, integral_exp,
+      exp_zero, add_sub_cancel, ← exp_add]
+    congr 1; ring
+
+/-- Their sum, `3/2 e^{2x}`, satisfies the equation for no `x`: it gives `3 e^{2x}`. -/
+@[euler "E188, 24"]
+theorem example_euler (x : ℝ) : let y : ℝ → ℝ := fun x => 3 / 2 * exp (2 * x)
+    iteratedDeriv 3 y x - 2 * iteratedDeriv 2 y x + iteratedDeriv 1 y x = 3 * exp (2 * x) ∧
+    3 * exp (2 * x) ≠ exp (2 * x) := by
+  have := exp_pos (2 * x)
+  constructor
+  · simp only [iteratedDeriv_exp2]; ring
+  · intro h; linarith
+
+end Euler.E188
