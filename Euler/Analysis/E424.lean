@@ -19,7 +19,8 @@ Petropolitanae 16 (1771), printed 1772, pp. 281–425.
 **What the pages state.** In a tube whose section at the distance `S` from a point `I` is `ff/SS`,
 let `Ss = v` be the small displacement of the air which was at `S`, and `1 + l` its density, that of
 the air at rest being `1` (`l` is small). In § 101 Euler gives the motion by two arbitrary
-functions. In § 106 he expresses it by the « scale of densities » `SQ = σ(S) = l₀(S)/SS`, where `l₀` is the density at the
+functions. In § 106 he expresses it by the « scale of densities » `SQ = σ(S) = l₀(S)/SS`,
+where `l₀` is the density at the
 beginning. For air which starts from rest his density after the time `t` is, with `T = S + ct` and
 `t = S - ct` for the two points of the axis,
 `l = ½ SS (σ(S + ct) + σ(S - ct))`.
