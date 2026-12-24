@@ -23,6 +23,7 @@ public import Euler.Analysis.E594
 public import Euler.Analysis.E604
 public import Euler.Analysis.E735
 public import Euler.Combinatorics.E053
+public import Euler.Combinatorics.E530
 public import Euler.Geometry.E012
 public import Euler.Geometry.E147
 public import Euler.Geometry.E325
