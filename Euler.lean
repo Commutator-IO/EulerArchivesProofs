@@ -24,6 +24,7 @@ public import Euler.Combinatorics.E053
 public import Euler.Geometry.E012
 public import Euler.Geometry.E147
 public import Euler.Geometry.E325
+public import Euler.Geometry.E730
 public import Euler.NumberTheory.E026
 public import Euler.NumberTheory.E036
 public import Euler.NumberTheory.E054
