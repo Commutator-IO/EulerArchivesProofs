@@ -67,4 +67,5 @@ public import Euler.NumberTheory.E776
 public import Euler.NumberTheory.E788
 public import Euler.NumberTheory.E792
 public import Euler.NumberTheory.E798
+public import Euler.NumberTheory.E806
 public import Euler.NumberTheory.E866
