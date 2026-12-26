@@ -5,7 +5,6 @@ Authors: Michel Hua
 -/
 module
 
-public import Euler.Attr
 public import Euler.Analysis.ContFrac
 public import Euler.Analysis.E020
 public import Euler.Analysis.E025
@@ -15,6 +14,7 @@ public import Euler.Analysis.E097
 public import Euler.Analysis.E110
 public import Euler.Analysis.E188
 public import Euler.Analysis.E246
+public import Euler.Analysis.E286
 public import Euler.Analysis.E302
 public import Euler.Analysis.E342
 public import Euler.Analysis.E366
@@ -29,6 +29,7 @@ public import Euler.Analysis.E604
 public import Euler.Analysis.E705
 public import Euler.Analysis.E735
 public import Euler.Analysis.E783
+public import Euler.Attr
 public import Euler.Combinatorics.E053
 public import Euler.Combinatorics.E309
 public import Euler.Combinatorics.E530
@@ -36,6 +37,7 @@ public import Euler.Geometry.E012
 public import Euler.Geometry.E102
 public import Euler.Geometry.E147
 public import Euler.Geometry.E325
+public import Euler.Geometry.E609
 public import Euler.Geometry.E730
 public import Euler.NumberTheory.E026
 public import Euler.NumberTheory.E036
@@ -52,7 +54,9 @@ public import Euler.NumberTheory.E323
 public import Euler.NumberTheory.E369
 public import Euler.NumberTheory.E388
 public import Euler.NumberTheory.E445
+public import Euler.NumberTheory.E467
 public import Euler.NumberTheory.E515
+public import Euler.NumberTheory.E556
 public import Euler.NumberTheory.E557
 public import Euler.NumberTheory.E558
 public import Euler.NumberTheory.E566
@@ -70,4 +74,5 @@ public import Euler.NumberTheory.E788
 public import Euler.NumberTheory.E792
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E806
+public import Euler.NumberTheory.E819
 public import Euler.NumberTheory.E866
