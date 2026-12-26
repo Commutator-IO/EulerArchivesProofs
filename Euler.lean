@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Euler.Analysis.ContFrac
+public import Euler.Analysis.E016
 public import Euler.Analysis.E020
 public import Euler.Analysis.E025
 public import Euler.Analysis.E041
@@ -18,6 +19,7 @@ public import Euler.Analysis.E063
 public import Euler.Analysis.E097
 public import Euler.Analysis.E099
 public import Euler.Analysis.E101
+public import Euler.Analysis.E101Products
 public import Euler.Analysis.E110
 public import Euler.Analysis.E120
 public import Euler.Analysis.E123
@@ -34,6 +36,7 @@ public import Euler.Analysis.E233
 public import Euler.Analysis.E245
 public import Euler.Analysis.E246
 public import Euler.Analysis.E258
+public import Euler.Analysis.E263
 public import Euler.Analysis.E285
 public import Euler.Analysis.E286
 public import Euler.Analysis.E302
@@ -77,6 +80,7 @@ public import Euler.Analysis.E705
 public import Euler.Analysis.E735
 public import Euler.Analysis.E757
 public import Euler.Analysis.E783
+public import Euler.Analysis.E814
 public import Euler.Analysis.E818
 public import Euler.Analysis.E833
 public import Euler.Analysis.E863
