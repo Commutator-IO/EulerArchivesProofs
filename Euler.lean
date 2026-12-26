@@ -34,14 +34,17 @@ public import Euler.Analysis.E319
 public import Euler.Analysis.E322
 public import Euler.Analysis.E336
 public import Euler.Analysis.E342
+public import Euler.Analysis.E354
 public import Euler.Analysis.E366
 public import Euler.Analysis.E393
 public import Euler.Analysis.E396
 public import Euler.Analysis.E402
+public import Euler.Analysis.E416
 public import Euler.Analysis.E424
 public import Euler.Analysis.E429
 public import Euler.Analysis.E432
 public import Euler.Analysis.E443
+public import Euler.Analysis.E450
 public import Euler.Analysis.E463
 public import Euler.Analysis.E464
 public import Euler.Analysis.E473
@@ -59,6 +62,7 @@ public import Euler.Analysis.E592
 public import Euler.Analysis.E594
 public import Euler.Analysis.E604
 public import Euler.Analysis.E611
+public import Euler.Analysis.E613
 public import Euler.Analysis.E630
 public import Euler.Analysis.E641
 public import Euler.Analysis.E690
