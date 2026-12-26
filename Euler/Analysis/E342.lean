@@ -28,6 +28,8 @@ at `a` (`particular_of_deriv`). The second half is false for transcendental func
 solution becomes infinite there (`particular`), so that `x = a` is a particular integral.
 `rule_fails` puts the two together.
 
+**A slip.** P. 53: for `n` odd one logarithm is counted twice (`page_53`).
+
 **Limits.** `Q` is taken positive on the left of `a`, and as a function of `x` alone. The power
 rule itself, which is right, is not proved here. I have not seen the notes of the Opera Omnia
 (I.11) on this work.
@@ -164,5 +166,25 @@ theorem rule_fails (a : ℝ) : ∃ Q : ℝ → ℝ, Q a = 0 ∧ Tendsto Q (𝓝 
       Tendsto y (𝓝[<] a) atTop :=
   ⟨Q a, Q_zero a, Q_tendsto a, fun _ hx => Q_pos hx, deriv_infinite a,
     fun _ hy => particular (by linarith) hy⟩
+
+/-- **p. 53, § 83**: `n = 3`, `m = 1`. The integral of `(1 − x)dx/(1 + x³)` has the member
+`⅔ log (1 + x)`; the rule gives `4/3` of the logarithm. -/
+@[euler "E342, 53"]
+theorem page_53 {x : ℝ} (hx : -1 < x) :
+    HasDerivAt (fun s ↦ 2 / 3 * log (1 + s) - 1 / 3 * log (s ^ 2 - s + 1))
+      ((1 - x) / (1 + x ^ 3)) x := by
+  have h1 : 1 + x ≠ 0 := by linarith
+  have h2 : x ^ 2 - x + 1 ≠ 0 := by nlinarith [sq_nonneg (x - 1 / 2)]
+  have d1 : HasDerivAt (fun s : ℝ ↦ 1 + s) 1 x := (hasDerivAt_id' x).const_add 1
+  have d2 : HasDerivAt (fun s : ℝ ↦ s ^ 2 - s + 1) (2 * x - 1) x := by
+    refine (((hasDerivAt_pow 2 x).sub (hasDerivAt_id' x)).add_const 1).congr_deriv ?_
+    norm_num
+  refine (((d1.log h1).const_mul _).sub ((d2.log h2).const_mul _)).congr_deriv ?_
+  rw [show 1 + x ^ 3 = (1 + x) * (x ^ 2 - x + 1) by ring]
+  obtain ⟨D, hD⟩ : ∃ D, D = x ^ 2 - x + 1 := ⟨_, rfl⟩
+  rw [← hD] at h2 ⊢
+  field_simp
+  rw [hD]
+  ring
 
 end Euler.E342

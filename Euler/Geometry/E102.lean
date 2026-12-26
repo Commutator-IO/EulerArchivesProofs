@@ -37,6 +37,9 @@ from the curve to the line decreases so with the distance `t` along it.
 
 **A slip.** P. 37: nine points do not always determine a line of the third order (`page_37`).
 
+**Two more slips.** P. 130: the centre of a line of the third order (`page_130`). P. 286: the values
+of `2^√2` and `10^√2` (`page_286`).
+
 **Limits.** An asymptote is taken as given with a branch of the curve, that is with functions
 `x(i)`, `y(i)` on the curve that go to infinity along it. In § 264 the oblique asymptotes are
 written `y = mx − s` and `y = nx − r`, with `a = r + s` and `b = −(rm + sn)`; since `m ≠ n` this is
@@ -508,5 +511,47 @@ theorem page_37 : (∀ a b : ℝ, ∀ x ∈ ({0, 1, 2} : Set ℝ), ∀ y ∈ ({0
     (0 * (0 - 1) * (0 - 2) : ℝ) = 0 ∧ (3 * (3 - 1) * (3 - 2) : ℝ) ≠ 0 := by
   refine ⟨?_, by norm_num, by norm_num⟩
   rintro a b x (rfl | rfl | rfl) y (rfl | rfl | rfl) <;> norm_num
+
+set_option exponentiation.threshold 2000 in
+/-- **p. 286, § 510**: the page has `2.665186` for `2^√2` and `25.955870` for `10^√2`. -/
+@[euler "E102, 286"]
+theorem page_286 : (2.66514 < (2 : ℝ) ^ √2 ∧ (2 : ℝ) ^ √2 < 2.66515) ∧
+    (25.9545 < (10 : ℝ) ^ √2 ∧ (10 : ℝ) ^ √2 < 25.9548) := by
+  have h1 : (1393 / 985 : ℝ) < √2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  have h2 : √2 < (577 / 408 : ℝ) := (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+  have lo : ∀ a b : ℝ, 1 < a → 0 < b → b ^ 985 < a ^ 1393 → b < a ^ √2 := by
+    intro a b ha hb h
+    refine lt_trans ?_ (Real.rpow_lt_rpow_of_exponent_lt ha h1)
+    refine lt_of_pow_lt_pow_left₀ 985 (by positivity) ?_
+    rw [← Real.rpow_natCast (a ^ _), ← Real.rpow_mul (by linarith),
+      show (1393 / 985 * (985 : ℕ) : ℝ) = (1393 : ℕ) by norm_num, Real.rpow_natCast]
+    exact h
+  have up : ∀ a b : ℝ, 1 < a → 0 < b → a ^ 577 < b ^ 408 → a ^ √2 < b := by
+    intro a b ha hb h
+    refine lt_trans (Real.rpow_lt_rpow_of_exponent_lt ha h2) ?_
+    refine lt_of_pow_lt_pow_left₀ 408 hb.le ?_
+    rw [← Real.rpow_natCast (a ^ _), ← Real.rpow_mul (by linarith),
+      show (577 / 408 * (408 : ℕ) : ℝ) = (577 : ℕ) by norm_num, Real.rpow_natCast]
+    exact h
+  refine ⟨⟨lo _ _ ?_ ?_ ?_, up _ _ ?_ ?_ ?_⟩, lo _ _ ?_ ?_ ?_, up _ _ ?_ ?_ ?_⟩ <;> norm_num
+
+/-- **p. 130, § 244**: the curve `y³ + βy²x + γyx² + … + εyy + ζxy + …`. With the origin at the
+centre `(p, q)` the terms `yy` and `xy` have to vanish, which gives `p` and `q`. The page has three
+times this `q`. -/
+@[euler "E102, 130"]
+theorem page_130 {β γ ε ζ p q : ℝ} (h : 2 * β ^ 2 - 6 * γ ≠ 0) :
+    (3 * q + β * p + ε = 0 ∧ 2 * β * q + 2 * γ * p + ζ = 0) ↔
+      p = (3 * ζ - 2 * β * ε) / (2 * β ^ 2 - 6 * γ) ∧
+      q = (-β * ζ + 2 * γ * ε) / (2 * β ^ 2 - 6 * γ) := by
+  rw [eq_div_iff h, eq_div_iff h]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨by linear_combination 2 * β * h1 - 3 * h2, by linear_combination β * h2 - 2 * γ * h1⟩
+  · rintro ⟨h1, h2⟩
+    constructor
+    · refine (mul_eq_zero.1 ?_).resolve_left h
+      linear_combination 3 * h2 + β * h1
+    · refine (mul_eq_zero.1 ?_).resolve_left h
+      linear_combination 2 * β * h2 + 2 * γ * h1
 
 end Euler.E102

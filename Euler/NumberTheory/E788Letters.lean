@@ -39,6 +39,8 @@ series gives `8` (`not_in_series`). There are `168` primes below `1000`, and `ln
 Both `137` and `785 = 2·18² + 137` are in one way only (`one_way`). The numbers `45`, `64`, `180`
 satisfy the conditions of p. 631 (`three_numbers`).
 
+**Two more.** P. 371: a sum of sines (`page_371`). P. 632: an equation of Riccati (`page_632`).
+
 **Limits.** That the other primes `n` below `100` do make `2ⁿ − 1` prime is not proved here.
 -/
 
@@ -206,6 +208,49 @@ all squares, and are less than the least of Euler's three numbers. -/
 @[euler "E788, 631"]
 theorem three_numbers : 45 + 64 + 180 = 17 ^ 2 ∧ 45 * 64 + 45 * 180 + 64 * 180 = 150 ^ 2 ∧
     45 * 64 * 180 = 720 ^ 2 ∧ 180 < 252782198228 := by
+  norm_num
+
+/-- **p. 371**: the arc `s` being taken at will, a right angle is said to be
+`½s + sin s + ½ sin 2s + ⅓ sin 3s + …`. For a whole turn all the sines are `0`, and the sum is two
+right angles. -/
+@[euler "E788, 371"]
+theorem page_371 : (∀ n : ℕ, Real.sin (n * (2 * Real.pi)) / n = 0) ∧
+    2 * Real.pi / 2 ≠ Real.pi / 2 := by
+  refine ⟨fun n ↦ ?_, fun h ↦ by linarith [Real.pi_pos]⟩
+  rw [show (n : ℝ) * (2 * Real.pi) = ((2 * n : ℕ) : ℝ) * Real.pi by push_cast; ring,
+    Real.sin_nat_mul_pi, zero_div]
+
+/-- **p. 632**, corrected: a solution of `dy + yydx = 15dx/(1 − xx)²`. -/
+@[euler "E788, 632"]
+theorem page_632 {x : ℝ} (hx : 1 - x ^ 2 ≠ 0) :
+    let y : ℝ → ℝ := fun x ↦ (15 * x + 10 * x ^ 3 - x ^ 5) / ((1 - x ^ 2) * (1 + 6 * x ^ 2 + x ^ 4))
+    HasDerivAt y (15 / (1 - x ^ 2) ^ 2 - y x ^ 2) x := by
+  intro y
+  have h6 : 1 + 6 * x ^ 2 + x ^ 4 ≠ 0 := by positivity
+  have hn : HasDerivAt (fun x : ℝ ↦ 15 * x + 10 * x ^ 3 - x ^ 5)
+      (15 + 30 * x ^ 2 - 5 * x ^ 4) x := by
+    refine ((((hasDerivAt_id' x).const_mul 15).add ((hasDerivAt_pow 3 x).const_mul 10)).sub
+      (hasDerivAt_pow 5 x)).congr_deriv ?_
+    norm_num
+    ring
+  have hd : HasDerivAt (fun x : ℝ ↦ (1 - x ^ 2) * (1 + 6 * x ^ 2 + x ^ 4))
+      (10 * x - 20 * x ^ 3 - 6 * x ^ 5) x := by
+    refine (((hasDerivAt_pow 2 x).const_sub 1).mul ((((hasDerivAt_pow 2 x).const_mul 6).const_add
+      1).add (hasDerivAt_pow 4 x))).congr_deriv ?_
+    simp only [Pi.add_apply]
+    norm_num
+    ring
+  refine (hn.div hd (mul_ne_zero hx h6)).congr_deriv ?_
+  simp only [y]
+  field_simp
+  ring
+
+/-- **p. 632**: the solution of the page fails at the terms with `xx`. With `y = 15x + cx³ + …` the
+equation needs `3c + 225 = 30`, so `c = −65`. The numerator `15x + 10x³`, divided by
+`(1 − xx)(1 + 6xx + …)`, gives it; the page has `15x + 14x³`, and so `−61`. -/
+@[euler "E788, 632"]
+theorem page_632_false : (3 * -65 + 15 ^ 2 = (15 * 2 : ℤ)) ∧ (10 - 15 * (6 - 1) = (-65 : ℤ)) ∧
+    (14 - 15 * (6 - 1) = (-61 : ℤ)) := by
   norm_num
 
 end Euler.E788

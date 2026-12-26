@@ -28,6 +28,8 @@ test in § 47, the curve is a straight line and the value is right (`straight`).
 for the cubical parabola is less than the abscissa, and no arc is (`cubic`). So the sums of three
 arcs in §§ 38 and 55 are false too, since these are the cases of three equal arcs.
 
+**A gap.** P. 464: an equation that has no real root (`page_464`).
+
 **Limits.** The right constant, the excess of the asymptote over the curve, is not treated.
 -/
 
@@ -144,5 +146,15 @@ theorem cubic {e : ℝ} (he : 0 < e) (h : e ^ 4 = 3 + 2 * √3) :
     have h1 := integral_mono_on he.le (intervalIntegrable_const (μ := volume) (c := (1 : ℝ)))
       (hc.intervalIntegrable 0 e) fun z _ ↦ one_le_sqrt.2 (by nlinarith [sq_nonneg (z ^ 2)])
     simpa using h1
+
+/-- **p. 464**: from the equation of the page `P` can always be found, it is said, whatever `n` is.
+For `F = 1`, `G = 2`, `n = 3` it has no real root. -/
+@[euler "E818, 464"]
+theorem page_464 : ¬ ∃ P : ℝ,
+    P ^ 4 = 3 * 1 ^ (2 * 3) * (2 ^ 2 - 1 ^ 2) * (1 ^ 2 * 2 ^ 2 + 1) * P ^ 2 /
+      (1 ^ 2 * 2 ^ 2 * (2 ^ (2 * 3) - 1 ^ (2 * 3))) - 1 ^ (2 * 3) / 2 ^ (2 * 3) := by
+  rintro ⟨P, h⟩
+  norm_num at h
+  nlinarith [sq_nonneg (P ^ 2 - 5 / 56)]
 
 end Euler.E818

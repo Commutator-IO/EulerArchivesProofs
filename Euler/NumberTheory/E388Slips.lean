@@ -32,6 +32,8 @@ root `1` (`three_changes`), and the equation of p. 168 does not have four real r
 of p. 412 (`in_fractions`). `2x⁴ + 2y⁴` is a square when `y = x`, and otherwise never
 (`double_fourths`). `2·3 + 3 = 3²`, and neither `2` nor `3` is `rr − 3ss` (`not_form`).
 
+**One more slip.** P. 199: the third approximation to the cube root of `2` (`page_199`).
+
 **Limits.** The rule of signs is right when all the roots are real, which the page does not say. The
 statements `cube`, `fourth_power` and `not_form` are for whole numbers.
 -/
@@ -139,5 +141,17 @@ theorem not_form : (2 : ℤ) * 3 + 3 = 3 ^ 2 ∧ ∀ r s : ℤ, r ^ 2 - 3 * s ^ 
     generalize (r : ZMod 9) = a
     generalize (s : ZMod 9) = b
     decide +revert
+
+/-- **p. 199, no. 227**: the approximations `x = (2n³ + 2)/3nn` to the cube root of `2`. From
+`91/72` comes `1126819/894348`, whose cube is `2` to less than `1/15000`; the page has another
+fraction. -/
+@[euler "E388, 199"]
+theorem page_199 : (2 * 1 ^ 3 + 2) / (3 * 1 ^ 2) = (4 / 3 : ℚ) ∧
+    (2 * (4 / 3) ^ 3 + 2) / (3 * (4 / 3) ^ 2) = (91 / 72 : ℚ) ∧
+    (2 * (91 / 72) ^ 3 + 2) / (3 * (91 / 72) ^ 2) = (1126819 / 894348 : ℚ) ∧
+    (1126819 / 894348 : ℚ) ≠ 162130896 / 128634294 ∧
+    |(1126819 / 894348 : ℚ) ^ 3 - 2| < 1 / 15000 ∧
+    1 / 500 < |(162130896 / 128634294 : ℚ) ^ 3 - 2| := by
+  norm_num [abs_of_pos]
 
 end Euler.E388

@@ -788,8 +788,9 @@ theorem isQuadrisection {a b t : ℝ} (h : Sol a b t) :
   · rw [hym]; exact mul_le_mul_of_nonneg_right m2 hz0.le
 
 /-- **§ 2**: the isosceles triangle whose base angles have the tangent `16/9` is cut from its base,
-which is the triangle that contradicted Euler's earlier rule. -/
-@[euler "E730, 2"]
+which is the triangle that contradicted Euler's earlier rule: E729, p. 42, admits only the middle
+side as base, and here the base is the least side. -/
+@[euler "E730, 2", euler "E729, 42"]
 theorem isosceles : IsQuadrisection (0, 0) (6, 0) (3, 16 / 3) (5, 0) (1, 0)
     (9 / 5, 16 / 5) (21 / 5, 16 / 5) (3, 2) := by
   refine ⟨by norm_num [det], mem_seg (u := 5 / 6) ?_ ?_ ?_ ?_, mem_seg (u := 1 / 6) ?_ ?_ ?_ ?_,

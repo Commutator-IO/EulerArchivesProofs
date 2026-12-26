@@ -39,6 +39,8 @@ serierum », Petersburg, 1755.
 * P. 871: the rule for the last simple fraction of `xᵐ/(fⁿ − gⁿxⁿ)`, `n` even, gives the wrong
   sign, as `1/(1 − xx)` shows (`page_871`).
 
+**One more.** P. 288: the series made of the differences may converge worse (`page_288`).
+
 **Limits.** The general theory of the pages is not treated.
 -/
 
@@ -192,5 +194,36 @@ theorem page_871 {x : ℝ} (h₁ : 1 - x ≠ 0) (h₂ : 1 + x ≠ 0) :
     rw [show 1 - x ^ 2 = (1 - x) * (1 + x) by ring]
     exact mul_ne_zero h₁ h₂
   constructor <;> field_simp <;> ring
+
+/-- The differences of the series `1, 1/10, 1/100, …`. -/
+def diff : ℕ → ℕ → ℚ
+  | 0, n => (1 / 10) ^ n
+  | k + 1, n => diff k (n + 1) - diff k n
+
+/-- **p. 288, §§ 7–8**: the new series is said always to converge better. For `1 − 1/10 + 1/100 − …`
+both have the sum `10/11`; after `N` terms the first misses it by `(1/10)ᴺ` of it, the second, made
+of the differences, by `(9/20)ᴺ`. -/
+@[euler "E212, 288"]
+theorem page_288 (N : ℕ) :
+    10 / 11 - ∑ k ∈ Finset.range N, (-1) ^ k * (1 / 10 : ℚ) ^ k = 10 / 11 * (-(1 / 10)) ^ N ∧
+    10 / 11 - ∑ k ∈ Finset.range N, (-1) ^ k * diff k 0 / 2 ^ (k + 1) = 10 / 11 * (9 / 20) ^ N := by
+  have hd : ∀ k n, diff k n = (-(9 / 10)) ^ k * (1 / 10) ^ n := by
+    intro k
+    induction k with
+    | zero => simp [diff]
+    | succ k ih => intro n; simp only [diff, ih]; ring
+  have ht : ∀ k : ℕ, (-1) ^ k * diff k 0 / 2 ^ (k + 1) = 1 / 2 * (9 / 20 : ℚ) ^ k := by
+    intro k
+    rw [hd, pow_zero, mul_one, ← mul_pow, pow_succ, ← div_div, ← div_pow]
+    norm_num
+    ring
+  simp only [ht, ← mul_pow]
+  constructor
+  · induction N with
+    | zero => norm_num
+    | succ N ih => rw [Finset.sum_range_succ, ← sub_sub, ih, pow_succ]; norm_num; ring
+  · induction N with
+    | zero => norm_num
+    | succ N ih => rw [Finset.sum_range_succ, ← sub_sub, ih, pow_succ]; ring
 
 end Euler.E212

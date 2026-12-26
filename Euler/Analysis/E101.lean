@@ -33,6 +33,9 @@ quotient has no limit, as Euler says, while that of the alternate terms is `5` (
 
 **A gap.** P. 299: a fraction may be farther than the one before it (`page_299`).
 
+**Two more slips.** P. 193: a factor `α` too many (`page_193`, proved in general). P. 286: `−517`
+for `−417` (`page_286`).
+
 **Limits.** Simple real roots only in `dominant`. The third and fourth examples are left out.
 -/
 
@@ -314,5 +317,56 @@ For `x = 0 + 1/(1 + 100/1)` the fractions are `0` and then `1`, which is farther
 @[euler "E101, 299"]
 theorem page_299 : let x : ℚ := 0 + 1 / (1 + 100 / 1); |x - 0| < |x - (0 + 1 / 1)| := by
   norm_num [abs_of_neg]
+
+/-- A recurring series with the scale of relation `α`, `−β`, from `A` and `B`. -/
+def rec (α β A B : ℚ) : ℕ → ℚ
+  | 0 => A
+  | 1 => B
+  | n + 2 => α * rec α β A B (n + 1) - β * rec α β A B n
+
+/-- The rule for two places of the series, of which § 229 is a case. -/
+theorem rec_add (α β A B : ℚ) (m n : ℕ) :
+    (B ^ 2 - α * A * B + β * A ^ 2) * rec α β A B (n + m + 1) =
+      -β * B * rec α β A B n * rec α β A B m +
+      β * A * (rec α β A B n * rec α β A B (m + 1) + rec α β A B (n + 1) * rec α β A B m) +
+      (B - α * A) * rec α β A B (n + 1) * rec α β A B (m + 1) := by
+  induction m generalizing n with
+  | zero => simp only [add_zero, rec]; ring
+  | succ m ih =>
+    have h := ih (n + 1)
+    rw [show n + (m + 1) + 1 = n + 1 + m + 1 by ring, h]
+    simp only [rec]
+    ring
+
+/-- **p. 193, § 229**, corrected: the coefficient `Y` of the place `2n + 1`, from `P` and `Q`. The
+page has `α(B − αA)` in place of `B − αA`. -/
+@[euler "E101, 193"]
+theorem page_193 (α β A B : ℚ) (n : ℕ) :
+    (B ^ 2 - α * A * B + β * A ^ 2) * rec α β A B (2 * n + 1) =
+      -β * B * rec α β A B n ^ 2 + 2 * β * A * rec α β A B n * rec α β A B (n + 1) +
+      (B - α * A) * rec α β A B (n + 1) ^ 2 := by
+  rw [show 2 * n + 1 = n + n + 1 by ring, rec_add]
+  ring
+
+/-- **p. 193, § 229**: `α = 5`, `β = 2`, `A = 3`, `B = 7`, `n = 1`, where the page does not give the
+term `131`. -/
+@[euler "E101, 193"]
+theorem page_193_false : rec 5 2 3 7 3 = 131 ∧
+    (7 ^ 2 - 5 * 3 * 7 + 2 * 3 ^ 2 : ℚ) * 131 ≠
+      -2 * 7 * 7 ^ 2 + 2 * 2 * 3 * 7 * 29 + 5 * (7 - 5 * 3) * 29 ^ 2 := by
+  norm_num [rec]
+
+/-- The series of p. 286: each term is `3` times the last but one, less the one before that. -/
+def cubic : ℕ → ℤ
+  | 0 => 1
+  | 1 => 0
+  | 2 => 3
+  | n + 3 => 3 * cubic (n + 1) - cubic n
+
+/-- **p. 286, § 345**: the terms. The page has `−517` for `−417`, and goes on with it. -/
+@[euler "E101, 286"]
+theorem page_286 : (List.range 16).map cubic =
+    [1, 0, 3, -1, 9, -6, 28, -27, 90, -109, 297, -417, 1000, -1548, 3417, -5644] := by
+  decide +kernel
 
 end Euler.E101

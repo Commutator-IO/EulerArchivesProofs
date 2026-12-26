@@ -32,6 +32,8 @@ does follow from the first two conditions is `ff/ee > 1/4` (`ratio_gt`).
 
 **Known.** The slip was corrected by A. Speiser in the Opera Omnia (I.26).
 
+**A slip.** P. 123: the cosine of an auxiliary angle (`page_123`).
+
 **Limits.** Guinand's converse, that a triangle exists for every such `I`, is not proved here. In
 `conditions_iff` the points are any three points; `G` and `N` are placed on the line `OH` by
 Euler's theorem of §§ 17–18.
@@ -133,5 +135,30 @@ theorem conditions_iff {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ
     exact ⟨fun h ↦ pow_pos h 2, fun h ↦ (norm_nonneg _).lt_of_ne' fun h0 ↦ by simp [h0] at h⟩
   rw [e4, e3, e2, e1]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
+
+/-- **p. 123, § 34**: `z³ − √71 zz + 22z − 2√71 = 0` is solved by `z = ⅓√71 − ⅔√5 cos t` when
+`cos 3t = √(71/125)`; the page has `√(71/75)`. -/
+@[euler "E325, 123"]
+theorem page_123 (t : ℝ) : (let z := √71 / 3 - 2 / 3 * √5 * cos t
+    z ^ 3 - z ^ 2 * √71 + 22 * z - 2 * √71 = 0) ↔ cos (3 * t) = √71 / (5 * √5) := by
+  have h5 : √5 ^ 2 = 5 := sq_sqrt (by norm_num)
+  have h7 : √71 ^ 2 = 71 := sq_sqrt (by norm_num)
+  have h0 : √5 ≠ 0 := by positivity
+  have e : (√71 / 3 - 2 / 3 * √5 * cos t) ^ 3 - (√71 / 3 - 2 / 3 * √5 * cos t) ^ 2 * √71 +
+      22 * (√71 / 3 - 2 / 3 * √5 * cos t) - 2 * √71 =
+      2 / 27 * (√71 - 5 * √5 * (4 * cos t ^ 3 - 3 * cos t)) := by
+    linear_combination (-2 / 27 * √71 + 2 / 9 * √5 * cos t) * h7 +
+      (-(8 / 27) * √5 * cos t ^ 3) * h5
+  simp only [e, cos_three_mul]
+  rw [eq_div_iff (by positivity)]
+  constructor <;> intro h <;> linarith
+
+/-- **p. 123, § 34**: the two cosines are different. -/
+@[euler "E325, 123"]
+theorem page_123_false : √71 / (5 * √5) = √(71 / 125) ∧ √(71 / 125 : ℝ) < √(71 / 75) := by
+  constructor
+  · rw [show (71 / 125 : ℝ) = 71 / (5 ^ 2 * 5) by norm_num, sqrt_div (by norm_num),
+      sqrt_mul (by norm_num), sqrt_sq (by norm_num)]
+  · exact sqrt_lt_sqrt (by norm_num) (by norm_num)
 
 end Euler.E325

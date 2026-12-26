@@ -25,6 +25,8 @@ that `X = y + y′ + y″ + ⋯` in infinitum would have the complete integral
 series has no sum and the added term solves nothing (`not_summable`). Euler's own subtraction,
 where it is allowed, leaves `y = X − X′` alone (`unique`).
 
+**A slip.** P. 50: a sign lost, so that the inverse of the right value is found (`page_50`).
+
 **Limits.** `sin θ = 0`, where the term is a multiple of `e^x` or `e^(−x)`, is left out. Nothing is
 said of sums taken in a wider sense.
 -/
@@ -104,5 +106,41 @@ theorem unique {y X : ℝ → ℝ} {x : ℝ}
   have := (h.comp (tendsto_add_atTop_nat 1)).sub h'
   refine tendsto_nhds_unique (tendsto_const_nhds.congr fun n ↦ ?_) this
   simp [Finset.sum_range_succ']
+
+/-- **p. 50**: `du/dy` for the curves whose radius of curvature is the distance, `n = 1`. The
+equation `dy/y = −u du/(uu + 1)(√(uu + 1) − 1)` has the solution `y = C√(uu + 1)/(√(uu + 1) − 1)`.
+The value of the page is the inverse, which satisfies it with the sign `+`. -/
+@[euler "E366, 50"]
+theorem page_50 {u : ℝ} (hu : u ≠ 0) (C : ℝ) :
+    let k := u / ((u ^ 2 + 1) * (√(u ^ 2 + 1) - 1))
+    HasDerivAt (fun s ↦ C * (√(s ^ 2 + 1) / (√(s ^ 2 + 1) - 1)))
+      (-(C * (√(u ^ 2 + 1) / (√(u ^ 2 + 1) - 1)) * k)) u ∧
+    HasDerivAt (fun s ↦ C * ((√(s ^ 2 + 1) - 1) / √(s ^ 2 + 1)))
+      (C * ((√(u ^ 2 + 1) - 1) / √(u ^ 2 + 1)) * k) u := by
+  have hp : 0 < u ^ 2 + 1 := by positivity
+  have hr : HasDerivAt (fun s : ℝ ↦ √(s ^ 2 + 1)) (u / √(u ^ 2 + 1)) u := by
+    refine (((hasDerivAt_pow 2 u).add_const 1).sqrt hp.ne').congr_deriv ?_
+    norm_num
+    field_simp
+  have h1 : 1 < √(u ^ 2 + 1) := by
+    refine lt_sqrt_of_sq_lt ?_
+    have : 0 < u ^ 2 := by positivity
+    linarith
+  have hs : √(u ^ 2 + 1) ^ 2 = u ^ 2 + 1 := sq_sqrt hp.le
+  have hne : √(u ^ 2 + 1) - 1 ≠ 0 := by linarith
+  have h0 : √(u ^ 2 + 1) ≠ 0 := by linarith
+  intro k
+  have hk : k = u / (√(u ^ 2 + 1) ^ 2 * (√(u ^ 2 + 1) - 1)) := by rw [hs]
+  constructor
+  · refine ((hr.div (hr.sub_const 1) hne).const_mul C).congr_deriv ?_
+    rw [hk]
+    generalize √(u ^ 2 + 1) = r at hne h0 ⊢
+    field_simp
+    ring
+  · refine (((hr.sub_const 1).div hr h0).const_mul C).congr_deriv ?_
+    rw [hk]
+    generalize √(u ^ 2 + 1) = r at hne h0 ⊢
+    field_simp
+    ring
 
 end Euler.E366

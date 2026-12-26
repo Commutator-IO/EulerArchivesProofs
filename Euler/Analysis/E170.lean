@@ -24,6 +24,8 @@ and are real too.
 gives `xx + √−1` and `xx − √−1` (`factors`), and no real factors (`not_real`). Another value,
 `u = √2`, does serve (`other_value`).
 
+**A slip.** P. 272: an angle and its cosine are confused (`page_272`).
+
 **Limits.** One example, of the fourth degree. The theorem is true.
 -/
 
@@ -51,5 +53,25 @@ theorem not_real : ¬ ∃ α β : ℝ, ∀ x : ℝ,
 theorem other_value (x : ℝ) : x ^ 4 + 1 = (x ^ 2 + √2 * x + 1) * (x ^ 2 - √2 * x + 1) := by
   have h : √2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   linear_combination x ^ 2 * h
+
+/-- **p. 272**: `39° 42' 51"` is said to be the angle whose cosine is the logarithm of `2`. It is
+the angle whose length is this logarithm, and its cosine is more than `3/4`. -/
+@[euler "E170, 272"]
+theorem page_272 : let t : ℝ := (39 + 42 / 60 + 51 / 3600) * (Real.pi / 180)
+    |t - Real.log 2| < 0.00001 ∧ Real.log 2 < 0.7 ∧ 0.75 < Real.cos t := by
+  have h1 := Real.pi_gt_d6
+  have h2 := Real.pi_lt_d6
+  have h3 := Real.log_two_gt_d9
+  have h4 := Real.log_two_lt_d9
+  norm_num at h1 h2 h3 h4
+  refine ⟨?_, ?_, ?_⟩
+  · rw [abs_lt]
+    norm_num
+    constructor <;> linarith
+  · norm_num
+    linarith
+  · refine lt_of_lt_of_le ?_ (Real.one_sub_sq_div_two_le_cos (x := _))
+    norm_num
+    nlinarith
 
 end Euler.E170
