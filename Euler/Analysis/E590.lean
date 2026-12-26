@@ -38,7 +38,7 @@ arc are other than those used here.
 **Limits.** The arc is Euler's integral `∫ √(x'² + y'²) dφ`. The formulas cover the arcs of one turn
 from the cusp `φ = 0`; an arc through that cusp is the sum of two of them. That the sextic is
 irreducible is not proved here, nor needed. Theorem II of the same memoir (only the circle has all
-its arcs equal to circular arcs), which Euler withdrew in E783, is not treated.
+its arcs equal to circular arcs), which Euler withdrew in E783, is in `Euler/Analysis/E783.lean`.
 -/
 
 namespace Euler.E590
