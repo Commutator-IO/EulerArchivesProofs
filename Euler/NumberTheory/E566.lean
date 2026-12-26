@@ -24,6 +24,11 @@ of the double of a prime `4n + 1` (checked up to `187`). Euler declines to rely 
 and that `67`, `99`, `139` and `163` have a single decomposition of the second kind, as he says
 (`single`).
 
+
+**The primes `4n + 1`.** In § 4 (p. 41) it is drawn from Euclid's proof of the infinity of the
+primes that those of the form `4n + 1` are infinitely many. This is true (`infinite_one`), but does
+not follow (`not_from_euclid`).
+
 **Limits.** The two conjectures are open; a table proves nothing about them.
 -/
 
@@ -52,5 +57,21 @@ theorem single : ∀ n ∈ [67, 99, 139, 163],
     ((Finset.range 14).filter fun s ↦
       s % 2 = 1 ∧ s ^ 2 ≤ n ∧ P ((n - s ^ 2) / 2)).card = 1 := by
   decide +kernel
+
+/-- **§ 4, p. 41**: there are infinitely many primes `4n + 1`. -/
+@[euler "E566, 41"]
+theorem infinite_one : {p : ℕ | p.Prime ∧ p % 4 = 1}.Infinite :=
+  Nat.infinite_setOfPred_prime_modEq_one (k := 4) (by norm_num)
+
+/-- **§ 4, p. 41**: that a set of primes is infinite does not give it: the primes `4n + 3` are
+infinitely many, and none of them is of the form `4n + 1`. -/
+@[euler "E566, 41"]
+theorem not_from_euclid : ∃ S : Set ℕ, S.Infinite ∧ (∀ p ∈ S, p.Prime) ∧ ∀ p ∈ S, p % 4 ≠ 1 := by
+  refine ⟨{p | p.Prime ∧ p % 4 = 3}, ?_, fun p hp ↦ hp.1, fun p hp h ↦ by simp_all⟩
+  rw [Set.infinite_iff_exists_gt]
+  intro n
+  obtain ⟨p, hn, hp, h⟩ := Nat.forall_exists_prime_gt_and_modEq n (q := 4) (a := 3) (by norm_num)
+    (by norm_num)
+  exact ⟨p, ⟨hp, h⟩, hn⟩
 
 end Euler.E566

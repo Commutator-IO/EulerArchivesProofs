@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+import Archive.Wiedijk100Theorems.AbelRuffini
 import Euler.Attr
 
 @[expose] public section
@@ -25,6 +26,11 @@ gives `xx + √−1` and `xx − √−1` (`factors`), and no real factors (`not
 `u = √2`, does serve (`other_value`).
 
 **A slip.** P. 272: an angle and its cosine are confused (`page_272`).
+
+
+**Roots and radicals (§ 76, p. 263).** The proof that every root has the form `M + N√−1` rests on
+the certainty that the roots of an equation of any degree are made up of radicals. They are not: the
+equation `x⁵ − 4x + 2 = 0` has a root which is not (`page_263`).
 
 **Limits.** One example, of the fourth degree. The theorem is true.
 -/
@@ -73,5 +79,15 @@ theorem page_272 : let t : ℝ := (39 + 42 / 60 + 51 / 3600) * (Real.pi / 180)
   · refine lt_of_lt_of_le ?_ (Real.one_sub_sq_div_two_le_cos (x := _))
     norm_num
     nlinarith
+
+/-- **§ 76, p. 263**: a root of `x⁵ − 4x + 2` is not made up of radicals. The proof is that of the
+theorem of Abel and Ruffini in the Archive of Mathlib. -/
+@[euler "E170, 263"]
+theorem page_263 : ∃ x : ℂ, x ^ 5 - 4 * x + 2 = 0 ∧ x ∉ solvableByRad ℚ ℂ := by
+  obtain ⟨x, hx⟩ := (IsAlgClosed.splits (AbelRuffini.Φ ℂ 4 2)).exists_eval_eq_zero
+    (by simp [AbelRuffini.degree_Phi])
+  refine ⟨x, by simpa [AbelRuffini.Φ] using hx, AbelRuffini.not_solvable_by_rad' x ?_⟩
+  rw [← AbelRuffini.map_Phi 4 2 (algebraMap ℚ ℂ), Polynomial.eval_map] at hx
+  exact hx
 
 end Euler.E170

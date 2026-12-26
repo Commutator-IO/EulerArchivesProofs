@@ -25,6 +25,12 @@ are positive. The terms do decrease (`term_antitone`), but if the sum of the den
 they do not tend to `0`, and the series does not converge (`not_convergent`). So it is for the
 denominators `1/2, 1/4, 1/8, …` (`halves`).
 
+
+**The fraction for the exponent 2.** On p. 37 (§ 9) only the fractions with negative members are
+said to diverge. The first, for `∫ x^(n−1) dx/(1 + x^m)²`, has positive members when `m > n`. For
+`m = 2`, `n = 1` its convergents are the sums of `1 − 2/3 + 3/5 − 4/7 + …`, whose terms tend to
+`1/2`, and it does not converge either (`page_37`).
+
 **Limits.** Only numerators equal to `1`.
 
 **Already known.** The condition on the sum of the denominators is the theorem of Stern and Stolz.
@@ -111,5 +117,72 @@ theorem halves : ¬ ∃ L, Tendsto (fun N ↦ ∑ i ∈ Finset.range N,
       atTop (𝓝 L) :=
   not_convergent _ (fun n ↦ by positivity)
     ((summable_nat_add_iff 1).2 (summable_geometric_of_lt_one (by norm_num) (by norm_num)))
+
+/-! ### The fraction for the exponent `2` -/
+
+/-- The numerators of the fraction for the exponent `2` with `m = 2`, `n = 1`:
+`2·1`, `1·3·3²`, `2·4·5²`, `3·5·7²`, …; all the denominators are `1`. -/
+def num2 : ℕ → ℝ
+  | 0 => 2
+  | k + 1 => (k + 1) * (k + 3) * (2 * k + 3) ^ 2
+
+/-- The numerators of its convergents. -/
+def P2 : ℕ → ℝ
+  | 0 => 1
+  | 1 => 1
+  | k + 2 => P2 (k + 1) + num2 (k + 1) * P2 k
+
+/-- The denominators of its convergents. -/
+def Q2 : ℕ → ℝ
+  | 0 => 1
+  | 1 => 3
+  | k + 2 => Q2 (k + 1) + num2 (k + 1) * Q2 k
+
+theorem Q2_step (k : ℕ) : 0 < Q2 k ∧ Q2 (k + 1) = (k + 1) * (2 * k + 3) * Q2 k := by
+  induction k with
+  | zero => norm_num [Q2]
+  | succ k ih =>
+    obtain ⟨h1, h2⟩ := ih
+    refine ⟨by rw [h2]; positivity, ?_⟩
+    rw [show Q2 (k + 1 + 1) = Q2 (k + 1) + num2 (k + 1) * Q2 k from rfl, h2]
+    simp only [num2]
+    push_cast
+    ring
+
+theorem P2_step (k : ℕ) : P2 (k + 1) / Q2 (k + 1) - P2 k / Q2 k =
+    (-1) ^ (k + 1) * ((k + 2) / (2 * k + 3)) := by
+  induction k with
+  | zero => norm_num [P2, Q2]
+  | succ k ih =>
+    obtain ⟨h1, h2⟩ := Q2_step k
+    have h3 := (Q2_step (k + 1)).2
+    have h4 : (0 : ℝ) < 2 * k + 3 := by positivity
+    have h5 : (0 : ℝ) < 2 * k + 5 := by positivity
+    rw [h2] at h3 ih
+    rw [h3, h2, show P2 (k + 1 + 1) = P2 (k + 1) + num2 (k + 1) * P2 k from rfl]
+    generalize P2 (k + 1) = p₁ at ih ⊢
+    generalize P2 k = p₀ at ih ⊢
+    generalize Q2 k = q at h1 ih ⊢
+    simp only [num2]
+    rw [pow_succ (-1 : ℝ) (k + 1)]
+    have e : (-1 : ℝ) ^ (k + 1) = (p₁ / ((k + 1) * (2 * k + 3) * q) - p₀ / q) *
+        ((2 * k + 3) / (k + 2)) := by
+      rw [ih]; field_simp
+    rw [e]
+    push_cast
+    field_simp
+    ring
+
+/-- **§ 9, p. 37**: this fraction does not converge, though all its members are positive. -/
+@[euler "E123, 37"]
+theorem page_37 : ¬ ∃ L, Tendsto (fun k ↦ P2 k / Q2 k) atTop (𝓝 L) := by
+  rintro ⟨L, hL⟩
+  have h := (((tendsto_add_atTop_iff_nat 1).2 hL).sub hL).abs
+  rw [sub_self, abs_zero] at h
+  have h1 := h.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 2 by norm_num))
+  obtain ⟨k, hk⟩ := h1.exists
+  rw [P2_step, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul,
+    abs_of_pos (by positivity), div_lt_iff₀ (by positivity)] at hk
+  linarith
 
 end Euler.E123

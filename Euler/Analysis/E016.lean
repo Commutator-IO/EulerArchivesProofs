@@ -32,6 +32,12 @@ described from rest at `t = 0`, satisfies Euler's condition (`condition`). For e
 length, on which the body arrives with the same speed, and in less time (`not_quickest`). So the
 curve is the quickest neither among all curves (E16) nor among those of the same final speed (E759).
 
+
+**Two more places.** In § 453 (p. 228) the cusp of the curve isochronous with a circle is put at
+`x = a` for `L = 2a`. Its condition is not met there (`page_228`); the cusp is near `x = 0,0777a`
+(`cusp`). In § 839 (p. 467) `Px + Qy = 0` is written for a function `z` of one dimension; the sum is
+`z` (`page_467`).
+
 **Limits.** One law of resistance, `R = 1/2`. For a resistance which depends on the speed nothing is
 proved. The true brachistochrone is not determined.
 -/
@@ -814,5 +820,69 @@ theorem not_quickest {c : ℝ} (hc : 0 < c) (hcπ : c < π) : ∃ x y : ℝ → 
     have t7 : e * (e * B) < e * J := mul_lt_mul_of_pos_left b4 he0
     have t8 : e * (e * B) = κ * e ^ 2 * Γ + K * (e * (c + 1)) ^ 2 * c := by rw [hB]; ring
     linarith
+
+/-- **§ 453, p. 228**: the cusp of the curve is where `√L/√(2x) = 1 + a/√(2ax − xx)`. For `L = 2a`
+the point `x = a` makes this `1 = 2`. -/
+@[euler "E16, 228"]
+theorem page_228 {a : ℝ} (ha : 0 < a) : √(2 * a) / √(2 * a) = 1 ∧
+    1 + a / √(2 * a * a - a ^ 2) = 2 := by
+  constructor
+  · exact div_self (Real.sqrt_pos.2 (by positivity)).ne'
+  · rw [show 2 * a * a - a ^ 2 = a ^ 2 by ring, Real.sqrt_sq ha.le, div_self ha.ne']
+    norm_num
+
+/-- **§ 453, p. 228**: with `a = 1`, `L = 2` the cusp is between `0,0776` and `0,0778`. -/
+@[euler "E16, 228"]
+theorem cusp : ∃ x ∈ Set.Icc (0.0776 : ℝ) 0.0778, √2 / √(2 * x) = 1 + 1 / √(2 * x - x ^ 2) := by
+  have hc : ContinuousOn (fun x : ℝ ↦ √x + 1 / √(2 - x)) (Set.Icc 0.0776 0.0778) := by
+    refine Real.continuous_sqrt.continuousOn.add (continuousOn_const.div ?_ ?_)
+    · exact (Real.continuous_sqrt.comp (continuous_const.sub continuous_id)).continuousOn
+    · intro x hx
+      exact (Real.sqrt_pos.2 (by linarith [hx.2])).ne'
+  have h1 : √0.0776 + 1 / √(2 - 0.0776) ≤ (1 : ℝ) := by
+    have a1 : √0.0776 < (0.27857 : ℝ) := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    have a2 : (1.3864 : ℝ) < √(2 - 0.0776) := by
+      rw [Real.lt_sqrt (by norm_num)]; norm_num
+    have a3 : 1 / √(2 - 0.0776) < (1 / 1.3864 : ℝ) := one_div_lt_one_div_of_lt (by norm_num) a2
+    norm_num at a1 a3 ⊢
+    linarith
+  have h2 : (1 : ℝ) ≤ √0.0778 + 1 / √(2 - 0.0778) := by
+    have a1 : (0.2789 : ℝ) < √0.0778 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+    have a2 : √(2 - 0.0778) < (1.3866 : ℝ) := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    have a3 : (1 / 1.3866 : ℝ) < 1 / √(2 - 0.0778) :=
+      one_div_lt_one_div_of_lt (Real.sqrt_pos.2 (by norm_num)) a2
+    norm_num at a1 a3 ⊢
+    linarith
+  obtain ⟨x, hx, h⟩ := intermediate_value_Icc (by norm_num) hc ⟨h1, h2⟩
+  refine ⟨x, hx, ?_⟩
+  have p1 : 0 < x := by linarith [hx.1]
+  have p2 : 0 < 2 - x := by linarith [hx.2]
+  rw [show 2 * x - x ^ 2 = x * (2 - x) by ring, Real.sqrt_mul p1.le,
+    Real.sqrt_mul (by norm_num : (0 : ℝ) ≤ 2)]
+  have q1 := Real.sqrt_pos.2 p1
+  have q2 := Real.sqrt_pos.2 p2
+  have q3 : (0 : ℝ) < √2 := by positivity
+  simp only at h
+  field_simp at h ⊢
+  linarith
+
+/-- **§ 839, p. 467**: on a cone `z` is of one dimension in `x` and `y`. Then `Px + Qy = z`, and not
+`0`, where `dz = Pdx + Qdy`. -/
+@[euler "E16, 467"]
+theorem page_467 {z : ℝ × ℝ → ℝ} {L : ℝ × ℝ →L[ℝ] ℝ} {p : ℝ × ℝ} (hz : HasFDerivAt z L p)
+    (h : ∀ t : ℝ, 0 < t → z (t • p) = t * z p) : p.1 * L (1, 0) + p.2 * L (0, 1) = z p := by
+  have h1 : HasDerivAt (fun t : ℝ ↦ t • p) p 1 := by
+    simpa using (hasDerivAt_id (1 : ℝ)).smul_const p
+  have hz' : HasFDerivAt z L ((1 : ℝ) • p) := by simpa using hz
+  have h2 : HasDerivAt (fun t : ℝ ↦ z (t • p)) (L p) 1 := hz'.comp_hasDerivAt 1 h1
+  have h3 : HasDerivAt (fun t : ℝ ↦ z (t • p)) (z p) 1 := by
+    have : HasDerivAt (fun t : ℝ ↦ t * z p) (z p) 1 := by
+      simpa using (hasDerivAt_id (1 : ℝ)).mul_const (z p)
+    refine this.congr_of_eventuallyEq ?_
+    filter_upwards [lt_mem_nhds (zero_lt_one' ℝ)] with t ht using h t ht
+  rw [← h2.unique h3]
+  have : p = p.1 • ((1, 0) : ℝ × ℝ) + p.2 • ((0, 1) : ℝ × ℝ) := by ext <;> simp
+  conv_rhs => rw [this]
+  simp only [map_add, map_smul, smul_eq_mul]
 
 end Euler.E016

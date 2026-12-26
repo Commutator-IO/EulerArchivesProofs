@@ -26,6 +26,11 @@ prime to `4i`, and finds `4i + xx = p(5p − 4a)`.
 `2² < 12` and `2² < 16`; and `3`, `4`, `12`, `16` all pass Euler's trial (`fails`). In the proof
 `x` is even when `p = 2`, and is not prime to `4i`. The identity is right (`identity`).
 
+
+**Theorem VI (p. 42).** That the fourfold of a suitable number `4n + 1` is never suitable is drawn
+from an argument of parity which holds for every such number. For `1` the theorem is false
+(`page_42`).
+
 **Limits.** « Suitable » is taken in the sense of the trial that Euler gives in E715, `Passes`. That
 the theorem holds for an odd `p` is not proved.
 -/
@@ -53,5 +58,21 @@ theorem fails : (E715.Passes 3 ∧ 3 + 1 ^ 2 = 2 ^ 2 ∧ 2 ^ 2 < 4 * 3 ∧ E715.
 theorem identity {i a p : ℤ} (h : i + a ^ 2 = p ^ 2) :
     4 * i + (2 * a - p) ^ 2 = p * (5 * p - 4 * a) := by
   linear_combination 4 * h
+
+/-- **Theorem VI, § 39, p. 42**: `1`, of the form `4n + 1`, and its fourfold `4` are both suitable,
+though the parity argument of § 39 applies to `1` as to any other. So it is no proof. -/
+@[euler "E708, 42"]
+theorem page_42 : 1 = 4 * 0 + 1 ∧ E715.Passes 1 ∧ E715.Passes (4 * 1) := by
+  refine ⟨rfl, fun y _ h ↦ ?_, fun y hy h ↦ ?_⟩
+  · have : y < 2 := by nlinarith
+    interval_cases y
+    · exact .inr (.inr (.inr ⟨0, rfl⟩))
+    · exact .inl (by norm_num)
+  · have : y < 4 := by nlinarith
+    interval_cases y
+    · exact absurd hy (by decide)
+    · exact .inl (by norm_num)
+    · exact absurd hy (by decide)
+    · exact .inl (by norm_num)
 
 end Euler.E708

@@ -32,6 +32,10 @@ either (`printed_coefficient`). The formulas themselves are right: the terms in 
 more slips, in the small term in `e cos p`: `λA` for `½B` in `M'` on p. 62 (`mean_term`), and a
 wrong value of `M'` on p. 69 (`M'_value`, `M'_corrected`).
 
+
+**The aphelion of Saturn (§ LVIII, p. 52).** The advance printed as `821″` in a revolution, or `28″`
+a year, is `525″` or `18″` by the formula and the numbers of the text (`page_52`).
+
 **Limits.** `first_order` treats Euler's approximate equations of § LXVII for the terms in `2ω` and
 `2ω ± p`, not the motion of three bodies. The coefficients `C'` and `R'` of the perturbing force
 and the values of `A`, `B`, `P✓`, … are taken from the pages. Nothing is proved about the
@@ -439,5 +443,17 @@ theorem M'_corrected :
     |(-((4.70357 / 2 + 1.83429 * -5.9133 + 12.2555 / 2) / 16.72585) / (1 - 0.40253 ^ 2) : ℝ)
       - 0.1689| < 0.0001 := by
   constructor <;> rw [abs_lt] <;> norm_num
+
+/-- § LVII, p. 52: the advance of the aphelion of Saturn in a revolution, in seconds, with the
+numbers that Euler gives for `n`, `m`, `h`, `λ`, `A`, `B`, `P°`, `Q°`. -/
+noncomputable def aphelion : ℝ :=
+  1 / 1067 / (0.40253 ^ 2 * 16.72585) *
+    (1.83429 * 15.5662 - 26.4102 / 2 - 3 * 1.83429 * 3.21789 + 4.70357) * 180 * 3600
+
+/-- **§ LVIII, p. 52**: the formula gives `525″` in a revolution and not `821″`, which is `18″` and
+not `28″` a year, the revolution being of 29 years and 5 months. -/
+@[euler "E120, 52"]
+theorem page_52 : |aphelion - 525| < 1 ∧ |aphelion / (29 + 5 / 12) - 18| < 0.2 := by
+  constructor <;> rw [abs_lt] <;> constructor <;> norm_num [aphelion]
 
 end Euler.E120

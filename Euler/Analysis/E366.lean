@@ -27,6 +27,15 @@ where it is allowed, leaves `y = X − X′` alone (`unique`).
 
 **A slip.** P. 50: a sign lost, so that the inverse of the right value is found (`page_50`).
 
+
+**A sign on p. 353.** In the refined step for an equation of the second order the last term must be
+added (`second_coefficient`). As it is printed the step is worse than the one it is to improve
+(`page_353`, one example).
+
+
+**A triple factor (§ 1184, p. 446).** The rule leaves out a part of the integral. For
+`P = (1 + zz)³`, `X = 1`, where `y = 1`, it gives `y = 1/4` (`page_446`).
+
 **Limits.** `sin θ = 0`, where the term is a multiple of `e^x` or `e^(−x)`, is left out. Nothing is
 said of sums taken in a wider sense.
 -/
@@ -142,5 +151,63 @@ theorem page_50 {u : ℝ} (hu : u ≠ 0) (C : ℝ) :
     generalize √(u ^ 2 + 1) = r at hne h0 ⊢
     field_simp
     ring
+
+/-- **p. 353**: `dV/dx = P + Qp + RV` along the curve, `V` being a function of `x`, `y` and `p`.
+This is the coefficient of `(x − a)²/2` in `p`. -/
+theorem second_coefficient {V : ℝ × ℝ × ℝ → ℝ} {L : ℝ × ℝ × ℝ →L[ℝ] ℝ} {y p : ℝ → ℝ} {a : ℝ}
+    (hV : HasFDerivAt V L (a, y a, p a)) (hy : HasDerivAt y (p a) a)
+    (hp : HasDerivAt p (V (a, y a, p a)) a) :
+    HasDerivAt (fun x ↦ V (x, y x, p x))
+      (L (1, 0, 0) + L (0, 1, 0) * p a + L (0, 0, 1) * V (a, y a, p a)) a := by
+  have h := hV.comp_hasDerivAt a ((hasDerivAt_id a).prodMk (hy.prodMk hp))
+  refine h.congr_deriv ?_
+  have e : ((1 : ℝ), p a, V (a, y a, p a)) = (1 : ℝ) • ((1, 0, 0) : ℝ × ℝ × ℝ) +
+      p a • ((0, 1, 0) : ℝ × ℝ × ℝ) + V (a, y a, p a) • ((0, 0, 1) : ℝ × ℝ × ℝ) := by
+    ext <;> simp
+  rw [e]
+  simp only [map_add, map_smul, smul_eq_mul]
+  ring
+
+/-- **p. 353**: for `ddy = dy dx`, with `p = 1` at `x = 0`, the true value is `p = eˣ`. The step
+with the sign `+` is better than the simple one `1 + x`, and that with the printed `−` is worse. -/
+@[euler "E366, 353"]
+theorem page_353 {x : ℝ} (hx : 0 < x) :
+    |exp x - (1 + x + 1 / 2 * x ^ 2)| < |exp x - (1 + x)| ∧
+    |exp x - (1 + x)| < |exp x - (1 + x - 1 / 2 * x ^ 2)| := by
+  have h := quadratic_le_exp_of_nonneg hx.le
+  have h2 : 0 < x ^ 2 := by positivity
+  rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
+  constructor <;> linarith
+
+/-- § 1184, p. 446: Euler's rule for a triple factor, for `P = (1 + zz)³` and `X = 1`. Then `f = 1`,
+`cos θ = 0`, `sin θ = 1`, `φ = x`. The coefficients of `P` are `D = 0`, `E = 3`, `F = 0`, `G = 1`.
+For the two threefold integrals of `cos x` and `sin x` stand `u` and `v`. -/
+noncomputable def triple (u v : ℝ → ℝ) (x : ℝ) : ℝ :=
+  let P : ℝ := 0 - 4 * 3 * cos (π / 2) + 10 * 0 * cos (2 * (π / 2)) - 20 * 1 * cos (3 * (π / 2))
+  let Q : ℝ := -4 * 3 * sin (π / 2) + 10 * 0 * sin (2 * (π / 2)) - 20 * 1 * sin (3 * (π / 2))
+  2 / (P * P + Q * Q) * ((P * cos x - Q * sin x) * u x + (P * sin x + Q * cos x) * v x)
+
+/-- **§ 1184, p. 446**: `−sin x` and `cos x` are threefold integrals of `cos x` and `sin x`, and the
+rule makes `y = 1/4` of them. But of the constants only `1` satisfies `y + 3y″ + 3y⁗ + y⁽⁶⁾ = 1`. -/
+@[euler "E366, 446"]
+theorem page_446 : deriv (deriv (deriv fun x ↦ -sin x)) = cos ∧
+    deriv (deriv (deriv cos)) = sin ∧
+    (∀ x, triple (fun x ↦ -sin x) cos x = 1 / 4) ∧
+    ∀ c x : ℝ, iteratedDeriv 0 (fun _ ↦ c) x + 3 * iteratedDeriv 2 (fun _ ↦ c) x +
+      3 * iteratedDeriv 4 (fun _ ↦ c) x + iteratedDeriv 6 (fun _ ↦ c) x = 1 ↔ c = 1 := by
+  have dn : ∀ f f' : ℝ → ℝ, (∀ x, HasDerivAt f (f' x) x) → deriv f = f' := fun f f' h ↦
+    funext fun x ↦ (h x).deriv
+  have d1 : deriv (fun x ↦ -sin x) = fun x ↦ -cos x := dn _ _ fun x ↦ (hasDerivAt_sin x).fun_neg
+  have d2 : deriv (fun x ↦ -cos x) = sin := dn _ _ fun x ↦ by
+    simpa using (hasDerivAt_cos x).fun_neg
+  have d3 : deriv cos = fun x ↦ -sin x := dn _ _ hasDerivAt_cos
+  refine ⟨by rw [d1, d2]; exact dn _ _ hasDerivAt_sin, by rw [d3, d1, d2], fun x ↦ ?_,
+    fun c x ↦ by simp [iteratedDeriv_const]⟩
+  have c3 : cos (3 * (π / 2)) = 0 := by
+    rw [show 3 * (π / 2) = π / 2 + π by ring, cos_add_pi, cos_pi_div_two, neg_zero]
+  have s3 : sin (3 * (π / 2)) = -1 := by
+    rw [show 3 * (π / 2) = π / 2 + π by ring, sin_add_pi, sin_pi_div_two]
+  simp only [triple, c3, s3, cos_pi_div_two, sin_pi_div_two]
+  linear_combination (1 / 4) * sin_sq_add_cos_sq x
 
 end Euler.E366

@@ -41,6 +41,11 @@ serierum », Petersburg, 1755.
 
 **One more.** P. 288: the series made of the differences may converge worse (`page_288`).
 
+
+**A value of `0/0` (part I, § 253, p. 213).** For `x³d³x/(dx·ddx)`, when `d.xⁿ` is constant, Euler
+finds `−(2n − 1)xx` (`page_213`), and hence `−xx` when `dx` is constant. When `dx` becomes constant
+in other ways the formula tends to `+xx` or to `0` (`page_213_false`).
+
 **Limits.** The general theory of the pages is not treated.
 -/
 
@@ -225,5 +230,80 @@ theorem page_288 (N : ℕ) :
   · induction N with
     | zero => norm_num
     | succ N ih => rw [Finset.sum_range_succ, ← sub_sub, ih, pow_succ]; ring
+
+/-- **§ 254, p. 213**: when `h(x)·dx` is constant and is put for the element, `dx`, `ddx` and `d³x`
+are `1/h`, `−h'/h³` and `(3h'h' − hh'')/h⁵`. -/
+@[euler "E212, 213"]
+theorem elements {x h h₁ h₂ : ℝ → ℝ} {s : ℝ} (h0 : ∀ y, h y ≠ 0)
+    (d₁ : ∀ y, HasDerivAt h (h₁ y) y) (d₂ : ∀ y, HasDerivAt h₁ (h₂ y) y)
+    (hx : ∀ s, HasDerivAt x (1 / h (x s)) s) :
+    HasDerivAt (fun s ↦ 1 / h (x s)) (-h₁ (x s) / h (x s) ^ 3) s ∧
+    HasDerivAt (fun s ↦ -h₁ (x s) / h (x s) ^ 3)
+      ((3 * h₁ (x s) ^ 2 - h (x s) * h₂ (x s)) / h (x s) ^ 5) s := by
+  have a := (d₁ (x s)).comp s (hx s)
+  have b := (d₂ (x s)).comp s (hx s)
+  have hs := h0 (x s)
+  constructor
+  · refine ((hasDerivAt_const s (1 : ℝ)).fun_div a hs).congr_deriv ?_
+    simp only [Function.comp_apply]
+    field_simp
+    ring
+  · refine (b.fun_neg.fun_div (a.fun_pow 3) (pow_ne_zero 3 hs)).congr_deriv ?_
+    simp only [Function.comp_apply]
+    field_simp
+    ring
+
+/-- The formula `x³d³x/(dx·ddx)`. -/
+noncomputable def formula (x h h₁ h₂ : ℝ) : ℝ :=
+  x ^ 3 * ((3 * h₁ ^ 2 - h * h₂) / h ^ 5) / (1 / h * (-h₁ / h ^ 3))
+
+/-- **§ 253, p. 213**: with `d.xⁿ` constant the value is `−(2n − 1)xx`, as on the page. It becomes
+`−xx` when `n` tends to `1`, that is when `dx` becomes constant. -/
+@[euler "E212, 213"]
+theorem page_213 {x n : ℝ} (hx : 0 < x) (hn : n ≠ 0) (h1 : n - 1 ≠ 0) :
+    formula x (n * x ^ (n - 1)) (n * ((n - 1) * x ^ (n - 1 - 1)))
+      (n * ((n - 1) * ((n - 1 - 1) * x ^ (n - 1 - 1 - 1)))) = -(2 * n - 1) * x ^ 2 := by
+  have p := rpow_pos_of_pos hx (n - 1)
+  unfold formula
+  rw [rpow_sub_one hx.ne' (n - 1 - 1), rpow_sub_one hx.ne' (n - 1)]
+  generalize x ^ (n - 1) = w at *
+  have hw := p.ne'
+  field_simp
+  ring
+
+/-- **§ 253, p. 213**: with `d.(x + αx³)` constant, `dx` becomes constant when `α` vanishes, and the
+formula tends to `+xx`; with `d.(x + αxx)` constant it tends to `0`. -/
+@[euler "E212, 213"]
+theorem page_213_false {x : ℝ} (hx : 0 < x) :
+    Tendsto (fun α ↦ formula x (1 + 3 * α * x ^ 2) (6 * α * x) (6 * α)) (𝓝[>] 0) (𝓝 (x ^ 2)) ∧
+    Tendsto (fun α ↦ formula x (1 + 2 * α * x) (2 * α) 0) (𝓝[>] 0) (𝓝 0) := by
+  constructor
+  · have h : Tendsto (fun α : ℝ ↦ x ^ 2 - 18 * α * x ^ 4 / (1 + 3 * α * x ^ 2)) (𝓝[>] 0)
+        (𝓝 (x ^ 2)) := by
+      have c : ContinuousAt (fun α : ℝ ↦ x ^ 2 - 18 * α * x ^ 4 / (1 + 3 * α * x ^ 2)) 0 := by
+        fun_prop (disch := norm_num)
+      have := c.tendsto
+      simp only [mul_zero, zero_mul, zero_div, sub_zero] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    refine h.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with α hα
+    have hα0 : 0 < α := hα
+    have h0 : 1 + 3 * α * x ^ 2 ≠ 0 := by positivity
+    unfold formula
+    field_simp
+    ring
+  · have h : Tendsto (fun α : ℝ ↦ -(6 * α * x ^ 3) / (1 + 2 * α * x)) (𝓝[>] 0) (𝓝 0) := by
+      have c : ContinuousAt (fun α : ℝ ↦ -(6 * α * x ^ 3) / (1 + 2 * α * x)) 0 := by
+        fun_prop (disch := norm_num)
+      have := c.tendsto
+      simp only [mul_zero, zero_mul, neg_zero, zero_div] at this
+      exact this.mono_left nhdsWithin_le_nhds
+    refine h.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with α hα
+    have hα0 : 0 < α := hα
+    have h0 : 1 + 2 * α * x ≠ 0 := by positivity
+    unfold formula
+    field_simp
+    ring
 
 end Euler.E212

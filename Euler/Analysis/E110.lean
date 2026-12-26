@@ -29,6 +29,11 @@ diagonal in § 307 (`diagonal`). § 287 as it is stated is false (`not_stable`):
 `4 × 1 × 1`, half as heavy as water, is stable about the two horizontal axes at 45° to its length
 and unstable about its length.
 
+
+**The resistance of a curve (p. 242).** The integral of p. 239 is reduced with wrong coefficients.
+The right reduction is `resistance` (`page_242`); the printed one would give the whole curve a
+smaller resistance than its chord has, and in truth it has a greater (`whole_curve`).
+
 **Limits.** The formula of § 290 is taken from the page. Euler supplies the missing condition
 himself in § 307. I have not seen the notes of the Opera Omnia (II.18) on this work.
 -/
@@ -116,5 +121,65 @@ theorem not_stable {M : ℝ} (hM : 0 < M) :
   have h : (√2 : ℝ) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
   simp only [stability, moment_eq, neg_sq, div_pow, h]
   refine ⟨?_, ?_, ?_⟩ <;> norm_num <;> linarith
+
+/-- **§ 537, p. 242**: the integral `2p⁵/(1 + pp)³ − 4∫p⁴dp/(1 + pp)⁴` of p. 239, reduced. -/
+noncomputable def resistance (p : ℝ) : ℝ :=
+  (1 / 4 * p + 2 / 3 * p ^ 3 + 7 / 4 * p ^ 5) / (1 + p ^ 2) ^ 3 - 1 / 4 * Real.arctan p
+
+/-- The reduction that is printed. -/
+noncomputable def printed (p : ℝ) : ℝ :=
+  (1 / 2 * p + 7 / 6 * p ^ 3 + 2 * p ^ 5) / (1 + p ^ 2) ^ 3 - 1 / 2 * Real.arctan p
+
+/-- **p. 242**: `resistance` has the differential of the form of p. 239, and is `0` for `p = 0`. -/
+@[euler "E110, 239, 242"]
+theorem page_242 (p : ℝ) : resistance 0 = 0 ∧ HasDerivAt resistance
+    ((10 * p ^ 4 * (1 + p ^ 2) - 12 * p ^ 6) / (1 + p ^ 2) ^ 4 - 4 * (p ^ 4 / (1 + p ^ 2) ^ 4)) p ∧
+    HasDerivAt (fun p : ℝ ↦ 2 * p ^ 5 / (1 + p ^ 2) ^ 3)
+      ((10 * p ^ 4 * (1 + p ^ 2) - 12 * p ^ 6) / (1 + p ^ 2) ^ 4) p := by
+  have h0 : 1 + p ^ 2 ≠ 0 := by positivity
+  have d2 : HasDerivAt (fun p : ℝ ↦ 1 + p ^ 2) (2 * p) p := by
+    simpa using (hasDerivAt_pow 2 p).const_add 1
+  have dd := d2.fun_pow 3
+  refine ⟨by norm_num [resistance], ?_, ?_⟩
+  · have n : HasDerivAt (fun p : ℝ ↦ 1 / 4 * p + 2 / 3 * p ^ 3 + 7 / 4 * p ^ 5)
+        (1 / 4 + 2 * p ^ 2 + 35 / 4 * p ^ 4) p := by
+      refine ((((hasDerivAt_id' p).const_mul (1 / 4)).fun_add
+        ((hasDerivAt_pow 3 p).const_mul (2 / 3))).fun_add
+        ((hasDerivAt_pow 5 p).const_mul (7 / 4))).congr_deriv ?_
+      norm_num
+      ring
+    refine ((n.fun_div dd (pow_ne_zero 3 h0)).fun_sub
+      ((Real.hasDerivAt_arctan p).const_mul (1 / 4))).congr_deriv ?_
+    norm_num
+    field_simp
+    ring
+  · have n : HasDerivAt (fun p : ℝ ↦ 2 * p ^ 5) (10 * p ^ 4) p :=
+      ((hasDerivAt_pow 5 p).const_mul 2).congr_deriv (by norm_num; ring)
+    refine (n.fun_div dd (pow_ne_zero 3 h0)).congr_deriv ?_
+    norm_num
+    field_simp
+    ring
+
+/-- **p. 242**: for the whole curve, `p = √3`. The chord has the resistance `3√3/32`; the curve
+would have less than this by the printed value, and has more by the right one. -/
+@[euler "E110, 242"]
+theorem whole_curve : resistance √3 = 9 * √3 / 32 - Real.pi / 12 ∧
+    printed √3 = 11 * √3 / 32 - Real.pi / 6 ∧
+    printed √3 < 3 * √3 / 32 ∧ 3 * √3 / 32 < resistance √3 := by
+  have h2 : √(3 : ℝ) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+  have h3 : √(3 : ℝ) ^ 3 = 3 * √3 := by rw [pow_succ, h2]
+  have h5 : √(3 : ℝ) ^ 5 = 9 * √3 := by
+    rw [show √(3 : ℝ) ^ 5 = (√3 ^ 2) ^ 2 * √3 by ring, h2]; norm_num
+  have a : resistance √3 = 9 * √3 / 32 - Real.pi / 12 := by
+    unfold resistance; rw [h2, h3, h5, Real.arctan_sqrt_three]; ring
+  have b : printed √3 = 11 * √3 / 32 - Real.pi / 6 := by
+    unfold printed; rw [h2, h3, h5, Real.arctan_sqrt_three]; ring
+  have l : 1.732 < √(3 : ℝ) := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+  have u : √(3 : ℝ) < 1.7321 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+  have p1 := Real.pi_gt_d2
+  have p2 := Real.pi_lt_d2
+  refine ⟨a, b, ?_, ?_⟩
+  · rw [b]; linarith
+  · rw [a]; linarith
 
 end Euler.E110

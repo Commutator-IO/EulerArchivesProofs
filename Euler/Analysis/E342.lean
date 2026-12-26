@@ -30,6 +30,15 @@ solution becomes infinite there (`particular`), so that `x = a` is a particular 
 
 **A slip.** P. 53: for `n` odd one logarithm is counted twice (`page_53`).
 
+
+**Four later places.** On p. 108 (§§ 168–170) two integrals are said to agree because both vanish
+at `x = 1`; they differ by `π/2·√−1` (`page_108`). On p. 141 (§ 228) the constant that makes
+`∫ dz/log z` vanish at `z = 0` is called infinite; it is finite (`page_141`). On p. 171 (§ 269) a
+series is summed for every `α`; it always diverges (`page_171`). On p. 225 (§ 326) a sum of
+fractions for `π/4` has one too many (`page_225`). For `page_108` the value
+`√−1·arcsin(1/x)` of the series is that of § 170 and is not proved here, and the value `0,5772…` of
+the constant of p. 141 is not proved either.
+
 **Limits.** `Q` is taken positive on the left of `a`, and as a function of `x` alone. The power
 rule itself, which is right, is not proved here. I have not seen the notes of the Opera Omnia
 (I.11) on this work.
@@ -186,5 +195,133 @@ theorem page_53 {x : ℝ} (hx : -1 < x) :
   field_simp
   rw [hD]
   ring
+
+/-! ### Later places of the volume -/
+
+/-- **§§ 168–170, p. 108**: for `x > 1` the logarithm of `(1 − √(1 − xx))/x`, with `√−1√(xx − 1)`
+for the root, is not `√−1·arcsin(1/x)`, the value of the series by § 170, but less by `π/2·√−1`. -/
+@[euler "E342, 108"]
+theorem page_108 {x : ℝ} (hx : 1 < x) :
+    Complex.log ((1 - Complex.I * √(x ^ 2 - 1)) / x) =
+      Complex.I * arcsin (1 / x) - π / 2 * Complex.I := by
+  have h0 : 0 < x := by linarith
+  have h1 : 0 < 1 / x := by positivity
+  have h2 : 1 / x < 1 := by rw [div_lt_one h0]; exact hx
+  have hs : √(1 - (1 / x) ^ 2) = √(x ^ 2 - 1) / x := by
+    rw [show 1 - (1 / x) ^ 2 = (x ^ 2 - 1) / x ^ 2 by field_simp, sqrt_div (by nlinarith),
+      sqrt_sq h0.le]
+  have e : (1 - Complex.I * √(x ^ 2 - 1)) / x =
+      Complex.exp (((-arccos (1 / x) : ℝ) : ℂ) * Complex.I) := by
+    rw [Complex.exp_mul_I, ← Complex.ofReal_cos, ← Complex.ofReal_sin, cos_neg, sin_neg,
+      cos_arccos (by linarith) h2.le, sin_arccos, hs]
+    push_cast
+    ring
+  have p1 := arccos_nonneg (1 / x)
+  have p2 : arccos (1 / x) < π := lt_of_le_of_ne (arccos_le_pi _) fun h ↦ by
+    have := arccos_eq_pi.1 h
+    linarith
+  rw [e, Complex.log_exp (by simpa using p2) (by simpa using (neg_nonpos.2 p1).trans pi_pos.le),
+    arccos]
+  push_cast
+  ring
+
+/-- **§ 228, p. 141**: every integral of `dz/log z` has a finite limit at `z = 0`, so that the
+constant which makes it vanish there is finite. -/
+@[euler "E342, 141"]
+theorem page_141 {F : ℝ → ℝ} (hF : ∀ z ∈ Ioo (0 : ℝ) 1, HasDerivAt F (1 / log z) z) :
+    ∃ C, Tendsto F (𝓝[>] 0) (𝓝 C) := by
+  have hl : log 2 = -log (1 / 2) := by rw [one_div, log_inv, neg_neg]
+  have hb : ∀ z ∈ Ioo (0 : ℝ) (1 / 2), log z < -(1 / 2) := fun z hz ↦ by
+    have h1 := log_lt_log hz.1 hz.2
+    have h2 := log_two_gt_d9
+    linarith
+  have hd : ∀ z ∈ Ioo (0 : ℝ) (1 / 2), HasDerivAt F (1 / log z) z := fun z hz ↦
+    hF z ⟨hz.1, hz.2.trans (by norm_num)⟩
+  have h1 : AntitoneOn F (Ioo 0 (1 / 2)) := by
+    refine antitoneOn_of_deriv_nonpos (convex_Ioo _ _)
+      (fun z hz ↦ (hd z hz).continuousAt.continuousWithinAt) ?_ ?_
+    · rw [interior_Ioo]
+      exact fun z hz ↦ (hd z hz).differentiableAt.differentiableWithinAt
+    · rw [interior_Ioo]
+      intro z hz
+      rw [(hd z hz).deriv]
+      exact div_nonpos_of_nonneg_of_nonpos zero_le_one (by linarith [hb z hz])
+  have h2 : MonotoneOn (fun z ↦ F z + 2 * z) (Ioo 0 (1 / 2)) := by
+    have d : ∀ z ∈ Ioo (0 : ℝ) (1 / 2), HasDerivAt (fun z ↦ F z + 2 * z) (1 / log z + 2) z :=
+      fun z hz ↦ ((hd z hz).add ((hasDerivAt_id' z).const_mul 2)).congr_deriv (by ring)
+    refine monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
+      (fun z hz ↦ (d z hz).continuousAt.continuousWithinAt) ?_ ?_
+    · rw [interior_Ioo]
+      exact fun z hz ↦ (d z hz).differentiableAt.differentiableWithinAt
+    · rw [interior_Ioo]
+      intro z hz
+      rw [(d z hz).deriv]
+      have h3 := hb z hz
+      have h4 : -2 ≤ 1 / log z := by
+        rw [le_div_iff_of_neg (by linarith)]
+        linarith
+      linarith
+  refine ⟨_, h1.tendsto_nhdsWithin_Ioo_right (by norm_num) ⟨F (1 / 4) + 1 / 2, ?_⟩⟩
+  rintro _ ⟨z, hz, rfl⟩
+  have m : (1 / 4 : ℝ) ∈ Ioo (0 : ℝ) (1 / 2) := by constructor <;> norm_num
+  rcases le_total z (1 / 4) with h | h
+  · have := h2 hz m h
+    simp only at this
+    linarith [hz.1]
+  · linarith [h1 m hz h]
+
+/-- **§ 326, p. 225**: four times the sum of the fractions, the last of which, `1/(128·256)`, should
+be `0`. Without it the sum is much nearer to `π`. -/
+@[euler "E342, 225"]
+theorem page_225 : ∃ s : ℚ, s = 1 / 4 + 4 / 17 + 4 / 20 + 4 / 25 + 1 / 8 - 1 / 8 - 1 / 16 +
+      1 / 128 - 4 / 3 * (1 / 256 + 13 / 17 ^ 3 + 4 / 20 ^ 3 - 11 / 25 ^ 3 - 32 / 32 ^ 3) +
+      1 / 384 - 1 / 1536 ∧
+    |4 * (s : ℝ) - π| < 0.00001 ∧ 0.0001 < 4 * ((s : ℝ) + 1 / (128 * 256)) - π := by
+  refine ⟨_, rfl, ?_, ?_⟩
+  · have h1 := pi_gt_d6
+    have h2 := pi_lt_d6
+    rw [abs_lt]
+    push_cast
+    constructor <;> linarith
+  · have h2 := pi_lt_d6
+    push_cast
+    linarith
+
+/-- The terms of the series of § 269: `1`, `1·2/(αα + 4)`, `1·2·3·4/((αα + 4)(αα + 16))`, …. -/
+noncomputable def term269 (α : ℝ) (k : ℕ) : ℝ :=
+  ∏ j ∈ Finset.range k, (2 * (j : ℝ) + 1) * (2 * j + 2) / (α ^ 2 + (2 * j + 2) ^ 2)
+
+/-- **§ 269, p. 171**: this series is divergent for every `α`. -/
+@[euler "E342, 171"]
+theorem page_171 (α : ℝ) : ¬ Summable (term269 α) := by
+  have pos : ∀ k, 0 < term269 α k := fun k ↦ Finset.prod_pos fun j _ ↦ by positivity
+  have step : ∀ k, term269 α (k + 1) =
+      term269 α k * ((2 * (k : ℝ) + 1) * (2 * k + 2) / (α ^ 2 + (2 * k + 2) ^ 2)) := fun k ↦
+    Finset.prod_range_succ _ _
+  obtain ⟨N, hN⟩ := exists_nat_ge (α ^ 2 + 1)
+  have hN0 : (0 : ℝ) < N := by nlinarith [sq_nonneg α]
+  have mono : ∀ k, N ≤ k → N * term269 α N ≤ k * term269 α k := by
+    intro k hk
+    induction k, hk using Nat.le_induction with
+    | base => exact le_rfl
+    | succ k hk ih =>
+      refine ih.trans ?_
+      have hk' : (N : ℝ) ≤ k := by exact_mod_cast hk
+      have p := pos k
+      rw [step]
+      have : (k : ℝ) ≤ (k + 1) * ((2 * (k : ℝ) + 1) * (2 * k + 2) / (α ^ 2 + (2 * k + 2) ^ 2)) := by
+        rw [← mul_div_assoc, le_div_iff₀ (by positivity)]
+        nlinarith [mul_nonneg (show (0 : ℝ) ≤ k by positivity)
+          (show 0 ≤ (k : ℝ) - α ^ 2 by linarith)]
+      push_cast
+      nlinarith
+  intro h
+  have c : 0 < N * term269 α N := mul_pos hN0 (pos N)
+  refine not_summable_one_div_natCast ((summable_nat_add_iff N).1 ?_)
+  refine Summable.of_nonneg_of_le (fun k ↦ by positivity) (fun k ↦ ?_)
+    (((summable_nat_add_iff N).2 h).div_const (N * term269 α N))
+  have hk : (0 : ℝ) < ((k + N : ℕ) : ℝ) := by push_cast; positivity
+  rw [div_le_div_iff₀ hk c, one_mul, mul_comm (term269 α (k + N))]
+  exact mono (k + N) (by omega)
 
 end Euler.E342

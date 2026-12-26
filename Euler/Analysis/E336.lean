@@ -28,6 +28,11 @@ principal axes (`limit_is_axis`), and at the beginning, and always, one of the e
 never settles; so with `ff : gg : hh = 3 : 2 : 1` and the beginning `P = 0,3`, `Q = 1`, `R = 0,4`
 (`example_never_settles`).
 
+
+**The second integral (§§ 57–58, p. 226).** For axes that are not the principal ones the integral
+lacks `−(llP + mmQ)² − (llR + nnQ)² − (mmR + nnP)²`. With these squares it is constant (`page_226`),
+and as printed it is not (`page_226_false`).
+
 **Limits.** That the motion is then periodic is not proved.
 -/
 
@@ -114,5 +119,68 @@ theorem example_never_settles (P Q R : ℝ → ℝ) (h : Free (1 / 5) (1 / 3) (-
   have := exceptional _ _ _ (by norm_num) (by norm_num) (by norm_num) P Q R h p q r lP lQ lR 0
   rw [h1, h2, h3] at this
   norm_num at this
+
+/-- **§ 57, p. 226**: the second integral that is printed, for `ff`, `gg`, `hh`, `ll`, `mm`, `nn`
+equal to `f`, `g`, `h`, `l`, `m`, `n`. -/
+def second (f g h l m n P Q R : ℝ) : ℝ :=
+  f * (g + h) * R ^ 2 + g * (h + f) * P ^ 2 + h * (f + g) * Q ^ 2 + 2 * h * l * P * R +
+    2 * f * n * P * Q + 2 * g * m * Q * R
+
+/-- The equations N° II of § 55 without forces: the moments of the motion about the three axes, and
+their changes for axes that turn with the body. -/
+structure FreeBody (f g h l m n : ℝ) (P Q R P' Q' R' : ℝ → ℝ) : Prop where
+  hP : ∀ t, HasDerivAt P (P' t) t
+  hQ : ∀ t, HasDerivAt Q (Q' t) t
+  hR : ∀ t, HasDerivAt R (R' t) t
+  e₁ : ∀ t, (g + h) * R' t - l * P' t - m * Q' t =
+    ((h + f) * P t - l * R t - n * Q t) * Q t - ((f + g) * Q t - m * R t - n * P t) * P t
+  e₂ : ∀ t, (h + f) * P' t - l * R' t - n * Q' t =
+    ((f + g) * Q t - m * R t - n * P t) * R t - ((g + h) * R t - l * P t - m * Q t) * Q t
+  e₃ : ∀ t, (f + g) * Q' t - m * R' t - n * P' t =
+    ((g + h) * R t - l * P t - m * Q t) * P t - ((h + f) * P t - l * R t - n * Q t) * R t
+
+/-- **§ 57, p. 226**: the integral with the three squares that are wanting does not change. -/
+@[euler "E336, 226"]
+theorem page_226 {f g h l m n : ℝ} {P Q R P' Q' R' : ℝ → ℝ}
+    (H : FreeBody f g h l m n P Q R P' Q' R') (t : ℝ) :
+    HasDerivAt (fun t ↦ second f g h l m n (P t) (Q t) (R t) - (l * P t + m * Q t) ^ 2 -
+      (l * R t + n * Q t) ^ 2 - (m * R t + n * P t) ^ 2) 0 t := by
+  have p := H.hP t
+  have q := H.hQ t
+  have r := H.hR t
+  unfold second
+  have d₁ := (((r.fun_pow 2).const_mul (f * (g + h))).fun_add
+    ((p.fun_pow 2).const_mul (g * (h + f)))).fun_add ((q.fun_pow 2).const_mul (h * (f + g)))
+  have d₂ := ((d₁.fun_add ((p.const_mul (2 * h * l)).fun_mul r)).fun_add
+    ((p.const_mul (2 * f * n)).fun_mul q)).fun_add ((q.const_mul (2 * g * m)).fun_mul r)
+  have d := ((d₂.fun_sub (((p.const_mul l).fun_add (q.const_mul m)).fun_pow 2)).fun_sub
+    (((r.const_mul l).fun_add (q.const_mul n)).fun_pow 2)).fun_sub
+    (((r.const_mul m).fun_add (p.const_mul n)).fun_pow 2)
+  refine d.congr_deriv ?_
+  have e₁ := H.e₁ t
+  have e₂ := H.e₂ t
+  have e₃ := H.e₃ t
+  push_cast
+  linear_combination 2 * (f * R t + l * P t + m * Q t) * e₁ +
+    2 * (g * P t + l * R t + n * Q t) * e₂ + 2 * (h * Q t + m * R t + n * P t) * e₃
+
+/-- **§§ 57–58, p. 226**: the printed one does. Here `ff = gg = hh = 1`, `ll = 1/2`, `mm = nn = 0`,
+and at one instant `P = 0`, `Q = R = 1`. -/
+@[euler "E336, 226"]
+theorem page_226_false {P Q R P' Q' R' : ℝ → ℝ} (H : FreeBody 1 1 1 (1 / 2) 0 0 P Q R P' Q' R')
+    {t : ℝ} (h1 : P t = 0) (h2 : Q t = 1) (h3 : R t = 1) :
+    HasDerivAt (fun t ↦ second 1 1 1 (1 / 2) 0 0 (P t) (Q t) (R t)) (-2 / 15) t := by
+  have p := H.hP t
+  have r := H.hR t
+  have e₁ := H.e₁ t
+  have e₂ := H.e₂ t
+  rw [h1, h2, h3] at e₁ e₂
+  have hR' : R' t = -4 / 15 := by linarith
+  have d := (page_226 H t).fun_add
+    ((((p.const_mul (1 / 2)).fun_pow 2)).fun_add ((r.const_mul (1 / 2)).fun_pow 2))
+  refine (d.congr_deriv ?_).congr_of_eventuallyEq (Eventually.of_forall fun t ↦ ?_)
+  · rw [h1, h3, hR']; norm_num
+  · simp only [zero_mul, add_zero]
+    ring
 
 end Euler.E336

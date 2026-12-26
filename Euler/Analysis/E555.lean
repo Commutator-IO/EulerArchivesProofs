@@ -26,6 +26,11 @@ well be another line.
 `n = 3/2`, `ω = 1/2`, where the product is `3` and not `2` (`section_30_printed`). With the right
 exponent, the curve of § 34 for `n = 1/2` is the line of sines itself (`section_34`).
 
+
+**A sign in § 24 (p. 176).** The difference of the two imaginary powers is taken in the wrong order;
+for `n = 1/2` the right one gives the sum `t/(1 + tt)` (`section_24`), and the printed one its
+opposite.
+
 **Limits.** In `section_34` the sum `(π/8ω) tang ωπ` of the series of § 32 is taken from the text,
 not proved. -/
 
@@ -156,5 +161,22 @@ theorem section_34 (ω y : ℝ) (h : |ω| < 1 / 2) (h0 : ω ≠ 0)
   have hd : 1 - 2 * ω ≠ 0 := by linarith
   field_simp at hy
   linarith
+
+/-- **§ 24, p. 176**: the difference of the two powers, for `n = 1/2`. The terms of the series are
+`t − t³ + …`, that is `t/(1 + tt)`; the page has the two powers in the opposite order. -/
+@[euler "E555, 176"]
+theorem section_24 (t : ℝ) :
+    ((1 - t * Complex.I)⁻¹ - (1 + t * Complex.I)⁻¹) / (2 * Complex.I) =
+      ((t / (1 + t ^ 2) : ℝ) : ℂ) := by
+  have h0 : (1 + (t : ℂ) ^ 2) ≠ 0 := by exact_mod_cast (by positivity : (1 + t ^ 2 : ℝ) ≠ 0)
+  have e : (1 - t * Complex.I) * (1 + t * Complex.I) = 1 + (t : ℂ) ^ 2 := by
+    linear_combination -(t : ℂ) ^ 2 * Complex.I_sq
+  have h1 : 1 - t * Complex.I ≠ 0 := left_ne_zero_of_mul (e ▸ h0)
+  have h2 : 1 + t * Complex.I ≠ 0 := right_ne_zero_of_mul (e ▸ h0)
+  have hI := Complex.I_ne_zero
+  push_cast
+  rw [inv_sub_inv h1 h2, e]
+  field_simp
+  ring
 
 end Euler.E555

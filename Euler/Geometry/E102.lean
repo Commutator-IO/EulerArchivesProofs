@@ -40,6 +40,15 @@ from the curve to the line decreases so with the distance `t` along it.
 **Two more slips.** P. 130: the centre of a line of the third order (`page_130`). P. 286: the values
 of `2^√2` and `10^√2` (`page_286`).
 
+
+**A slip on p. 275.** For the equations of the fourth degree solved by a circle and a parabola the
+coefficient of `x` is printed with `4fh(b + g)`. It is `8fh(b + g)` (`page_275`).
+
+
+**Double points (§ 300, p. 164).** A line of the fourth order is said to have at most two double
+points. The line `xxyy + xx + yy = 2xy(x + y + 1)` does not split (`three_irreducible`) and has
+three, two of them at infinity (`page_164`).
+
 **Limits.** An asymptote is taken as given with a branch of the curve, that is with functions
 `x(i)`, `y(i)` on the curve that go to infinity along it. In § 264 the oblique asymptotes are
 written `y = mx − s` and `y = nx − r`, with `a = r + s` and `b = −(rm + sn)`; since `m ≠ n` this is
@@ -553,5 +562,97 @@ theorem page_130 {β γ ε ζ p q : ℝ} (h : 2 * β ^ 2 - 6 * γ ≠ 0) :
       linear_combination 3 * h2 + β * h1
     · refine (mul_eq_zero.1 ?_).resolve_left h
       linear_combination 2 * β * h2 + 2 * γ * h1
+
+/-- **§ 493, p. 275**: a circle and a parabola; the ordinates being eliminated, the coefficient of
+`x` has `8fh(b + g)`. -/
+@[euler "E102, 275"]
+theorem page_275 {a b c f g h x : ℝ} (hh : h ≠ 0) :
+    (x - f) ^ 4 / (4 * h ^ 2) - (b + g) * (x - f) ^ 2 / h + (b + g) ^ 2 + (x - a) ^ 2 = c ^ 2 ↔
+    x ^ 4 - 4 * f * x ^ 3 + (6 * f ^ 2 - 4 * h * (b + g) + 4 * h ^ 2) * x ^ 2 +
+      (-4 * f ^ 3 + 8 * f * h * (b + g) - 8 * a * h ^ 2) * x + (f ^ 4 -
+      4 * f ^ 2 * h * (b + g) + 4 * h ^ 2 * (b + g) ^ 2 + 4 * a ^ 2 * h ^ 2 - 4 * c ^ 2 * h ^ 2) =
+      0 := by
+  rw [← sub_eq_zero]
+  have e : (x - f) ^ 4 / (4 * h ^ 2) - (b + g) * (x - f) ^ 2 / h + (b + g) ^ 2 + (x - a) ^ 2 -
+      c ^ 2 = (x ^ 4 - 4 * f * x ^ 3 + (6 * f ^ 2 - 4 * h * (b + g) + 4 * h ^ 2) * x ^ 2 +
+      (-4 * f ^ 3 + 8 * f * h * (b + g) - 8 * a * h ^ 2) * x + (f ^ 4 -
+      4 * f ^ 2 * h * (b + g) + 4 * h ^ 2 * (b + g) ^ 2 + 4 * a ^ 2 * h ^ 2 -
+      4 * c ^ 2 * h ^ 2)) / (4 * h ^ 2) := by
+    field_simp
+    ring
+  rw [e, div_eq_zero_iff]
+  simp [hh]
+
+/-- A line of the fourth order, with the third coordinate `z` that is `1` for points not at
+infinity. -/ def three (x y z : ℝ) : ℝ :=
+  x ^ 2 * y ^ 2 + x ^ 2 * z ^ 2 + y ^ 2 * z ^ 2 - 2 * x * y * z * (x + y + z)
+
+/-- **§ 300, p. 164**: the line has a double point at the beginning of the coordinates and one at
+infinity on each axis: near to each of them its equation begins with the squares. -/
+@[euler "E102, 164"]
+theorem page_164 (u v t : ℝ) :
+    three (t * u) (t * v) 1 =
+      t ^ 2 * ((u - v) ^ 2 - 2 * t * u * v * (u + v) + t ^ 2 * u ^ 2 * v ^ 2) ∧
+    three 1 (t * u) (t * v) =
+      t ^ 2 * ((u - v) ^ 2 - 2 * t * u * v * (u + v) + t ^ 2 * u ^ 2 * v ^ 2) ∧
+    three (t * u) 1 (t * v) =
+      t ^ 2 * ((u - v) ^ 2 - 2 * t * u * v * (u + v) + t ^ 2 * u ^ 2 * v ^ 2) := by
+  unfold three
+  refine ⟨?_, ?_, ?_⟩ <;> ring
+
+/-- **§ 300, p. 164**: the line does not split. It is written as a polynomial in `y` with
+coefficients in `ℝ[x]`, for `z = 1`. -/
+@[euler "E102, 164"]
+theorem three_irreducible : (∀ x y : ℝ, three x y 1 =
+      eval x (eval (C y) (C ((X - 1) ^ 2 : ℝ[X]) * X ^ 2 + C (-(2 * X * (X + 1)) : ℝ[X]) * X +
+        C (X ^ 2 : ℝ[X])))) ∧
+    Irreducible (C ((X - 1) ^ 2 : ℝ[X]) * X ^ 2 + C (-(2 * X * (X + 1)) : ℝ[X]) * X +
+      C (X ^ 2 : ℝ[X])) := by
+  refine ⟨fun x y ↦ ?_, ?_⟩
+  · simp only [three, eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_sub, eval_one, eval_neg,
+      eval_ofNat]
+    ring
+  have ha : ((X - 1) ^ 2 : ℝ[X]) ≠ 0 := fun h ↦ by simpa using congrArg (eval 0) h
+  have hdeg := natDegree_quadratic (b := (-(2 * X * (X + 1)) : ℝ[X])) (c := (X ^ 2 : ℝ[X])) ha
+  have h0 := ne_zero_of_natDegree_gt (n := 0) (by rw [hdeg]; norm_num)
+  have unit : ∀ r : ℝ[X], r ∣ (X - 1) ^ 2 → r ∣ X ^ 2 → IsUnit r := fun r h1 h2 ↦ by
+    refine isUnit_of_dvd_one ?_
+    have : (1 : ℝ[X]) = (X - 1) ^ 2 * (2 * X + 1) + X ^ 2 * (3 - 2 * X) := by ring
+    rw [this]
+    exact dvd_add (h1.mul_right _) (h2.mul_right _)
+  have const : ∀ q r : ℝ[X][X], C ((X - 1) ^ 2 : ℝ[X]) * X ^ 2 + C (-(2 * X * (X + 1)) : ℝ[X]) * X +
+      C (X ^ 2 : ℝ[X]) = q * r → q.natDegree = 0 → IsUnit q := fun q r h hq ↦ by
+    rw [eq_C_of_natDegree_eq_zero hq] at h ⊢
+    refine isUnit_C.2 (unit _ ⟨r.coeff 2, ?_⟩ ⟨r.coeff 0, ?_⟩)
+    · have := congrArg (fun p : ℝ[X][X] ↦ p.coeff 2) h
+      simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+        Polynomial.coeff_X, Polynomial.coeff_C] at this
+      simpa using this
+    · have := congrArg (fun p : ℝ[X][X] ↦ p.coeff 0) h
+      simp only [Polynomial.coeff_add, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow,
+        Polynomial.coeff_X, Polynomial.coeff_C] at this
+      simpa using this
+  refine ⟨fun h ↦ ?_, fun q r h ↦ ?_⟩
+  · have := natDegree_eq_zero_of_isUnit h
+    omega
+  by_cases hq : q.natDegree = 0
+  · exact .inl (const q r h hq)
+  by_cases hr : r.natDegree = 0
+  · exact .inr (const r q (by rw [h, mul_comm]) hr)
+  exfalso
+  rw [h] at hdeg h0
+  rw [natDegree_mul (left_ne_zero_of_mul h0) (right_ne_zero_of_mul h0)] at hdeg
+  obtain ⟨u, v, rfl⟩ := exists_eq_X_add_C_of_natDegree_le_one (show q.natDegree ≤ 1 by omega)
+  obtain ⟨s, t, rfl⟩ := exists_eq_X_add_C_of_natDegree_le_one (show r.natDegree ≤ 1 by omega)
+  have e : ∀ y : ℝ, 4 * y ^ 2 + 1 =
+      (u.eval (-1) * y + v.eval (-1)) * (s.eval (-1) * y + t.eval (-1)) := fun y ↦ by
+    have := congrArg (fun p ↦ eval (-1) (eval (C y) p)) h
+    simp only [eval_add, eval_mul, eval_C, eval_X, eval_pow, eval_sub, eval_one, eval_neg,
+      eval_ofNat] at this
+    linarith
+  have e0 := e 0
+  have e1 := e 1
+  have e2 := e (-1)
+  nlinarith [sq_nonneg (u.eval (-1) * t.eval (-1) - v.eval (-1) * s.eval (-1))]
 
 end Euler.E102

@@ -2,6 +2,10 @@
 Copyright (c) 2026 Michel Hua. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Michel Hua
+
+**No forces.** On p. 218 the case of no forces is said to give a maximum. It gives a straight line
+described with a constant speed `u`, and `∫ u ds` is then a minimum (`page_218`, for a path of two
+straight pieces).
 -/
 module
 
@@ -75,5 +79,14 @@ theorem section_17 : HasDerivAt (fun x ↦ W x 0) 0 0 ∧ HasDerivAt (fun y ↦ 
     rw [div_lt_iff₀ h3]
     norm_num
     exact h4
+
+/-- **p. 218**: where no force acts `u` is constant, and the sum of `∫ u ds` is `u` times the
+length: over a detour by the point `Q` it is greater than along the straight line. -/
+@[euler "E146, 218"]
+theorem page_218 {u : ℝ} (hu : 0 < u) {A B Q : EuclideanSpace ℝ (Fin 3)}
+    (hQ : ¬ Wbtw ℝ A Q B) : u * dist A B < u * dist A Q + u * dist Q B := by
+  rw [← mul_add]
+  refine mul_lt_mul_of_pos_left (lt_of_le_of_ne (dist_triangle A Q B) fun h ↦ hQ ?_) hu
+  exact dist_add_dist_eq_iff.1 h.symm
 
 end Euler.E146

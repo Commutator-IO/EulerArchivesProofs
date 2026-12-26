@@ -31,6 +31,11 @@ decided. That for `aa + 1` has two faults (`list_right`, `printed_list`): `1080`
 above `100000` and `49` above a million (`counts`). That for `(aa + 1)/2` is right (`list_half`),
 but for `a = 1`, which gives `1`. The list for `(aa + 1)/10` has `553` wrongly (`slip_553`).
 
+
+**The number of the primes.** On p. 101 the primes are said to be to all the numbers up to `N` as
+`log N` to `N`. They are many more: at least `log 2·N/log N` (`page_101`), and more than `80` up to
+`1000`, whose logarithm is less than `7` (`thousand`).
+
 **Limits.** The rows put right are those of `2`, `641`, `653`, `1021`, `1033`, `1049`, `1381` and
 `1861`, some of them misprints of the prime only. The lists for `(aa + 1)/5` and `(aa + 1)/10` and
 the table of divisors of pp. 128–153 are not treated here.
@@ -351,5 +356,33 @@ theorem counts_half : (halfRoots.filter fun a ↦ 1000000 < (a ^ 2 + 1) / 2).len
 theorem slip_553 : ¬ ((553 ^ 2 + 1) / 10).Prime := by
   rw [show (553 ^ 2 + 1) / 10 = 53 * 577 by norm_num]
   exact Nat.not_prime_mul (by norm_num) (by norm_num)
+
+open Chebyshev Real in
+/-- **p. 101**: the primes up to `n` are at least `log 2` times `n/log n`, and so are far more than
+`log n`. -/
+@[euler "E283, 101"]
+theorem page_101 {n : ℕ} (hn : 7 ≤ n) : Real.log 2 * (n / Real.log n) ≤ Nat.primeCounting n := by
+  have hl : 0 < Real.log n := Real.log_pos (by exact_mod_cast (by omega : 1 < n))
+  rw [← mul_div_assoc, div_le_iff₀ hl, mul_comm]
+  exact (psi_ge_of_seven_le hn).trans (psi_le_primeCounting_mul_log n)
+
+/-- **p. 101**: of the numbers up to `1000` more than `80` are primes, and `log 1000 < 7`. -/
+@[euler "E283, 101"]
+theorem thousand : 80 < Nat.primeCounting 1000 ∧ Real.log 1000 < 7 := by
+  have h7 : Real.log 1000 < 7 := by
+    rw [Real.log_lt_iff_lt_exp (by norm_num)]
+    have h := Real.exp_one_gt_d9
+    calc (1000 : ℝ) < 2.7182818283 ^ 7 := by norm_num
+      _ < Real.exp 1 ^ 7 := pow_lt_pow_left₀ h (by norm_num) (by norm_num)
+      _ = Real.exp 7 := by rw [← Real.exp_natCast_mul]; norm_num
+  refine ⟨?_, h7⟩
+  have h := page_101 (n := 1000) (by norm_num)
+  have h2 := Real.log_two_gt_d9
+  have hl : 0 < Real.log (1000 : ℕ) := Real.log_pos (by norm_num)
+  have h3 : (80 : ℝ) < Real.log 2 * ((1000 : ℕ) / Real.log (1000 : ℕ)) := by
+    rw [← mul_div_assoc, lt_div_iff₀ hl]
+    push_cast
+    nlinarith
+  exact_mod_cast h3.trans_le h
 
 end Euler.E283
