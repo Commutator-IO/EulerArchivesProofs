@@ -311,7 +311,8 @@ theorem hasDerivAt_tan_sq {x : ℝ} (hx : 0 < cos x) :
   ring
 
 theorem hasDerivAt_cot_sq {k x : ℝ} (hx : 0 < sin x) :
-    HasDerivAt (fun x ↦ k ^ 2 * (cos x / sin x) ^ 2 / 4) (-(k ^ 2 * cos x / (2 * sin x ^ 3))) x := by
+    HasDerivAt (fun x ↦ k ^ 2 * (cos x / sin x) ^ 2 / 4)
+      (-(k ^ 2 * cos x / (2 * sin x ^ 3))) x := by
   refine (((((hasDerivAt_cos x).div (hasDerivAt_sin x) hx.ne').pow 2).const_mul
     (k ^ 2)).div_const 4).congr_deriv ?_
   simp only [Pi.div_apply]
