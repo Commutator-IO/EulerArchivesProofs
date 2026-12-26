@@ -325,13 +325,13 @@ theorem printed_cos {m : ℕ} (hm : Even m) (h0 : m ≠ 0) :
 
 /-- § 17. The exchange of the two integrations, for a bounded function. -/
 @[euler "E464, 76–77"]
-theorem swap_bounded {f : ℝ → ℝ → ℝ} (hf : Measurable (Function.uncurry f)) {a b : ℝ}
-    (hab : a ≤ b) (h : ∀ z ∈ Set.Ioc (0 : ℝ) 1, ∀ u ∈ Set.Ioc a b, |f z u| ≤ 1) :
+theorem swap_bounded {f : ℝ → ℝ → ℝ} (hf : Measurable (Function.uncurry f)) {a b M : ℝ}
+    (hab : a ≤ b) (h : ∀ z ∈ Set.Ioc (0 : ℝ) 1, ∀ u ∈ Set.Ioc a b, |f z u| ≤ M) :
     ∫ z in (0 : ℝ)..1, ∫ u in a..b, f z u = ∫ u in a..b, ∫ z in (0 : ℝ)..1, f z u := by
   simp only [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le zero_le_one]
   refine integral_integral_swap ?_
   rw [Measure.prod_restrict]
-  refine Measure.integrableOn_of_bounded (M := 1) ?_ hf.aestronglyMeasurable ?_
+  refine Measure.integrableOn_of_bounded (M := M) ?_ hf.aestronglyMeasurable ?_
   · rw [Measure.prod_prod]
     exact ENNReal.mul_ne_top measure_Ioc_lt_top.ne measure_Ioc_lt_top.ne
   · refine (ae_restrict_iff' (measurableSet_Ioc.prod measurableSet_Ioc)).2 (ae_of_all _ ?_)
@@ -359,7 +359,7 @@ theorem integral_congr_Ioo {f g : ℝ → ℝ} (h : ∀ z ∈ Set.Ioo (0 : ℝ) 
 theorem section_22_le {m n : ℝ} (hn : 0 ≤ n) (hnm : n ≤ m) :
     ∫ z in (0 : ℝ)..1, (z ^ m - z ^ n) / log z = log ((m + 1) / (n + 1)) := by
   rw [← integral_congr_Ioo fun z hz ↦ integral_exponent hz n m,
-    swap_bounded (measurable_fst.pow measurable_snd) hnm fun z hz u hu ↦ ?_]
+    swap_bounded (M := 1) (measurable_fst.pow measurable_snd) hnm fun z hz u hu ↦ ?_]
   · have h1 : ∀ u ∈ Set.uIcc n m, ∫ z in (0 : ℝ)..1, z ^ u = (u + 1)⁻¹ := by
       intro u hu
       rw [Set.uIcc_of_le hnm] at hu
