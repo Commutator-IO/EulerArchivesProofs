@@ -12,13 +12,16 @@ public import Euler.Analysis.E041
 public import Euler.Analysis.E063
 public import Euler.Analysis.E097
 public import Euler.Analysis.E110
+public import Euler.Analysis.E146
 public import Euler.Analysis.E188
 public import Euler.Analysis.E245
 public import Euler.Analysis.E246
+public import Euler.Analysis.E258
 public import Euler.Analysis.E286
 public import Euler.Analysis.E302
 public import Euler.Analysis.E342
 public import Euler.Analysis.E366
+public import Euler.Analysis.E393
 public import Euler.Analysis.E402
 public import Euler.Analysis.E424
 public import Euler.Analysis.E503
@@ -32,6 +35,7 @@ public import Euler.Analysis.E594
 public import Euler.Analysis.E604
 public import Euler.Analysis.E705
 public import Euler.Analysis.E735
+public import Euler.Analysis.E757
 public import Euler.Analysis.E783
 public import Euler.Attr
 public import Euler.Combinatorics.E053
@@ -52,12 +56,14 @@ public import Euler.NumberTheory.E098
 public import Euler.NumberTheory.E134
 public import Euler.NumberTheory.E152
 public import Euler.NumberTheory.E164
+public import Euler.NumberTheory.E255
 public import Euler.NumberTheory.E256
 public import Euler.NumberTheory.E279
 public import Euler.NumberTheory.E283
 public import Euler.NumberTheory.E323
 public import Euler.NumberTheory.E369
 public import Euler.NumberTheory.E388
+public import Euler.NumberTheory.E427
 public import Euler.NumberTheory.E445
 public import Euler.NumberTheory.E467
 public import Euler.NumberTheory.E515
@@ -71,6 +77,7 @@ public import Euler.NumberTheory.E683Convergents
 public import Euler.NumberTheory.E696
 public import Euler.NumberTheory.E699
 public import Euler.NumberTheory.E702
+public import Euler.NumberTheory.E715
 public import Euler.NumberTheory.E716
 public import Euler.NumberTheory.E718
 public import Euler.NumberTheory.E773
