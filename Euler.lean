@@ -18,6 +18,7 @@ public import Euler.Analysis.E162
 public import Euler.Analysis.E188
 public import Euler.Analysis.E193
 public import Euler.Analysis.E226
+public import Euler.Analysis.E229
 public import Euler.Analysis.E233
 public import Euler.Analysis.E245
 public import Euler.Analysis.E246
@@ -32,14 +33,18 @@ public import Euler.Analysis.E366
 public import Euler.Analysis.E393
 public import Euler.Analysis.E402
 public import Euler.Analysis.E424
+public import Euler.Analysis.E429
 public import Euler.Analysis.E432
+public import Euler.Analysis.E443
 public import Euler.Analysis.E463
 public import Euler.Analysis.E464
+public import Euler.Analysis.E473
 public import Euler.Analysis.E503
 public import Euler.Analysis.E522
 public import Euler.Analysis.E539
 public import Euler.Analysis.E550
 public import Euler.Analysis.E553
+public import Euler.Analysis.E555
 public import Euler.Analysis.E579
 public import Euler.Analysis.E590
 public import Euler.Analysis.E592
@@ -51,6 +56,7 @@ public import Euler.Analysis.E705
 public import Euler.Analysis.E735
 public import Euler.Analysis.E757
 public import Euler.Analysis.E783
+public import Euler.Analysis.E863
 public import Euler.Attr
 public import Euler.Combinatorics.E053
 public import Euler.Combinatorics.E309
