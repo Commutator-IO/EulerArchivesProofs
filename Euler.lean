@@ -9,6 +9,11 @@ public import Euler.Analysis.ContFrac
 public import Euler.Analysis.E020
 public import Euler.Analysis.E025
 public import Euler.Analysis.E041
+public import Euler.Analysis.E042
+public import Euler.Analysis.E043
+public import Euler.Analysis.E049
+public import Euler.Analysis.E056
+public import Euler.Analysis.E057
 public import Euler.Analysis.E063
 public import Euler.Analysis.E097
 public import Euler.Analysis.E099
@@ -20,6 +25,7 @@ public import Euler.Analysis.E146
 public import Euler.Analysis.E157
 public import Euler.Analysis.E161
 public import Euler.Analysis.E162
+public import Euler.Analysis.E173
 public import Euler.Analysis.E188
 public import Euler.Analysis.E193
 public import Euler.Analysis.E226
@@ -72,6 +78,7 @@ public import Euler.Analysis.E735
 public import Euler.Analysis.E757
 public import Euler.Analysis.E783
 public import Euler.Analysis.E818
+public import Euler.Analysis.E833
 public import Euler.Analysis.E863
 public import Euler.Attr
 public import Euler.Combinatorics.E053
@@ -88,6 +95,7 @@ public import Euler.Geometry.E333
 public import Euler.Geometry.E346
 public import Euler.Geometry.E419
 public import Euler.Geometry.E609
+public import Euler.Geometry.E648
 public import Euler.Geometry.E730
 public import Euler.NumberTheory.E026
 public import Euler.NumberTheory.E036
