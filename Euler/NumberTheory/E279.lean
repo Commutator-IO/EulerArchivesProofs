@@ -27,6 +27,9 @@ With negative primes, which Euler allows, `α = 34` fails too: `−47 = 136·(�
 The proofs go down from a solution to a smaller one by a solution of `pp − αqq = 1`: the units
 `80 + 9√79`, `73 + 12√37` and `35 + 6√34`.
 
+**Two more places.** P. 25: for `24xx + 2x − 2` no solution reached by the rule is whole
+(`never_whole`). P. 32: `−79` is not `16² − 13·5²` (`minus_79`).
+
 **Already known.** Lagrange gave the case `α = 79`, `101` in his additions to Euler's *Algebra*
 (1774), as reported by F. Lemmermeyer, « The development of the principal genus theorem » (2007).
 If fractions are allowed the statement is true; that is not treated here.
@@ -117,5 +120,32 @@ theorem criterion_false : ¬ ∀ α : ℤ, 0 < α → ¬ IsSquare α → ∀ p :
     interval_cases r <;> omega
   obtain ⟨a, b, h⟩ := H 37 (by norm_num) hs 3 alpha_37.1 ⟨-3, 22, Or.inr alpha_37.2.1⟩
   exact alpha_37.2.2 a b (by exact_mod_cast h.symm)
+
+/-- The solutions `y`, `z` of `24yy + 49 = zz` drawn from `y = 0`, `z = 7` by the rule. -/
+def chain : ℕ → ℤ × ℤ
+  | 0 => (0, 7)
+  | k + 1 => (5 * (chain k).1 + (chain k).2, 24 * (chain k).1 + 5 * (chain k).2)
+
+/-- **p. 25**: every second value of `x = (z − δ)/α` is said to be whole at least. For
+`24xx + 2x − 2` none is, with either sign of `z`. -/
+@[euler "E279, 25"]
+theorem never_whole (k : ℕ) : 24 * (chain k).1 ^ 2 + 49 = (chain k).2 ^ 2 ∧
+    ¬ 24 ∣ (chain k).2 - 1 ∧ ¬ 24 ∣ -(chain k).2 - 1 := by
+  have h : 24 * (chain k).1 ^ 2 + 49 = (chain k).2 ^ 2 := by
+    induction k with
+    | zero => norm_num [chain]
+    | succ k ih => simp only [chain]; linear_combination ih
+  have h2 : (chain k).2 % 24 = 7 ∨ (chain k).2 % 24 = 11 := by
+    clear h
+    induction k with
+    | zero => norm_num [chain]
+    | succ k ih => simp only [chain] at *; omega
+  exact ⟨h, by omega, by omega⟩
+
+/-- **p. 32**: `−79` is not `16² − 13·5²`, and the two solutions drawn from it are false. -/
+@[euler "E279, 32"]
+theorem minus_79 : (16 ^ 2 - 13 * 5 ^ 2 : ℤ) = -69 ∧ (57 ^ 2 - 13 * 16 ^ 2 : ℤ) = -79 ∧
+    (13 * 47 ^ 2 + 43 * 79 : ℤ) ≠ 178 ^ 2 ∧ (13 * 17 ^ 2 + 43 * 79 : ℤ) ≠ 82 ^ 2 := by
+  norm_num
 
 end Euler.E279

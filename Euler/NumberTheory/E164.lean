@@ -24,6 +24,9 @@ p. 220) call it a « theorema numericum profundissimae indaginis ».
 `4abc − b − c = yy`, then `(4ab − 1)(4ac − 1) = 4ayy + 1`, so that `−a` is the residue of a square
 modulo `M = 4ab − 1`; but the Jacobi symbol of `−a` modulo `M` is `−1` (`jacobi_neg`).
 
+**A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
+`m + n` (`first_column`).
+
 **Limits.** Euler's own rules are not proved here; the proof rests on the law of quadratic
 reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
@@ -87,5 +90,12 @@ theorem never_square {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (c : ℕ) (y : ℤ) :
     exact ⟨-(a : ℤ) * (2 * y), 4 * a * c - 1, by linear_combination key⟩
   rw [jacobiSym.mul_left, jacobiSym.sq_one' hcop, mul_one, hj] at h1
   norm_num at h1
+
+/-- **p. 179**: the forms of the first column, too, need `m` and `n` prime to the coefficient of
+`m + n`, which Euler requires for the second column only. -/
+@[euler "E164, 179"]
+theorem first_column : 28 * 6 * 6 - 9 * (6 + 6) = 30 ^ 2 ∧ 28 * 3 * 9 - 15 * (3 + 9) = 24 ^ 2 ∧
+    28 * 5 * 15 - 25 * (5 + 15) = 40 ^ 2 := by
+  norm_num
 
 end Euler.E164

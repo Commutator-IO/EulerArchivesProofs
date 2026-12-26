@@ -25,6 +25,8 @@ comes from the factor has the coefficients `d(V/p)/dp` for `p/(1 + px)` and `V/p
 `−1` (`rule`). The coefficients are `−2` and `−1` (`right`), and with `−8` no last term `c/(1 + 2x)`
 can make the sum equal to `P/Q` (`wrong`).
 
+**A slip.** P. 81: the rule for the divisors of `1 + xᵏ` fails for `k = 3` (`page_81`).
+
 **Limits.** The second form that Euler gives of the rule, with the quotient `(1 + px)²/Q` worked out
 first, is right by the note of the transcription; it is not treated here.
 -/
@@ -90,5 +92,29 @@ theorem wrong : ¬ ∃ c : ℝ, ∀ x : ℝ, 1 + x ≠ 0 → 1 + 2 * x ≠ 0 →
   have h1 := h 1 (by norm_num) (by norm_num)
   norm_num [Q] at h0 h1
   linarith
+
+/-- **p. 81**: `k = 3`, `ψ = π/3`. Then `1 + cos kψ = 0`, and `1 + 2x cos ψ + xx` is said to divide
+`1 + x³`. It does not; it divides `1 − x³`. -/
+@[euler "E162, 81"]
+theorem page_81 : 1 + Real.cos (3 * (Real.pi / 3)) = 0 ∧
+    (∀ x : ℝ, 1 + 2 * x * Real.cos (Real.pi / 3) + x * x = 1 + x + x ^ 2) ∧
+    (1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℝ) ∣ 1 - Polynomial.X ^ 3 ∧
+    ¬ (1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℝ) ∣ 1 + Polynomial.X ^ 3 := by
+  have hd : (1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℝ) ∣ 1 - Polynomial.X ^ 3 :=
+    ⟨1 - Polynomial.X, by ring⟩
+  refine ⟨?_, fun x ↦ ?_, hd, fun h ↦ ?_⟩
+  · rw [mul_div_cancel₀ _ (by norm_num), Real.cos_pi]
+    norm_num
+  · rw [Real.cos_pi_div_three]
+    ring
+  · have h2 : (1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℝ) ∣ Polynomial.C 2 := by
+      have := dvd_add hd h
+      rwa [show (1 - Polynomial.X ^ 3 + (1 + Polynomial.X ^ 3) : Polynomial ℝ) = Polynomial.C 2 by
+        rw [show (Polynomial.C 2 : Polynomial ℝ) = 2 from rfl]; ring] at this
+    have h3 := Polynomial.natDegree_le_of_dvd h2 (Polynomial.C_ne_zero.2 two_ne_zero)
+    have h4 : (1 + Polynomial.X + Polynomial.X ^ 2 : Polynomial ℝ).natDegree = 2 := by
+      compute_degree!
+    rw [h4, Polynomial.natDegree_C] at h3
+    omega
 
 end Euler.E162

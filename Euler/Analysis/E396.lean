@@ -26,6 +26,9 @@ keeps its volume (`volume`), but the three accelerations are `2(x − y)` and no
 (`accelerations`), and no function has them for its three partial derivatives (`impossible`): the
 motion exists under no pressure and no forces with a potential.
 
+**A slip.** P. 307: two of the conditions for an exact differential do not give the third
+(`page_307`).
+
 **Limits.** One example. When `Γ`, `Δ`, `Σ` are as `α`, `β`, `γ`, as in the problem before, the
 solution holds; that is not proved here. -/
 
@@ -102,5 +105,14 @@ theorem impossible : ¬ ∃ H : ℝ → ℝ → ℝ → ℝ, ∀ x y z,
     simp only [integral_id, integral_const, smul_eq_mul]
     ring
   linarith [hx 0, hx 1, hy 0, hy 1]
+
+/-- **p. 307, § 43**: of the three conditions `∂U/∂y = ∂V/∂x`, `∂U/∂z = ∂W/∂x`, `∂V/∂z = ∂W/∂y` the
+first two are said to imply the third. They do not, for `U = 0`, `V = z`, `W = 0`. -/
+@[euler "E396, 307"]
+theorem page_307 : ∃ U V W : ℝ → ℝ → ℝ → ℝ,
+    (∀ x y z, deriv (fun s ↦ U x s z) y = deriv (fun s ↦ V s y z) x) ∧
+    (∀ x y z, deriv (fun s ↦ U x y s) z = deriv (fun s ↦ W s y z) x) ∧
+    ∀ x y z, deriv (fun s ↦ V x y s) z ≠ deriv (fun s ↦ W x s z) y :=
+  ⟨fun _ _ _ ↦ 0, fun _ _ z ↦ z, fun _ _ _ ↦ 0, by simp, by simp, by simp⟩
 
 end Euler.E396

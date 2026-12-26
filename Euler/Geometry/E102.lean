@@ -35,6 +35,8 @@ from the curve to the line decreases so with the distance `t` along it.
 * § 264: genus XXIII does not exist (`genus_XXIII`).
 * § 267: the sign of `g` is wrong, `e³ + aade − a³g` is meant (`section_267`).
 
+**A slip.** P. 37: nine points do not always determine a line of the third order (`page_37`).
+
 **Limits.** An asymptote is taken as given with a branch of the curve, that is with functions
 `x(i)`, `y(i)` on the curve that go to infinity along it. In § 264 the oblique asymptotes are
 written `y = mx − s` and `y = nx − r`, with `a = r + s` and `b = −(rm + sn)`; since `m ≠ n` this is
@@ -495,5 +497,16 @@ theorem section_267 {a k d e f g h : ℝ} (ha : a ≠ 0) {X Y : ι → ℝ}
   have h1 := hC i
   field_simp
   linear_combination -h1
+
+/-- **p. 37, § 80**: through nine points there is said to pass one line of the third order only.
+Through the nine points `(i, k)`, `i, k = 0, 1, 2`, pass all the lines
+`ax(x − 1)(x − 2) + by(y − 1)(y − 2) = 0`; the first two of them, `b = 0` and `a = 0`, are
+different, since only one of them passes through `(0, 3)`. -/
+@[euler "E102, 37"]
+theorem page_37 : (∀ a b : ℝ, ∀ x ∈ ({0, 1, 2} : Set ℝ), ∀ y ∈ ({0, 1, 2} : Set ℝ),
+      a * (x * (x - 1) * (x - 2)) + b * (y * (y - 1) * (y - 2)) = 0) ∧
+    (0 * (0 - 1) * (0 - 2) : ℝ) = 0 ∧ (3 * (3 - 1) * (3 - 2) : ℝ) ≠ 0 := by
+  refine ⟨?_, by norm_num, by norm_num⟩
+  rintro a b x (rfl | rfl | rfl) y (rfl | rfl | rfl) <;> norm_num
 
 end Euler.E102

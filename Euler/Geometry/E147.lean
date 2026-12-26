@@ -24,6 +24,8 @@ order that passes through 19 of them passes through all.
 and nowhere else (`common_iff`). The quintic `(y-1)(y-2)(y-3)(y-4)(x+y-9) = 0` passes through 20 of
 them, and through none of the 5 others (`twenty`, `not_five`, `degree`).
 
+**A slip.** P. 226: the second of three equations is not the sum of the others (`page_226`).
+
 **Limits.** That the statement is true for some choice of 19 points is not proved here.
 -/
 
@@ -97,5 +99,15 @@ theorem degree : (five X₀).totalDegree ≤ 5 ∧ (five Y₀).totalDegree ≤ 5
       (degree_factor _ hy _),
     degree_five (degree_factor _ hy _) (degree_factor _ hy _) (degree_factor _ hy _)
       (degree_factor _ hy _) (degree_factor _ hxy _)⟩
+
+/-- **p. 226, § XIII**: of the three equations `2x − 3y + 5z = 8`, `3x − 5y + 7z = 9`,
+`x − y + 3z = 7` the second is said to be the sum of the others. That sum is `3x − 4y + 8z = 15`.
+The three depend on one another all the same: the second and the third make twice the first. -/
+@[euler "E147, 226"]
+theorem page_226 (x y z : ℚ) :
+    (2 * x - 3 * y + 5 * z - 8) + (x - y + 3 * z - 7) = 3 * x - 4 * y + 8 * z - 15 ∧
+    (3 * x - 5 * y + 7 * z - 9) + (x - y + 3 * z - 7) = 2 * (2 * x - 3 * y + 5 * z - 8) ∧
+    (3 * 0 - 4 * 0 + 8 * 0 - 15 : ℚ) ≠ 3 * 0 - 5 * 0 + 7 * 0 - 9 := by
+  refine ⟨by ring, by ring, by norm_num⟩
 
 end Euler.E147

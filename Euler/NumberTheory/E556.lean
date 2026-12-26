@@ -26,6 +26,8 @@ first (`corollary_4`). What is left standing in § 43 is false (`section_43`): `
 `1·1 + 5`, but no equation `ζxx + ηyy = 3zz` with `ζη = 5` has a solution other than zero, whatever
 the signs of `ζ` and `η`.
 
+**A gap.** P. 219: the primes that divide `2g` are not all found by the rule (`primes_missed`).
+
 **Limits.** In § 41 `x` and `y` are taken without common divisor, as Euler does.
 -/
 
@@ -139,5 +141,12 @@ theorem section_43 : (3 : ℤ) ∣ 1 ^ 2 + 5 ∧ ∀ ζ η x y z : ℤ, ζ * η 
     have hz : z ^ 2 = 0 := by nlinarith [sq_nonneg x, sq_nonneg y, sq_nonneg z]
     obtain ⟨hy, hx⟩ := zero (a := y) (b := x) (by linear_combination -e - 3 * hz)
     exact ⟨hx, hy, pow_eq_zero_iff two_ne_zero |>.1 hz⟩
+
+/-- **p. 219**: primes that divide `2g`, and are not found by the rule: `2` for `xx + 7yy = szz`,
+`3` for `xx − 6yy = szz`. -/
+@[euler "E556, 219"]
+theorem primes_missed : (1 ^ 2 + 7 * 1 ^ 2 : ℤ) = 2 * 2 ^ 2 ∧
+    (3 ^ 2 - 6 * 1 ^ 2 : ℤ) = 3 * 1 ^ 2 := by
+  norm_num
 
 end Euler.E556

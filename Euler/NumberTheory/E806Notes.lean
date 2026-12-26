@@ -85,7 +85,7 @@ theorem triangular : (∀ y : ℤ, 2 ∣ 8 * y ^ 2 + 2 * y ∧ 2 ∣ 8 * y ^ 2 -
   refine ⟨fun y => ⟨by omega, by omega⟩, by norm_num, by norm_num, by norm_num, by decide⟩
 
 /-- **p. 236**: theorems II and III are false. -/
-@[euler "E806, 236"]
+@[euler "E806, 236", euler "E716, 46"]
 theorem sums_of_powers : 95800 ^ 4 + 217519 ^ 4 + 414560 ^ 4 = 422481 ^ 4 ∧
     27 ^ 5 + 84 ^ 5 + 110 ^ 5 + 133 ^ 5 = 144 ^ 5 := by
   norm_num

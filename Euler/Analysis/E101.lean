@@ -31,6 +31,8 @@ less than the sine of `10°`, not greater as printed (`example_two`). For `x³ �
 quotient has no limit, as Euler says, while that of the alternate terms is `5` (`no_limit`,
 `alternate`).
 
+**A gap.** P. 299: a fraction may be farther than the one before it (`page_299`).
+
 **Limits.** Simple real roots only in `dominant`. The third and fourth examples are left out.
 -/
 
@@ -306,5 +308,11 @@ theorem no_limit : ¬ ∃ L, Tendsto (fun n ↦ alt (n + 1) / alt n) atTop (𝓝
     ring)
   rw [e1] at e2
   norm_num at e2
+
+/-- **p. 299, § 362**: each fraction is said to come closer than all before it, with any numerators.
+For `x = 0 + 1/(1 + 100/1)` the fractions are `0` and then `1`, which is farther. -/
+@[euler "E101, 299"]
+theorem page_299 : let x : ℚ := 0 + 1 / (1 + 100 / 1); |x - 0| < |x - (0 + 1 / 1)| := by
+  norm_num [abs_of_neg]
 
 end Euler.E101

@@ -27,6 +27,7 @@ the form `8gpq`, `8hr` with `g = k − 1`, `h = 3k − 1`. Page 106: in the cata
 or with `8567`, which the equations require but which is not prime (`page_68`). Pair XXXIV is not
 amicable, because `220499 = 311·709` was taken for a prime (`pair_34`). The search of § 103 does
 give pairs, for `k = 18`, `24` and `234` (`section_103`).
+P. 79, where the numbers are thought too large, and p. 80 lack three pairs (`page_79`, `page_80`).
 
 **Limits.** Whether two amicable numbers can be prime to each other is an open question.
 -/
@@ -43,7 +44,7 @@ open scoped ArithmeticFunction.sigma
 
 /-- **p. 68, § 72**: `2⁴·19·8563` and `2⁴·83·2039` are not amicable. The equations require `8567`
 in place of `8563`; but `8567 = 13·659`, and that pair is not amicable either. -/
-@[euler "E152, 68"]
+@[euler "E152, 68", euler "E100, 268"]
 theorem page_68 : ¬ E798.Amicable (2 ^ 4 * 19 * 8563) (2 ^ 4 * 83 * 2039) ∧ 8567 = 13 * 659 ∧
     ¬ E798.Amicable (2 ^ 4 * 19 * 8567) (2 ^ 4 * 83 * 2039) := by
   refine ⟨fun h ↦ ?_, by norm_num, fun h ↦ ?_⟩
@@ -87,6 +88,35 @@ theorem section_103 : E798.Amicable (8 * 17 * 19 * 281) (8 * 53 * 1879) ∧
   · exact E798.sigma_of_factors [(2, 3), (233, 1), (11, 1), (31, 1)]
       (by norm_num [E798.AllPrime]) (by decide +kernel)
   · exact E798.sigma_of_factors [(2, 3), (701, 1), (127, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+
+/-- **p. 79, § 94**: Euler gives up this case, since `r` is always above `100000`. It has two
+pairs. -/
+@[euler "E152, 79"]
+theorem page_79 : E798.Amicable (16 * 10103 * 735263) (16 * 17 * 137 * 2990783) ∧
+    E798.Amicable (16 * 12959 * 50231) (16 * 17 * 137 * 262079) := by
+  refine ⟨E798.amicable_iff.2 ⟨?_, ?_⟩, E798.amicable_iff.2 ⟨?_, ?_⟩⟩
+  · exact E798.sigma_of_factors [(2, 4), (10103, 1), (735263, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+  · exact E798.sigma_of_factors [(2, 4), (17, 1), (137, 1), (2990783, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+  · exact E798.sigma_of_factors [(2, 4), (12959, 1), (50231, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+  · exact E798.sigma_of_factors [(2, 4), (17, 1), (137, 1), (262079, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+
+/-- **p. 80, § 96**: the pair of the page, and a second one that was missed. -/
+@[euler "E152, 80"]
+theorem page_80 : E798.Amicable (16 * 809 * 51071) (16 * 17 * 167 * 13679) ∧
+    E798.Amicable (16 * 761 * 453599) (16 * 17 * 167 * 114299) := by
+  refine ⟨E798.amicable_iff.2 ⟨?_, ?_⟩, E798.amicable_iff.2 ⟨?_, ?_⟩⟩
+  · exact E798.sigma_of_factors [(2, 4), (809, 1), (51071, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+  · exact E798.sigma_of_factors [(2, 4), (17, 1), (167, 1), (13679, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+  · exact E798.sigma_of_factors [(2, 4), (761, 1), (453599, 1)]
+      (by norm_num [E798.AllPrime]) (by decide +kernel)
+  · exact E798.sigma_of_factors [(2, 4), (17, 1), (167, 1), (114299, 1)]
       (by norm_num [E798.AllPrime]) (by decide +kernel)
 
 end Euler.E152
