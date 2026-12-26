@@ -26,6 +26,7 @@ public import Euler.Analysis.E366
 public import Euler.Analysis.E393
 public import Euler.Analysis.E402
 public import Euler.Analysis.E424
+public import Euler.Analysis.E432
 public import Euler.Analysis.E503
 public import Euler.Analysis.E522
 public import Euler.Analysis.E539
@@ -36,6 +37,7 @@ public import Euler.Analysis.E590
 public import Euler.Analysis.E592
 public import Euler.Analysis.E594
 public import Euler.Analysis.E604
+public import Euler.Analysis.E641
 public import Euler.Analysis.E705
 public import Euler.Analysis.E735
 public import Euler.Analysis.E757
@@ -48,6 +50,7 @@ public import Euler.Geometry.E012
 public import Euler.Geometry.E102
 public import Euler.Geometry.E147
 public import Euler.Geometry.E325
+public import Euler.Geometry.E333
 public import Euler.Geometry.E346
 public import Euler.Geometry.E419
 public import Euler.Geometry.E609
