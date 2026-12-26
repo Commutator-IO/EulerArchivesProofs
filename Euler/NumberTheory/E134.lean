@@ -23,6 +23,10 @@ no prime divisors but `2` and those of the form `2^(m+1) n + 1`. For `2³² + 1`
 **What this file proves.** The theorem (`prime_divisor`), by the order of `a/b` modulo the prime;
 that these five are the first primes `64n + 1`, and that `641` is the first of them that divides
 `2³² + 1` (`fermat_five`).
+
+**A slip.** § 33, p. 34: for `a − b = 1` and `m` prime, `aᵐ − bᵐ` is said to be divisible by
+`2m + 1` whenever this is prime. It is not so for `2⁵ − 1 = 31` and `11`, nor for `3³ − 2³ = 19` and
+`7` (`not_divisible`); `2m + 1` then divides the sum `aᵐ + bᵐ`.
 -/
 
 namespace Euler.E134
@@ -62,5 +66,13 @@ theorem fermat_five :
     (Finset.range 642).filter (fun p ↦ p.Prime ∧ p % 64 = 1) = {193, 257, 449, 577, 641} ∧
       ∀ p ∈ ({193, 257, 449, 577, 641} : Finset ℕ), p ∣ 2 ^ 32 + 1 ↔ p = 641 := by
   constructor <;> decide +kernel
+
+/-- **p. 34, § 33**: `m = 5` and `m = 3`, where the prime `2m + 1` does not divide the difference,
+but the sum. -/
+@[euler "E134, 34"]
+theorem not_divisible : (5 : ℕ).Prime ∧ (2 * 5 + 1).Prime ∧ ¬ 2 * 5 + 1 ∣ 2 ^ 5 - 1 ^ 5 ∧
+    2 * 5 + 1 ∣ 2 ^ 5 + 1 ^ 5 ∧ (3 : ℕ).Prime ∧ (2 * 3 + 1).Prime ∧ ¬ 2 * 3 + 1 ∣ 3 ^ 3 - 2 ^ 3 ∧
+    2 * 3 + 1 ∣ 3 ^ 3 + 2 ^ 3 := by
+  norm_num
 
 end Euler.E134

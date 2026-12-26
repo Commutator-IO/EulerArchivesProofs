@@ -23,6 +23,10 @@ squares seven times, and `160 = 128 + 32`. So `7^(160n)` leaves `1` or `−1` as
 **What this file proves.** The rule (`double`), every line of the table (`table`), the last step
 (`last`), and the statement for all `n` (`powers`).
 
+**A slip.** § 56, p. 73: for `q` prime, a prime divisor of `a^q − 1` is said to be of the form
+`nq + 1`, unless it is `a − 1`. Any prime divisor of `a − 1` has to be excepted (`divisor`): `2` and
+`3` divide `7⁵ − 1` (`seven_fifth`).
+
 **Limits.** None for these sections; the theorems of the memoir on the order of the residues are in
 Mathlib. -/
 
@@ -60,5 +64,32 @@ theorem last : (7 : ℤ) ^ 160 ≡ -1 [ZMOD 641] := by
 theorem powers (n : ℕ) : (7 : ℤ) ^ (160 * n) ≡ (-1) ^ n [ZMOD 641] := by
   rw [pow_mul]
   exact last.pow n
+
+/-- § 56, corrected. A prime divisor of `a^q − 1`, `q` prime, divides `a − 1` or is `nq + 1`. -/
+@[euler "E262, 73"]
+theorem divisor {a : ℤ} {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h : (p : ℤ) ∣ a ^ q - 1) :
+    (p : ℤ) ∣ a - 1 ∨ ∃ n, p = n * q + 1 := by
+  have := Fact.mk hp
+  have h1 : (a : ZMod p) ^ q = 1 := by
+    have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).2 h
+    push_cast at this
+    exact sub_eq_zero.1 this
+  rcases (Nat.dvd_prime hq).1 (orderOf_dvd_of_pow_eq_one h1) with h2 | h2
+  · left
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    rw [orderOf_eq_one_iff.1 h2, sub_self]
+  · right
+    have h0 : (a : ZMod p) ≠ 0 := by
+      intro h0
+      rw [h0, zero_pow hq.ne_zero] at h1
+      exact zero_ne_one h1
+    obtain ⟨n, hn⟩ := h2 ▸ ZMod.orderOf_dvd_card_sub_one h0
+    exact ⟨n, by have := hp.one_lt; rw [mul_comm]; omega⟩
+
+/-- § 56. The primes `2` and `3` divide `7⁵ − 1`; they are not `5n + 1`, nor `7 − 1`. -/
+@[euler "E262, 73"]
+theorem seven_fifth : 2 ∣ 7 ^ 5 - 1 ∧ 3 ∣ 7 ^ 5 - 1 ∧ (∀ n, 2 ≠ n * 5 + 1 ∧ 3 ≠ n * 5 + 1) := by
+  refine ⟨by norm_num, by norm_num, fun n => ⟨by omega, by omega⟩⟩
 
 end Euler.E262

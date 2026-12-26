@@ -26,6 +26,11 @@ residue of a cube, the prime being `3pp + qq`: « debet esse » `p = 3m` and `q 
 `5`, `8`, `12` modulo `13`, and `7` is not one of them (`seven_not_sufficient`). The rule for `2` is
 checked for the primes `6q + 1` below `500` (`rule_two_below`).
 
+**Two slips.** P. 538: among the residues of squares for the divisor `23` the table has `11` and
+not `12`; it is the reverse (`residues_23`). P. 568, § 532: if `8(2p + 1)` divides `Aᵖ − 1`, then
+`A` is said to be the residue of a square for it. For `p = 6`, `104` divides `3⁶ − 1`, and `3` is
+not (`divisor_104`).
+
 **Limits.** The rule for `2` is a theorem, by cubic reciprocity (Gauss, Jacobi); the general proof
 is not given here. Euler says « debet esse », so he may have meant a necessary condition only.
 -/
@@ -46,5 +51,16 @@ theorem rule_two_below : ∀ p ∈ Finset.range 500, p.Prime → p % 6 = 1 →
     ((∃ c ∈ Finset.range p, c ^ 3 % p = 2) ↔
       ∃ x ∈ Finset.range 5, ∃ y ∈ Finset.range 23, p = 27 * x ^ 2 + y ^ 2) := by
   decide +kernel
+
+/-- **p. 538**: `9² = 3·23 + 12`, and no square leaves `11`. -/
+@[euler "E792, 538"]
+theorem residues_23 : 9 ^ 2 = 3 * 23 + 12 ∧ ∀ c : ZMod 23, c ^ 2 ≠ 11 := by
+  exact ⟨by norm_num, by decide⟩
+
+/-- **p. 568, § 532**: `p = 6`, where `2p + 1 = 13` is prime, and `A = 3`. -/
+@[euler "E792, 568"]
+theorem divisor_104 : (2 * 6 + 1).Prime ∧ 8 * (2 * 6 + 1) ∣ 3 ^ 6 - 1 ∧
+    ∀ c : ZMod (8 * (2 * 6 + 1)), c ^ 2 ≠ 3 := by
+  exact ⟨by norm_num, by norm_num, by decide⟩
 
 end Euler.E792

@@ -103,6 +103,7 @@ public import Euler.Geometry.E609
 public import Euler.Geometry.E648
 public import Euler.Geometry.E730
 public import Euler.NumberTheory.E026
+public import Euler.NumberTheory.E029
 public import Euler.NumberTheory.E036
 public import Euler.NumberTheory.E054
 public import Euler.NumberTheory.E071
@@ -112,6 +113,7 @@ public import Euler.NumberTheory.E134
 public import Euler.NumberTheory.E152
 public import Euler.NumberTheory.E164
 public import Euler.NumberTheory.E228
+public import Euler.NumberTheory.E241
 public import Euler.NumberTheory.E255
 public import Euler.NumberTheory.E256
 public import Euler.NumberTheory.E262
@@ -120,12 +122,16 @@ public import Euler.NumberTheory.E279
 public import Euler.NumberTheory.E283
 public import Euler.NumberTheory.E323
 public import Euler.NumberTheory.E369
+public import Euler.NumberTheory.E387
 public import Euler.NumberTheory.E388
+public import Euler.NumberTheory.E388Slips
 public import Euler.NumberTheory.E427
 public import Euler.NumberTheory.E445
 public import Euler.NumberTheory.E449
 public import Euler.NumberTheory.E467
+public import Euler.NumberTheory.E498
 public import Euler.NumberTheory.E515
+public import Euler.NumberTheory.E523
 public import Euler.NumberTheory.E556
 public import Euler.NumberTheory.E557
 public import Euler.NumberTheory.E558
@@ -143,9 +149,11 @@ public import Euler.NumberTheory.E773
 public import Euler.NumberTheory.E775
 public import Euler.NumberTheory.E776
 public import Euler.NumberTheory.E788
+public import Euler.NumberTheory.E788Letters
 public import Euler.NumberTheory.E792
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E806
+public import Euler.NumberTheory.E806Notes
 public import Euler.NumberTheory.E819
 public import Euler.NumberTheory.E822
 public import Euler.NumberTheory.E866
