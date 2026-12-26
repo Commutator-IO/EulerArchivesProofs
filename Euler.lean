@@ -11,6 +11,7 @@ public import Euler.Analysis.E025
 public import Euler.Analysis.E041
 public import Euler.Analysis.E063
 public import Euler.Analysis.E097
+public import Euler.Analysis.E101
 public import Euler.Analysis.E110
 public import Euler.Analysis.E120
 public import Euler.Analysis.E123
@@ -80,6 +81,7 @@ public import Euler.Geometry.E730
 public import Euler.NumberTheory.E026
 public import Euler.NumberTheory.E036
 public import Euler.NumberTheory.E054
+public import Euler.NumberTheory.E071
 public import Euler.NumberTheory.E072
 public import Euler.NumberTheory.E098
 public import Euler.NumberTheory.E134
@@ -87,6 +89,7 @@ public import Euler.NumberTheory.E152
 public import Euler.NumberTheory.E164
 public import Euler.NumberTheory.E255
 public import Euler.NumberTheory.E256
+public import Euler.NumberTheory.E262
 public import Euler.NumberTheory.E271
 public import Euler.NumberTheory.E279
 public import Euler.NumberTheory.E283

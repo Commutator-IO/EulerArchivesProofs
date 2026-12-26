@@ -11,7 +11,7 @@ import Euler.Attr
 @[expose] public section
 
 /-!
-# Euler, E464: the signs of six integrals (§ 55, p. 101)
+# Euler, E464: an integral found through its parameter (§§ 20–24), and the signs of six (§ 55)
 
 Leonhard Euler, « Nova methodus quantitates integrales determinandi », Novi Commentarii academiae
 scientiarum Petropolitanae 19 (1775), pp. 66–102.
@@ -19,9 +19,13 @@ scientiarum Petropolitanae 19 (1775), pp. 66–102.
 **What the pages state.** From `z = 0` to `z = 1`, with `D = 1 − 2z cos u + zz`, the integrals of
 `−(cos u − z)/D`, `(sin u/D) lz`, `−((cos u − z)/D)(lz)²/2`, `(sin u/D)(lz)³/6` and so on are
 `−l 2 sin(u/2)`, `sin u + sin 2u/2² + sin 3u/3² + ⋯`, `cos u + cos 2u/2³ + cos 3u/3³ + ⋯`, and so
-on.
+on. Before that (§§ 20–24, pp. 77–80), `∫ zᵘ dz = 1/(u + 1)` is integrated for `u` from `n` to `m`,
+which gives `∫ (zᵐ − zⁿ)/lz dz = l (m + 1)/(n + 1)`; a second integration gives, among others,
+`∫ (z − 1)²/(lz)² dz = l 27/16`.
 
-**What this file proves.** All six signs are wrong. The right values are proved for every power of
+**What this file proves.** §§ 21–22 for all real `m, n ≥ 0` (`section_22`), the first example, equal
+to `l 2` (`example_log_two`), and the first of § 24 (`section_24`), by Euler's exchange of the two
+integrations. § 55: all six signs are wrong. The right values are proved for every power of
 the logarithm (`cos_zero`, `section_55_sin`, `section_55_cos`). As printed, the first is false
 unless `2 sin(u/2) = 1` (`printed_zero`), those with `sin u` are false for every `u` between `0`
 and `π` (`printed_sin`), and those with `cos u − z` are false for `u = π` (`printed_cos`).
@@ -318,5 +322,120 @@ theorem printed_cos {m : ℕ} (hm : Even m) (h0 : m ≠ 0) :
     refine div_pos ?_ (den_pos hz)
     rw [cos_pi]
     linarith [hz.1]
+
+/-- § 17. The exchange of the two integrations, for a bounded function. -/
+@[euler "E464, 76–77"]
+theorem swap_bounded {f : ℝ → ℝ → ℝ} (hf : Measurable (Function.uncurry f)) {a b : ℝ}
+    (hab : a ≤ b) (h : ∀ z ∈ Set.Ioc (0 : ℝ) 1, ∀ u ∈ Set.Ioc a b, |f z u| ≤ 1) :
+    ∫ z in (0 : ℝ)..1, ∫ u in a..b, f z u = ∫ u in a..b, ∫ z in (0 : ℝ)..1, f z u := by
+  simp only [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le zero_le_one]
+  refine integral_integral_swap ?_
+  rw [Measure.prod_restrict]
+  refine Measure.integrableOn_of_bounded (M := 1) ?_ hf.aestronglyMeasurable ?_
+  · rw [Measure.prod_prod]
+    exact ENNReal.mul_ne_top measure_Ioc_lt_top.ne measure_Ioc_lt_top.ne
+  · refine (ae_restrict_iff' (measurableSet_Ioc.prod measurableSet_Ioc)).2 (ae_of_all _ ?_)
+    rintro ⟨z, u⟩ ⟨hz, hu⟩
+    exact h z hz u hu
+
+/-- The integral of `zᵘ` for `u` from `a` to `b`. -/
+theorem integral_exponent {z : ℝ} (hz : z ∈ Set.Ioo (0 : ℝ) 1) (a b : ℝ) :
+    ∫ u in a..b, z ^ u = (z ^ b - z ^ a) / log z := by
+  have hl : log z ≠ 0 := (log_neg hz.1 hz.2).ne
+  have hd : ∀ u ∈ Set.uIcc a b, HasDerivAt (fun u ↦ z ^ u / log z) (z ^ u) u := by
+    intro u _
+    have h := ((hasStrictDerivAt_const_rpow hz.1 u).hasDerivAt).div_const (log z)
+    rwa [mul_div_cancel_right₀ _ hl] at h
+  rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd
+    ((continuous_const.rpow continuous_id fun _ ↦ Or.inl hz.1.ne').intervalIntegrable _ _), sub_div]
+
+/-- Two functions equal between `0` and `1` have the same integral. -/
+theorem integral_congr_Ioo {f g : ℝ → ℝ} (h : ∀ z ∈ Set.Ioo (0 : ℝ) 1, f z = g z) :
+    ∫ z in (0 : ℝ)..1, f z = ∫ z in (0 : ℝ)..1, g z := by
+  rw [intervalIntegral.integral_of_le zero_le_one, intervalIntegral.integral_of_le zero_le_one,
+    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+  exact setIntegral_congr_fun measurableSet_Ioo h
+
+theorem section_22_le {m n : ℝ} (hn : 0 ≤ n) (hnm : n ≤ m) :
+    ∫ z in (0 : ℝ)..1, (z ^ m - z ^ n) / log z = log ((m + 1) / (n + 1)) := by
+  rw [← integral_congr_Ioo fun z hz ↦ integral_exponent hz n m,
+    swap_bounded (measurable_fst.pow measurable_snd) hnm fun z hz u hu ↦ ?_]
+  · have h1 : ∀ u ∈ Set.uIcc n m, ∫ z in (0 : ℝ)..1, z ^ u = (u + 1)⁻¹ := by
+      intro u hu
+      rw [Set.uIcc_of_le hnm] at hu
+      have hu0 : 0 < u + 1 := by linarith [hu.1]
+      rw [integral_rpow (Or.inl (by linarith)), one_rpow, zero_rpow hu0.ne', sub_zero, one_div]
+    rw [intervalIntegral.integral_congr h1,
+      intervalIntegral.integral_comp_add_right (fun x : ℝ ↦ x⁻¹),
+      integral_inv_of_pos (by linarith) (by linarith)]
+  · rw [abs_of_nonneg (rpow_nonneg hz.1.le u)]
+    exact rpow_le_one hz.1.le hz.2 (hn.trans hu.1.le)
+
+/-- § 22. `∫ (zᵐ − zⁿ)/lz dz = l (m + 1)/(n + 1)`, from `0` to `1`. -/
+@[euler "E464, 79"]
+theorem section_22 {m n : ℝ} (hm : 0 ≤ m) (hn : 0 ≤ n) :
+    ∫ z in (0 : ℝ)..1, (z ^ m - z ^ n) / log z = log ((m + 1) / (n + 1)) := by
+  rcases le_total n m with h | h
+  · exact section_22_le hn h
+  · have h1 := section_22_le hm h
+    rw [log_div (by linarith) (by linarith)] at h1 ⊢
+    have h2 : ∀ z : ℝ, (z ^ m - z ^ n) / log z = -((z ^ n - z ^ m) / log z) := fun z ↦ by ring
+    simp only [h2, intervalIntegral.integral_neg, h1]
+    ring
+
+/-- §§ 2 and 5. `∫ (z − 1)/lz dz = l 2`. -/
+@[euler "E464, 68–70"]
+theorem example_log_two : ∫ z in (0 : ℝ)..1, (z - 1) / log z = log 2 := by
+  have h := section_22 (m := 1) (n := 0) zero_le_one le_rfl
+  norm_num [rpow_one, rpow_zero] at h
+  exact h
+
+/-- § 24, I. `∫ (z − 1)²/(lz)² dz = 3 l 3 − 4 l 2 = l 27/16`. -/
+@[euler "E464, 80"]
+theorem section_24 : ∫ z in (0 : ℝ)..1, (z - 1) ^ 2 / log z ^ 2 = log (27 / 16) := by
+  have e1 : ∀ z ∈ Set.Ioo (0 : ℝ) 1, ∫ u in (0 : ℝ)..1, (z ^ (u + 1) - z ^ u) / log z =
+      (z - 1) ^ 2 / log z ^ 2 := by
+    intro z hz
+    have hl : log z ≠ 0 := (log_neg hz.1 hz.2).ne
+    have h2 : ∀ u : ℝ, (z ^ (u + 1) - z ^ u) / log z = (z - 1) / log z * z ^ u := fun u ↦ by
+      rw [rpow_add hz.1, rpow_one]; ring
+    simp only [h2]
+    rw [intervalIntegral.integral_const_mul, integral_exponent hz, rpow_one, rpow_zero]
+    field_simp
+  have hm : Measurable (Function.uncurry fun z u : ℝ ↦ (z ^ (u + 1) - z ^ u) / log z) :=
+    ((measurable_fst.pow (measurable_snd.add_const 1)).sub (measurable_fst.pow measurable_snd)).div
+      (measurable_log.comp measurable_fst)
+  have hb : ∀ z ∈ Set.Ioc (0 : ℝ) 1, ∀ u ∈ Set.Ioc (0 : ℝ) 1,
+      |(z ^ (u + 1) - z ^ u) / log z| ≤ 1 := by
+    intro z hz u hu
+    rcases hz.2.eq_or_lt with h1 | h1
+    · simp [h1]
+    · rw [← integral_exponent ⟨hz.1, h1⟩]
+      have h := intervalIntegral.norm_integral_le_of_norm_le_const (a := u) (b := u + 1) (C := 1)
+        (f := fun v ↦ z ^ v) fun v hv ↦ by
+          rw [Set.uIoc_of_le (by linarith)] at hv
+          rw [norm_eq_abs, abs_of_nonneg (rpow_nonneg hz.1.le v)]
+          exact rpow_le_one hz.1.le hz.2 (by linarith [hu.1, hv.1])
+      simpa using h
+  rw [← integral_congr_Ioo e1, swap_bounded hm zero_le_one hb]
+  have h3 : ∀ u ∈ Set.uIcc (0 : ℝ) 1, ∫ z in (0 : ℝ)..1, (z ^ (u + 1) - z ^ u) / log z =
+      log (u + 2) - log (u + 1) := by
+    intro u hu
+    rw [Set.uIcc_of_le zero_le_one] at hu
+    rw [section_22 (by linarith [hu.1]) hu.1, log_div (by linarith [hu.1]) (by linarith [hu.1])]
+    ring_nf
+  have i1 : IntervalIntegrable (fun u : ℝ ↦ log (u + 2)) volume 0 1 :=
+    ContinuousOn.intervalIntegrable (ContinuousOn.log (by fun_prop) fun u hu ↦ by
+      rw [Set.uIcc_of_le zero_le_one] at hu; linarith [hu.1])
+  have i2 : IntervalIntegrable (fun u : ℝ ↦ log (u + 1)) volume 0 1 :=
+    ContinuousOn.intervalIntegrable (ContinuousOn.log (by fun_prop) fun u hu ↦ by
+      rw [Set.uIcc_of_le zero_le_one] at hu; linarith [hu.1])
+  rw [intervalIntegral.integral_congr h3, intervalIntegral.integral_sub i1 i2,
+    intervalIntegral.integral_comp_add_right (fun x ↦ log x),
+    intervalIntegral.integral_comp_add_right (fun x ↦ log x), integral_log, integral_log,
+    log_div (by norm_num) (by norm_num), show (27 : ℝ) = 3 ^ 3 by norm_num,
+    show (16 : ℝ) = 2 ^ 4 by norm_num, log_pow, log_pow]
+  norm_num
+  ring
 
 end Euler.E464
