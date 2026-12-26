@@ -13,6 +13,7 @@ public import Euler.Analysis.E063
 public import Euler.Analysis.E097
 public import Euler.Analysis.E110
 public import Euler.Analysis.E188
+public import Euler.Analysis.E245
 public import Euler.Analysis.E246
 public import Euler.Analysis.E286
 public import Euler.Analysis.E302
@@ -26,6 +27,7 @@ public import Euler.Analysis.E550
 public import Euler.Analysis.E553
 public import Euler.Analysis.E579
 public import Euler.Analysis.E590
+public import Euler.Analysis.E592
 public import Euler.Analysis.E594
 public import Euler.Analysis.E604
 public import Euler.Analysis.E705
@@ -39,6 +41,7 @@ public import Euler.Geometry.E012
 public import Euler.Geometry.E102
 public import Euler.Geometry.E147
 public import Euler.Geometry.E325
+public import Euler.Geometry.E346
 public import Euler.Geometry.E609
 public import Euler.Geometry.E730
 public import Euler.NumberTheory.E026
@@ -62,6 +65,7 @@ public import Euler.NumberTheory.E556
 public import Euler.NumberTheory.E557
 public import Euler.NumberTheory.E558
 public import Euler.NumberTheory.E566
+public import Euler.NumberTheory.E598
 public import Euler.NumberTheory.E683
 public import Euler.NumberTheory.E683Convergents
 public import Euler.NumberTheory.E696
@@ -77,4 +81,5 @@ public import Euler.NumberTheory.E792
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E806
 public import Euler.NumberTheory.E819
+public import Euler.NumberTheory.E822
 public import Euler.NumberTheory.E866
