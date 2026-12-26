@@ -18,9 +18,9 @@ academiae scientiarum Petropolitanae 5 (1760).
 
 **What the pages state.** Given abscissas `a, b, c, …`, let `S` be a function of `x` with no other
 real zeros, `z = x + S`, and `v` the same function of `z` as `u` is of `x`. The curve with the
-ordinate `dP/dx + u − v dz/dx` has the area `P + ∫ u dx − ∫ v dz`, which is `P` for
-`x = a, b, c, …`; in this way, Euler says, the curve has exactly as many such areas as one wishes, « neque plures,
-neque pauciores ».
+ordinate `dP/dx + u − v dz/dx` has the area `P + ∫ u dx − ∫ v dz`, which is `P` for `x = a, b, c,
+…`; in this way, Euler says, the curve has exactly as many such areas as one wishes, « neque
+plures, neque pauciores ».
 
 **What this file proves.** There may be more. For `u = 2x/(1 + xx)`, whose integral is
 `log(1 + xx)`, and `S = x(a − x)`, the area is `P` for the abscissa `a + 2` as well, which is not a
