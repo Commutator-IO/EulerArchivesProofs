@@ -17,6 +17,7 @@ public import Euler.Analysis.E188
 public import Euler.Analysis.E246
 public import Euler.Analysis.E302
 public import Euler.Analysis.E342
+public import Euler.Analysis.E366
 public import Euler.Analysis.E402
 public import Euler.Analysis.E424
 public import Euler.Analysis.E503
@@ -47,6 +48,7 @@ public import Euler.NumberTheory.E256
 public import Euler.NumberTheory.E279
 public import Euler.NumberTheory.E323
 public import Euler.NumberTheory.E369
+public import Euler.NumberTheory.E388
 public import Euler.NumberTheory.E445
 public import Euler.NumberTheory.E515
 public import Euler.NumberTheory.E557

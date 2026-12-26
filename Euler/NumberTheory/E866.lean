@@ -41,16 +41,14 @@ product `∏ (1 − Xⁿ⁺¹)` converges (coefficientwise) to the series whose 
 first terms `1 − x − x² + x⁵ + ⋯ − x³⁵`; his exponents as the generalised pentagonal numbers
 `k(3k ∓ 1)/2` and the two alternating differences, `k` and `2k + 1`, for every `k`. The values
 `∫1, …, ∫10` (`σ₁`, `ArithmeticFunction.sigma 1`), `[15]` included. The rule with 2° and 3°, as
-`eulerRHS`, holds for every `n` from `1` to `100` (by `decide +kernel`); the four worked examples
-term by term; `σ₁(p) = p + 1` for `p` prime. On p. 224: the subtraction `0,0084473 − 0,0041045`;
-the two real square roots `±√2` of `2` and the positivity of `2ˣ` for integer `x`; the lunar
-equation (below).
+`eulerRHS`, holds for every `n` from `1` on (`sigma_eq_eulerRHS`), by the logarithmic derivative of
+the product, which is Euler's own route in the « Demonstratio theorematis circa ordinem in summis
+divisorum observatum » (1760), which Stäckel cites; here for the finite products, whose coefficients
+are those of the infinite one from some point on. The four worked examples term by term; `σ₁(p) =
+p + 1` for `p` prime. On p. 224: the subtraction `0,0084473 − 0,0041045`; the two real square
+roots `±√2` of `2` and the positivity of `2ˣ` for integer `x`; the lunar equation (below).
 
-**Where they differ.** The rule for `∫n` is proved here for `n ≤ 100` only, by computation: the
-proof for every `n`, from the logarithmic derivative of the product (Euler's own route, published
-in the « Demonstratio theorematis circa ordinem in summis divisorum observatum », 1760, which
-Stäckel cites), is not formalised; Mathlib has the product formula but not its logarithmic
-derivative in `ℤ⟦X⟧`. The pentagonal number theorem, which Euler states without proof, is
+**Where they differ.** The pentagonal number theorem, which Euler states without proof, is
 Mathlib's. On p. 224 the printed value does not follow from the printed rule:
 `6 LA² / 60² = 0,0043428` gives `LA² = 2,60568`, `LA` between `1,61` and `1,62`
 (`lunar_solution`), not `1¼` (`lunar_five_fourths`: with `LA = 5/4` the left side is
@@ -209,30 +207,169 @@ def eulerRHS (n : ℕ) : ℤ :=
     ((if pent (j + 1) ≤ n then eulerInt n (n - pent (j + 1)) else 0) +
       (if pent (-(j + 1)) ≤ n then eulerInt n (n - pent (-(j + 1))) else 0))
 
-theorem sigma_eq_eulerRHS_1_25 : ∀ n ∈ Icc 1 25, (σ 1 n : ℤ) = eulerRHS n := by
-  decide +kernel
+/-! The rule for every `n`: `X P' = −P ∑ σ₁(n) Xⁿ` for the finite products `P`, then for the
+infinite one, whose coefficients are those of the finite products from some point on. -/
 
-theorem sigma_eq_eulerRHS_26_50 : ∀ n ∈ Icc 26 50, (σ 1 n : ℤ) = eulerRHS n := by
-  decide +kernel
+/-- `Xᵐ/(1 − Xᵐ) = Xᵐ + X²ᵐ + X³ᵐ + ⋯`. -/
+noncomputable def multiples (m : ℕ) : ℤ⟦X⟧ := PowerSeries.mk fun n ↦ if m ∣ n ∧ n ≠ 0 then 1 else 0
 
-theorem sigma_eq_eulerRHS_51_75 : ∀ n ∈ Icc 51 75, (σ 1 n : ℤ) = eulerRHS n := by
-  decide +kernel
+theorem one_sub_mul_multiples {m : ℕ} (hm : 0 < m) : (1 - X ^ m) * multiples m = X ^ m := by
+  ext n
+  rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul', coeff_X_pow, multiples, coeff_mk]
+  by_cases h : m ≤ n
+  · rw [ite_eq_left h, coeff_mk]
+    have h1 : m ∣ n - m ↔ m ∣ n :=
+      ⟨fun h1 ↦ by simpa [Nat.sub_add_cancel h] using dvd_add h1 (dvd_refl m),
+        fun h1 ↦ Nat.dvd_sub h1 (dvd_refl m)⟩
+    by_cases h2 : n = m
+    · subst h2; simp [hm.ne']
+    · have h3 : n - m ≠ 0 := by omega
+      have h4 : n ≠ 0 := by omega
+      simp [h1, h2, h3, h4]
+  · have h2 : n ≠ m := by omega
+    have h3 : ¬ (m ∣ n ∧ n ≠ 0) := fun h3 ↦ h (Nat.le_of_dvd (by omega) h3.1)
+    simp [h, h2, h3]
 
-theorem sigma_eq_eulerRHS_76_100 : ∀ n ∈ Icc 76 100, (σ 1 n : ℤ) = eulerRHS n := by
-  decide +kernel
+/-- The logarithmic derivative of the finite products. -/
+theorem derivative_prod (s : Finset ℕ) :
+    X * derivative (R := ℤ) (∏ i ∈ s, (1 - X ^ (i + 1) : ℤ⟦X⟧)) =
+      -((∏ i ∈ s, (1 - X ^ (i + 1))) * ∑ i ∈ s, ((i + 1 : ℕ) : ℤ⟦X⟧) * multiples (i + 1)) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+    rw [prod_insert ha, sum_insert ha, Derivation.leibniz, smul_eq_mul, smul_eq_mul, map_sub,
+      derivative_one, derivative_X_pow]
+    have h := one_sub_mul_multiples (Nat.succ_pos a)
+    simp only [Nat.succ_eq_add_one] at h
+    rw [Nat.add_sub_cancel, map_natCast]
+    linear_combination (1 - X ^ (a + 1)) * ih +
+      (∏ i ∈ s, (1 - X ^ (i + 1) : ℤ⟦X⟧)) * ((a + 1 : ℕ) : ℤ⟦X⟧) * h
+
+theorem coeff_sum_multiples {n N : ℕ} (h : n ≤ N) :
+    coeff n (∑ i ∈ range N, ((i + 1 : ℕ) : ℤ⟦X⟧) * multiples (i + 1)) = σ 1 n := by
+  have e (i : ℕ) : coeff n (((i + 1 : ℕ) : ℤ⟦X⟧) * multiples (i + 1)) =
+      if i + 1 ∣ n ∧ n ≠ 0 then ((i + 1 : ℕ) : ℤ) else 0 := by
+    rw [← map_natCast (C (R := ℤ)), coeff_C_mul, multiples, coeff_mk]
+    simp
+  rw [map_sum, sum_congr rfl fun i _ ↦ e i]
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  rw [ArithmeticFunction.sigma_one_apply, ← sum_filter, Nat.cast_sum]
+  refine sum_bij' (fun i _ ↦ i + 1) (fun d _ ↦ d - 1) ?_ ?_ ?_ ?_ ?_
+  · intro i hi
+    exact Nat.mem_divisors.2 (mem_filter.1 hi).2
+  · intro d hd
+    have h1 := Nat.pos_of_mem_divisors hd
+    have h2 := Nat.divisor_le hd
+    refine mem_filter.2 ⟨mem_range.2 (by omega), ?_⟩
+    rw [Nat.sub_add_cancel h1]
+    exact Nat.mem_divisors.1 hd
+  · intro i _
+    simp
+  · intro d hd
+    exact Nat.sub_add_cancel (Nat.pos_of_mem_divisors hd)
+  · intro i _
+    rfl
+
+/-- The rule in one line: the coefficients of the product and the sums of the divisors, with
+`n` for `∫0`. -/
+theorem coeff_mul_eulerInt (n : ℕ) :
+    coeff n (pentagonalSeries ℤ * PowerSeries.mk (eulerInt n)) = 0 := by
+  have hev : ∀ᶠ s : Finset ℕ in Filter.atTop, ∀ i ∈ range (n + 1),
+      coeff i (∏ k ∈ s, (1 - X ^ (k + 1) : ℤ⟦X⟧)) = coeff i (pentagonalSeries ℤ) :=
+    (Filter.eventually_all_finset _).2 fun i _ ↦ coeff_prod_one_sub_X_pow_eventually_eq ℤ i
+  obtain ⟨N, hN, hNn⟩ := ((Filter.tendsto_finset_range.eventually hev).and
+    (Filter.eventually_ge_atTop n)).exists
+  have h := congrArg (coeff n) (derivative_prod (range N))
+  have h0 : coeff n (X * derivative (R := ℤ) (∏ i ∈ range N, (1 - X ^ (i + 1) : ℤ⟦X⟧))) =
+      n * coeff n (pentagonalSeries ℤ) := by
+    rw [← hN n (by simp)]
+    rcases n with _ | n
+    · simp
+    · rw [coeff_succ_X_mul, coeff_derivative]
+      push_cast
+      ring
+  rw [h0, map_neg, coeff_mul] at h
+  rw [coeff_mul]
+  have h1 : ∑ p ∈ antidiagonal n, coeff p.1 (pentagonalSeries ℤ) *
+      coeff p.2 (PowerSeries.mk (eulerInt n)) =
+      ∑ p ∈ antidiagonal n, (coeff p.1 (∏ i ∈ range N, (1 - X ^ (i + 1) : ℤ⟦X⟧)) *
+        coeff p.2 (∑ i ∈ range N, ((i + 1 : ℕ) : ℤ⟦X⟧) * multiples (i + 1)) +
+        if p.2 = 0 then n * coeff n (pentagonalSeries ℤ) else 0) := by
+    refine sum_congr rfl fun p hp ↦ ?_
+    rw [HasAntidiagonal.mem_antidiagonal] at hp
+    rw [hN p.1 (by simp; omega), coeff_sum_multiples (by omega), coeff_mk, eulerInt]
+    by_cases h2 : p.2 = 0
+    · have : p.1 = n := by omega
+      simp [h2, this, mul_comm]
+    · simp [h2]
+  have h2 : ∑ p ∈ antidiagonal n, (if p.2 = 0 then n * coeff n (pentagonalSeries ℤ) else 0) =
+      n * coeff n (pentagonalSeries ℤ) := by
+    rw [sum_eq_single (n, 0)]
+    · simp
+    · intro p hp hne
+      rw [HasAntidiagonal.mem_antidiagonal] at hp
+      refine ite_eq_right fun h3 ↦ hne (Prod.ext (by simp; omega) h3)
+    · simp
+  rw [h1, sum_add_distrib, h2]
+  linarith
+
+theorem le_pent (j : ℕ) : j < pentagonal ((j : ℤ) + 1) := by
+  have h := two_mul_natCast_pentagonal ((j : ℤ) + 1)
+  have : (j : ℤ) < pentagonal ((j : ℤ) + 1) := by nlinarith
+  exact_mod_cast this
+
+theorem le_pent_neg (j : ℕ) : j ≤ pentagonal (-(j : ℤ)) := by
+  rw [pentagonal_neg_eq]
+  omega
 
 /-- **p. 225**: Euler's rule
 `∫n = ∫(n − 1) + ∫(n − 2) − ∫(n − 5) − ∫(n − 7) + ∫(n − 12) + ∫(n − 15) − ∫(n − 22) − ⋯`, with
-rules 2° and 3°, for every `n` from `1` to `100`. -/
+rules 2° and 3°, for every `n` from `1` on. -/
 @[euler "E866, 225"]
-theorem sigma_eq_eulerRHS {n : ℕ} (h1 : 1 ≤ n) (h100 : n ≤ 100) : (σ 1 n : ℤ) = eulerRHS n := by
-  by_cases ha : n ≤ 25
-  · exact sigma_eq_eulerRHS_1_25 n (mem_Icc.mpr ⟨h1, ha⟩)
-  by_cases hb : n ≤ 50
-  · exact sigma_eq_eulerRHS_26_50 n (mem_Icc.mpr ⟨by omega, hb⟩)
-  by_cases hc : n ≤ 75
-  · exact sigma_eq_eulerRHS_51_75 n (mem_Icc.mpr ⟨by omega, hc⟩)
-  exact sigma_eq_eulerRHS_76_100 n (mem_Icc.mpr ⟨by omega, h100⟩)
+theorem sigma_eq_eulerRHS {n : ℕ} (hn : 1 ≤ n) : (σ 1 n : ℤ) = eulerRHS n := by
+  obtain ⟨a, ha⟩ : ∃ a : ℤ → ℤ, ∀ k, a k =
+      if pentagonal k ≤ n then eulerInt n (n - pentagonal k) else 0 := ⟨_, fun _ ↦ rfl⟩
+  have hs : HasSum (fun k : ℕ ↦ (-1 : ℤ) ^ k * (a (-(k : ℤ)) - a ((k : ℤ) + 1))) 0 := by
+    have h := ((hasSum_pow_pentagonal_sub_pentagonalSeries ℤ).mul_right
+      (PowerSeries.mk (eulerInt n))).map (coeff (R := ℤ) n) (continuous_coeff ℤ n)
+    rw [coeff_mul_eulerInt] at h
+    refine h.congr_fun fun k ↦ ?_
+    have hC : ((-1 : ℤ⟦X⟧) ^ k) = C ((-1 : ℤ) ^ k) := by simp
+    simp only [Function.comp]
+    rw [mul_assoc, hC, coeff_C_mul, sub_mul, map_sub, coeff_X_pow_mul', coeff_X_pow_mul', ha, ha,
+      coeff_mk, coeff_mk]
+  have hz : ∀ k ∉ range (n + 1), (-1 : ℤ) ^ k * (a (-(k : ℤ)) - a ((k : ℤ) + 1)) = 0 := by
+    intro k hk
+    rw [mem_range] at hk
+    have h1 := le_pent k
+    have h2 := le_pent_neg k
+    rw [ha, ha, ite_eq_right (by omega), ite_eq_right (by omega), sub_zero, mul_zero]
+  have h := (hasSum_sum_of_ne_finset_zero hz).unique hs
+  have hlast : a ((n : ℤ) + 1) = 0 := by
+    rw [ha, ite_eq_right (by have := le_pent n; omega)]
+  have h0 : a 0 = σ 1 n := by
+    rw [ha]
+    simp [pentagonal_def, eulerInt, show n ≠ 0 by omega]
+  have hR : eulerRHS n = ∑ j ∈ range n, (-1 : ℤ) ^ j * (a ((j : ℤ) + 1) + a (-((j : ℤ) + 1))) := by
+    rw [eulerRHS]
+    simp only [ha, pentagonal_eq_pent]
+  have e1 : ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * (a (-(k : ℤ)) - a ((k : ℤ) + 1)) =
+      ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * a (-(k : ℤ)) -
+        ∑ k ∈ range (n + 1), (-1 : ℤ) ^ k * a ((k : ℤ) + 1) := by
+    rw [← sum_sub_distrib]
+    exact sum_congr rfl fun k _ ↦ by ring
+  rw [e1, sum_range_succ' _ n, sum_range_succ _ n, hlast] at h
+  rw [hR]
+  simp only [mul_add, sum_add_distrib]
+  have e2 : ∑ k ∈ range n, (-1 : ℤ) ^ (k + 1) * a (-((k + 1 : ℕ) : ℤ)) =
+      -∑ k ∈ range n, (-1 : ℤ) ^ k * a (-((k : ℤ) + 1)) := by
+    rw [← sum_neg_distrib]
+    exact sum_congr rfl fun k _ ↦ by push_cast; ring
+  rw [e2] at h
+  simp only [Nat.cast_zero, neg_zero, pow_zero, one_mul, h0, mul_zero, add_zero] at h
+  linarith
 
 /-- **p. 226**: `∫4 = ∫3 + ∫2 = 7`. -/
 @[euler "E866, 226"]
