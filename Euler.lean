@@ -33,6 +33,7 @@ public import Euler.Combinatorics.E053
 public import Euler.Combinatorics.E309
 public import Euler.Combinatorics.E530
 public import Euler.Geometry.E012
+public import Euler.Geometry.E102
 public import Euler.Geometry.E147
 public import Euler.Geometry.E325
 public import Euler.Geometry.E730
@@ -46,6 +47,7 @@ public import Euler.NumberTheory.E152
 public import Euler.NumberTheory.E164
 public import Euler.NumberTheory.E256
 public import Euler.NumberTheory.E279
+public import Euler.NumberTheory.E283
 public import Euler.NumberTheory.E323
 public import Euler.NumberTheory.E369
 public import Euler.NumberTheory.E388
