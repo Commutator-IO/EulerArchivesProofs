@@ -59,6 +59,7 @@ public import Euler.Analysis.E463
 public import Euler.Analysis.E464
 public import Euler.Analysis.E473
 public import Euler.Analysis.E503
+public import Euler.Analysis.E503Columns
 public import Euler.Analysis.E522
 public import Euler.Analysis.E539
 public import Euler.Analysis.E550
