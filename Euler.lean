@@ -12,6 +12,7 @@ public import Euler.Analysis.E041
 public import Euler.Analysis.E063
 public import Euler.Analysis.E097
 public import Euler.Analysis.E110
+public import Euler.Analysis.E120
 public import Euler.Analysis.E146
 public import Euler.Analysis.E162
 public import Euler.Analysis.E188
