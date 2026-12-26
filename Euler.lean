@@ -85,6 +85,7 @@ public import Euler.Analysis.E319
 public import Euler.Analysis.E322
 public import Euler.Analysis.E336
 public import Euler.Analysis.E342
+public import Euler.Analysis.E352
 public import Euler.Analysis.E354
 public import Euler.Analysis.E366
 public import Euler.Analysis.E384
@@ -105,6 +106,8 @@ public import Euler.Analysis.E426
 public import Euler.Analysis.E429
 public import Euler.Analysis.E432
 public import Euler.Analysis.E440
+public import Euler.Analysis.E441
+public import Euler.Analysis.E442
 public import Euler.Analysis.E443
 public import Euler.Analysis.E447
 public import Euler.Analysis.E450
@@ -121,6 +124,7 @@ public import Euler.Analysis.E502
 public import Euler.Analysis.E503
 public import Euler.Analysis.E503Columns
 public import Euler.Analysis.E507
+public import Euler.Analysis.E510
 public import Euler.Analysis.E522
 public import Euler.Analysis.E526
 public import Euler.Analysis.E539

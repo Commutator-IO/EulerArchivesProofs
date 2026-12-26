@@ -31,6 +31,12 @@ three is nought (`section_37`), as for `1, 1, 1, −2` (`example_37`). Four equa
 `−0,0102` (`section_39`), and they are still the best with positive numbers (`equal_best`). Four
 lenses that make Euler's coefficient nought never make the true one nought (`section_40`).
 
+
+**Two lenses (§ 15, p. 158).** Two lenses joined together are said never to make the diffusion
+vanish. Euler gives to each the shape that makes its own part least. For a concave second lens that
+part is negative, and another shape of it takes away the whole (`page_158`), by his own formula of
+p. 150.
+
 **Limits.** The sum on p. 173 is taken as Euler gives it, with its three misprints put right
 (`ν + 2` for `ν − 2`). The optics is not treated. -/
 
@@ -129,5 +135,25 @@ theorem section_40 {ν A B C D : ℝ} (hν : 0 < ν) (hA : A ≠ 0) (hB : B ≠ 
   · exact hB h
   · exact hC h
   · exact hD h
+
+/-- § 5, p. 150: the space of diffusion of two lenses joined together, without the factor `xx`, for
+an object at the distance `a` and an image at the distance `β`. The first lens alone has its image
+at the distance `α`; `A` and `B` give the shapes of the two. -/
+noncomputable def two (n a α β A B : ℝ) : ℝ :=
+  (a + α) * β ^ 2 / (2 * n * (n - 1) ^ 2 * a ^ 3 * α ^ 3) *
+      (n ^ 3 * (a ^ 2 - a * α + α ^ 2) - n * (2 * n + 1) * (a - α) * A + (n + 2) * A ^ 2) +
+    (α - β) / (2 * n * (n - 1) ^ 2 * α ^ 3 * β) *
+      (n ^ 3 * (α ^ 2 + α * β + β ^ 2) + n * (2 * n + 1) * (α + β) * B + (n + 2) * B ^ 2)
+
+/-- **§ 15, p. 158**: two lenses of one glass, the second one concave, with no diffusion. The first
+lens has its best shape, very nearly. -/
+@[euler "E354, 158"]
+theorem page_158 : ∃ B : ℝ, two (31 / 20) 10 (4 / 5) 1 8 B = 0 := by
+  have c : Continuous fun B ↦ two (31 / 20) 10 (4 / 5) 1 8 B := by
+    unfold two
+    fun_prop
+  obtain ⟨B, -, h⟩ := intermediate_value_Icc' (by norm_num : (-1 : ℝ) ≤ 0) c.continuousOn
+    (show (0 : ℝ) ∈ _ by constructor <;> norm_num [two])
+  exact ⟨B, h⟩
 
 end Euler.E354

@@ -36,6 +36,11 @@ beginning. For air which starts from rest his density after the time `t` is, wit
 * `pulse`, `euler_pulse`: when a pulse of no total area `∫ σ` has come from `S + ct` to `S`, its
   density is `½ S/(S + ct)` times what it was; Euler's formula has the square of the ratio.
 
+
+**The tube open at both ends (§ 120, p. 395).** The motion is said to come back after the time that
+belongs to a cylinder of the same length. None of the simple oscillations of the hyperbolic tube has
+a tone of the cylinder (`page_395`).
+
 **Limits.** The formula is shown to give a motion; that this motion is the only one is not proved.
 The ends of the tube, and the motions with an initial
 velocity (where Euler's formula is right), are not treated.
@@ -196,5 +201,58 @@ theorem pulse (hσ : Continuous σ) {S t : ℝ} (h0 : σ (S - c * t) = 0)
 theorem euler_pulse {S t : ℝ} (hT : S + c * t ≠ 0) (h0 : σ (S - c * t) = 0) :
     eulerDensity c σ S t = (S / (S + c * t)) ^ 2 * eulerDensity c σ (S + c * t) 0 / 2 := by
   rw [euler_zero, eulerDensity, h0]; field_simp; ring
+
+/-- **p. 395**: in the hyperbolic tube, whose section at the distance `x` from the centre is as
+`1/x²`, the excess `s` of the density in a simple oscillation satisfies `s″ − (2/x)s′ + n²s = 0`.
+Let the tube be open at `a` and `b`, so that `s` vanishes there. The tones of a cylinder of the
+length `b − a`, for which `n(b − a)` is a multiple of `π`, do not occur: `s` begins with no slope,
+which means rest. -/
+@[euler "E424, 395"]
+theorem page_395 {a b n : ℝ} {s s' : ℝ → ℝ} (ha : 0 < a) (hab : a < b) (hn : 0 < n) (k : ℤ)
+    (hk : n * (b - a) = k * Real.pi) (h : ∀ x ∈ Set.Icc a b, HasDerivAt s (s' x) x)
+    (h' : ∀ x ∈ Set.Icc a b, HasDerivAt s' (2 / x * s' x - n ^ 2 * s x) x)
+    (s0 : s a = 0) (s1 : s b = 0) : s' a = 0 := by
+  let u : ℝ → ℝ := fun x ↦ (1 + n ^ 2 * b * x) * Real.sin (n * (x - b)) -
+    n * (x - b) * Real.cos (n * (x - b))
+  let u' : ℝ → ℝ := fun x ↦ n ^ 2 * x * (Real.sin (n * (x - b)) + n * b * Real.cos (n * (x - b)))
+  have hθ : ∀ x, HasDerivAt (fun x ↦ n * (x - b)) n x := fun x ↦ by
+    simpa using ((hasDerivAt_id' x).sub_const b).const_mul n
+  have hu : ∀ x, HasDerivAt u (u' x) x := fun x ↦ by
+    have l : HasDerivAt (fun x : ℝ ↦ 1 + n ^ 2 * b * x) (n ^ 2 * b) x := by
+      simpa using ((hasDerivAt_id' x).const_mul (n ^ 2 * b)).const_add 1
+    refine ((l.fun_mul (hθ x).sin).fun_sub ((hθ x).fun_mul (hθ x).cos)).congr_deriv ?_
+    simp only [u']
+    ring
+  have hu' : ∀ x, 0 < x → HasDerivAt u' (2 / x * u' x - n ^ 2 * u x) x := fun x hx ↦ by
+    have l : HasDerivAt (fun x : ℝ ↦ n ^ 2 * x) (n ^ 2) x := by
+      simpa using (hasDerivAt_id' x).const_mul (n ^ 2)
+    refine (l.fun_mul ((hθ x).sin.fun_add ((hθ x).cos.const_mul (n * b)))).congr_deriv ?_
+    simp only [u, u']
+    field_simp
+    ring
+  have w : ∀ x ∈ Set.Icc a b,
+      HasDerivAt (fun x ↦ (s x * u' x - s' x * u x) / x ^ 2) 0 x := fun x hx ↦ by
+    have x0 : 0 < x := ha.trans_le hx.1
+    refine ((((h x hx).fun_mul (hu' x x0)).fun_sub ((h' x hx).fun_mul (hu x))).fun_div
+      (hasDerivAt_pow 2 x) (by positivity)).congr_deriv ?_
+    field_simp
+    push_cast
+    ring
+  have c := constant_of_has_deriv_right_zero (fun x hx ↦ (w x hx).continuousAt.continuousWithinAt)
+    (fun x hx ↦ (w x ⟨hx.1, hx.2.le⟩).hasDerivWithinAt) b ⟨hab.le, le_rfl⟩
+  have ub : u b = 0 := by simp [u]
+  have ua : u a ≠ 0 := by
+    have e : n * (a - b) = -(k * Real.pi) := by linarith
+    have hs : Real.sin (n * (a - b)) = 0 := by rw [e, Real.sin_neg, Real.sin_int_mul_pi, neg_zero]
+    have hc : Real.cos (n * (a - b)) ≠ 0 := fun hc ↦ by
+      have := Real.sin_sq_add_cos_sq (n * (a - b))
+      rw [hs, hc] at this
+      norm_num at this
+    simp only [u, hs, mul_zero, zero_sub]
+    exact neg_ne_zero.2 (mul_ne_zero (mul_ne_zero hn.ne' (by linarith)) hc)
+  have ha2 : a ^ 2 ≠ 0 := by positivity
+  simp only [s0, s1, ub, zero_mul, mul_zero, sub_zero, zero_div, zero_sub] at c
+  have c2 := (div_eq_zero_iff.1 c.symm).resolve_right ha2
+  exact (mul_eq_zero.1 (neg_eq_zero.1 c2)).resolve_right ua
 
 end Euler.E424
