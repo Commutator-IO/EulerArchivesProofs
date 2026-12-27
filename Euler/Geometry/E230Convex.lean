@@ -34,8 +34,11 @@ dimension less, unless they lie in it, and the formula is supposed known (`sum_p
 for the sections are functions of `t`, and the sum for the solid is had from their jumps.
 
 **Already known.** Euler's own proof, in E231, has a gap. The first complete one usually cited is
-Legendre's (1794), and the formula in every dimension is due to L. Schläfli and H. Poincaré. The
-proof by sections is of the kind given by H. Hadwiger (1955).
+Legendre's (1794), and the formula in every dimension is due to L. Schläfli and H. Poincaré.
+J. Lawrence (1997) names H. Hadwiger (1955) for the first elementary proof in every dimension; we
+have not read it, and do not claim that the proof by sections is new. The formula was formalized
+before in HOL Light and Isabelle, and in Lean 4 in the project `tangentproofs/eulers-gem`, by
+arrangements of planes.
 
 **Limits.** Convex solids only. Euler says every solid, and there the statement fails: see
 `Euler.E230.page_124`.
