@@ -27,9 +27,9 @@ Euler's limit (`conjecture`). For a complex exponent, the same equation between 
 function is the lower series where that converges absolutely (`hasSum_eta`), and Euler's sum of the
 upper one for whole exponents (`tendsto_abel`).
 
-**Limits.** That the limit of the upper series is `(1 − 2¹⁻ˢ) ζ(s)` is proved for whole exponents
-only, not for the fractions of § 14 and after. The case `n = 1`, which Euler treats apart in § 11,
-is not covered by `conjecture`.
+**Limits.** That the limit of the upper series is `(1 − 2¹⁻ˢ) ζ(s)` is proved here for whole
+exponents only; for the others, the fractions of § 14 and after, and the case `n = 1`, which Euler
+treats apart in § 11, see `E352Fractions`.
 -/
 
 open Filter Topology Finset

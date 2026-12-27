@@ -95,6 +95,7 @@ public import Euler.Analysis.E342
 public import Euler.Analysis.E342Steps
 public import Euler.Analysis.E352
 public import Euler.Analysis.E352Conjecture
+public import Euler.Analysis.E352Fractions
 public import Euler.Analysis.E354
 public import Euler.Analysis.E366
 public import Euler.Analysis.E371
