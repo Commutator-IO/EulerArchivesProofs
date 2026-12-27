@@ -46,7 +46,8 @@ serierum », Petersburg, 1755.
 finds `−(2n − 1)xx` (`page_213`), and hence `−xx` when `dx` is constant. When `dx` becomes constant
 in other ways the formula tends to `+xx` or to `0` (`page_213_false`).
 
-**Limits.** The general theory of the pages is not treated.
+**Limits.** The general theory of the pages is not treated here; for the transformation of series by
+differences see `Euler.Analysis.E212Transformation`.
 -/
 
 open Real Filter Topology

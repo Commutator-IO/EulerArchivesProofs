@@ -29,7 +29,8 @@ lies between `0,577215` and `0,577218` (`constant_bounds`). So the area printed 
 more than two units of the fifth decimal, and with the term put right, `0,000240`, the sum
 `0,577210` is right to one such unit (`section_24`).
 
-**Limits.** The transformation of the series by differences in §§ 23–24 is not treated.
+**Limits.** The series of powers of § 23 and its summation by differences are in
+`Euler.Analysis.E613Zeta`.
 -/
 
 namespace Euler.E613

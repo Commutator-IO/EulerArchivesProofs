@@ -66,6 +66,7 @@ public import Euler.Analysis.E197
 public import Euler.Analysis.E202
 public import Euler.Analysis.E205
 public import Euler.Analysis.E212
+public import Euler.Analysis.E212Transformation
 public import Euler.Analysis.E226
 public import Euler.Analysis.E227
 public import Euler.Analysis.E229
@@ -166,6 +167,7 @@ public import Euler.Analysis.E594
 public import Euler.Analysis.E604
 public import Euler.Analysis.E611
 public import Euler.Analysis.E613
+public import Euler.Analysis.E613Zeta
 public import Euler.Analysis.E616
 public import Euler.Analysis.E623
 public import Euler.Analysis.E630

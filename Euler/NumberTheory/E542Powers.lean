@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import Euler.Analysis.E212Transformation
 import Euler.Attr
 
 @[expose] public section
@@ -23,8 +24,9 @@ remainder `r` by `n` (§ 31, « generalissime »). The series diverge.
 
 **What this file proves.** Both are right, in the sense of the limit of the power series: when each
 term is multiplied by the power of `x` which belongs to it, the sum tends to nought as `x` tends
-to `1` from below (`section_25`, `section_31`). The sums `3/16` and `−3/16` of the example of § 29
-are right (`section_29`), as three doubtful readings of the transcription have them.
+to `1` from below (`section_25`, `section_31`). Euler's checks by the differences are
+right: `−1/8` and `1/8` for the numbers themselves (`section_28`), `3/16` and `−3/16` for their
+squares (`section_29`), as three doubtful readings of the transcription have them.
 
 **The way.** Euler argues that `α` is a root of the infinite product « infinitely many times ». The
 proof here is nearer to his check by differences in §§ 27–29. The sign with the power of `α`
@@ -32,8 +34,9 @@ changes to its opposite when the rank `k` of the pentagonal number grows by the 
 (`sign_shift`). So the sum may be replaced by half that of the differences, as often as one likes,
 and each difference makes the terms smaller.
 
-**Limits.** Euler does not say what the sum of a divergent series is. He sums by the differences;
-that his rule always gives the same as the limit is not treated.
+**Limits.** Euler does not say what the sum of a divergent series is. In his checks he parts the
+series in two, whose terms are counted by their rank; there the sum is taken as the limit of the
+series in which the power of `x` is the rank.
 -/
 
 open Polynomial Filter Topology
@@ -365,9 +368,55 @@ theorem section_31 {n : ℕ} (hn : 0 < n) (r l : ℕ) :
     rw [ite_eq_right hk, geom_sum_eq e2, e3]
     simp
 
-/-- **§ 29**: the two sums for the squares, by the differences. -/
+/-! ### Euler's check by the differences -/
+
+/-- **§§ 26 and 28**: `1 − 5 + 12 − 22 + …` is `−1/8`, and `2 − 7 + 15 − 26 + …` is `1/8`, so that
+together they make nought. -/
+@[euler "E542, 71, 72, 73"]
+theorem section_28 :
+    Tendsto (fun x : ℝ ↦ ∑' k : ℕ, (-1) ^ k * (((k : ℝ) + 1) * (3 * k + 2) / 2) * x ^ (k + 1))
+      (𝓝[<] 1) (𝓝 (-1 / 8)) ∧
+    Tendsto (fun x : ℝ ↦ ∑' k : ℕ, (-1) ^ k * (((k : ℝ) + 1) * (3 * k + 4) / 2) * x ^ (k + 1))
+      (𝓝[<] 1) (𝓝 (1 / 8)) := by
+  have key (a : ℕ → ℝ) (m : ℕ) (s : ℝ) (h : (fwdDiff 1)^[m] a = 0)
+      (hs : ∑ j ∈ Finset.range m, (-1) ^ j / 2 ^ (j + 1) * (fwdDiff 1)^[j] a 0 = s) :
+      Tendsto (fun x : ℝ ↦ ∑' k, (-1) ^ k * a k * x ^ (k + 1)) (𝓝[<] 1) (𝓝 s) :=
+    hs ▸ E212.section_9 h
+  refine ⟨key (fun k ↦ ((k : ℝ) + 1) * (3 * k + 2) / 2) 3 _ ?_ ?_,
+    key (fun k ↦ ((k : ℝ) + 1) * (3 * k + 4) / 2) 3 _ ?_ ?_⟩
+  all_goals
+    first
+    | (ext k
+       simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id, fwdDiff,
+         Pi.zero_apply]
+       push_cast
+       ring)
+    | (simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+         Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id, fwdDiff]
+       norm_num)
+
+/-- **§ 29**: for the squares, `3/16` and `−3/16`. -/
 @[euler "E542, 73, 74"]
-theorem section_29 : (1 / 2 - 24 / 4 + 95 / 8 - 126 / 16 + 54 / 32 : ℚ) = 3 / 16 ∧
-    (4 / 2 - 45 / 4 + 131 / 8 - 144 / 16 + 54 / 32 : ℚ) = -(3 / 16) := by norm_num
+theorem section_29 :
+    Tendsto (fun x : ℝ ↦ ∑' k : ℕ, (-1) ^ k * (((k : ℝ) + 1) * (3 * k + 2) / 2) ^ 2 * x ^ (k + 1))
+      (𝓝[<] 1) (𝓝 (3 / 16)) ∧
+    Tendsto (fun x : ℝ ↦ ∑' k : ℕ, (-1) ^ k * (((k : ℝ) + 1) * (3 * k + 4) / 2) ^ 2 * x ^ (k + 1))
+      (𝓝[<] 1) (𝓝 (-3 / 16)) := by
+  have key (a : ℕ → ℝ) (m : ℕ) (s : ℝ) (h : (fwdDiff 1)^[m] a = 0)
+      (hs : ∑ j ∈ Finset.range m, (-1) ^ j / 2 ^ (j + 1) * (fwdDiff 1)^[j] a 0 = s) :
+      Tendsto (fun x : ℝ ↦ ∑' k, (-1) ^ k * a k * x ^ (k + 1)) (𝓝[<] 1) (𝓝 s) :=
+    hs ▸ E212.section_9 h
+  refine ⟨key (fun k ↦ (((k : ℝ) + 1) * (3 * k + 2) / 2) ^ 2) 5 _ ?_ ?_,
+    key (fun k ↦ (((k : ℝ) + 1) * (3 * k + 4) / 2) ^ 2) 5 _ ?_ ?_⟩
+  all_goals
+    first
+    | (ext k
+       simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id, fwdDiff,
+         Pi.zero_apply]
+       push_cast
+       ring)
+    | (simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty,
+         Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id, fwdDiff]
+       norm_num)
 
 end Euler.E542
