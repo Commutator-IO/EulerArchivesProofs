@@ -42,6 +42,7 @@ public import Euler.Analysis.E120
 public import Euler.Analysis.E123
 public import Euler.Analysis.E125
 public import Euler.Analysis.E131
+public import Euler.Analysis.E136
 public import Euler.Analysis.E138
 public import Euler.Analysis.E145
 public import Euler.Analysis.E146
