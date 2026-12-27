@@ -132,6 +132,7 @@ public import Euler.Analysis.E464
 public import Euler.Analysis.E473
 public import Euler.Analysis.E475
 public import Euler.Analysis.E477
+public import Euler.Analysis.E477Odd
 public import Euler.Analysis.E477One
 public import Euler.Analysis.E482
 public import Euler.Analysis.E484

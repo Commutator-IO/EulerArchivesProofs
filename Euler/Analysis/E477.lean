@@ -28,7 +28,7 @@ It also proves two relations of the paper: a sum and the one with the exponents 
 together the product of the two simple sums with the sum of the total exponent
 (`exchange`), so that for equal exponents each sum is known (`equal_exponents`).
 
-That the right rule holds is proved in `Euler.Analysis.E477One` (`order_five`).
+That the right rule holds is proved in `Euler.Analysis.E477Odd` (`general_even`, `general_odd`).
 -/
 
 open Real

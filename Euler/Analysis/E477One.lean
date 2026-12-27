@@ -27,7 +27,7 @@ is `2p³` (`order_three`).
 **The order five (p. 179).** `S(2, 3) = (11/2)p⁵ − 2p²p³` and `S(3, 2) = 3p²p³ − (9/2)p⁵`
 (`order_five`), the first being the rule which § 36 has with a wrong sign (`E477.page_183`).
 
-**Limits.** The other sums whose total exponent is odd are not treated.
+The rule for every odd total exponent is proved in `Euler.Analysis.E477Odd`.
 -/
 
 open Finset Filter Topology
