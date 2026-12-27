@@ -6,6 +6,6 @@ required as a Lake dependency at commit 6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9
 not copied. Euler's works are in the public domain; the statements are those of the
 transcriptions of the companion repository euler-project.
 
-Vendored/PaperLib holds 12 files copied verbatim from google-deepmind/formal-papers,
-https://github.com/google-deepmind/formal-papers (Apache-2.0), release v4.36.0, commit
-73c76b4ba5589d4214cc55baeacc7d3984d29c86: the orthogonal Latin squares used for E530.
+It also requires google-deepmind/formal-papers, https://github.com/google-deepmind/formal-papers
+(Apache-2.0), release v4.36.0, through the fork https://github.com/mycaule/formal-papers, commit
+a7d62ed44d24cffa6288e1707ff1fddb000532b4 (one linter option added); not copied.

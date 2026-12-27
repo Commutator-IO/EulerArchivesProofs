@@ -27,6 +27,18 @@
    "configFile": "lakefile.toml"
   },
   {
+   "url": "https://github.com/mycaule/formal-papers",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "a7d62ed44d24cffa6288e1707ff1fddb000532b4",
+   "name": "FormalPapers",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "a7d62ed44d24cffa6288e1707ff1fddb000532b4",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/plausible",
    "type": "git",
    "subDir": null,
@@ -119,6 +131,30 @@
    "name": "TauCeti",
    "manifestFile": "lake-manifest.json",
    "inputRev": "aa3cfad1274c06cff25f2b58848498b3c3f68d0f",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/cslib-community/cslib-frontier.git",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "3edaa3ebf95cb6efbcf06b44c874b0aa74d90b6c",
+   "name": "«cslib-frontier»",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "release-v4.36.0",
+   "inherited": true,
+   "configFile": "lakefile.toml"
+  },
+  {
+   "url": "https://github.com/leanprover/cslib",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "22b39634cb3dc80d829683ad1f65c5680b722309",
+   "name": "cslib",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "v4.36.0",
    "inherited": true,
    "configFile": "lakefile.toml"
   },

@@ -6,6 +6,20 @@ defaultTargets = ["Euler"]
 [leanOptions]
 warningAsError = true
 
+# google-deepmind/formal-papers (Apache-2.0, « The Formal Papers Authors »): the theorems of Tarry
+# and of Bose, Shrikhande and Parker on orthogonal Latin squares, for E530. The fork
+# mycaule/formal-papers, branch v4.36-linter-fixes, is the release v4.36.0 (73c76b4) with one line
+# added to its lakefile: it turns off the numericProjections linter, which Mathlib 6c9a0a0 adds to
+# the standard set and which stops two of the files imported. Only the import closure of
+# `PaperLib.Combinatorics.LatinSquare.EulerConjecture` is compiled; it imports Mathlib only and
+# reaches no `megatheorem` (PaperLib's private axioms). cslib and cslib-frontier, which the package
+# requires, are fetched but not built. Declared before lean-pool, whose pin of Tau Ceti is the
+# workspace's. Back to google-deepmind at the move to Lean v4.37.
+[[require]]
+name = "FormalPapers"
+git = "https://github.com/mycaule/formal-papers"
+rev = "a7d62ed44d24cffa6288e1707ff1fddb000532b4"
+
 # LeanPool/lean-pool (Apache-2.0): the NumberTheoryToolkit, general lemmas first proved here for
 # E026, E036, E041, E072 and E798 and now imported back, module by module, at lean-pool's paths.
 # Pinned to the merge of PR 1241 into lean-pool's main, which replaces a `m.2` that
@@ -28,26 +42,3 @@ rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9"
 # Leonhard Euler's works, by Eneström number: one file per work, in topic directories as in Mathlib.
 [[lean_lib]]
 name = "Euler"
-
-# Code vendored from google-deepmind/formal-papers (Apache 2.0, « The Formal Papers Authors »),
-# release v4.36.0, commit 73c76b4: the 12 files of the import closure of
-# `PaperLib.Combinatorics.LatinSquare.EulerConjecture` (Tarry's theorem on the order 6; Bose,
-# Shrikhande and Parker on the other orders), for E530. They import Mathlib only and reach no
-# `megatheorem` (PaperLib's private axioms). Module names are kept, sources under `Vendored/`,
-# copied verbatim. The package itself is not required: under Mathlib 6c9a0a0 its files stop on the
-# numericProjections linter, turned off here, and it weighs 5.5 GB.
-[[lean_lib]]
-name = "PaperLib"
-srcDir = "Vendored"
-globs = ["PaperLib.+"]
-[lean_lib.leanOptions]
-pp.unicode.fun = true
-autoImplicit = false
-relaxedAutoImplicit = false
-maxSynthPendingDepth = 3
-weak.linter.flexible = true
-weak.linter.mathlibStandardSet = true
-weak.linter.style.numericProjections = false
-weak.linter.style.header = false
-weak.linter.style.longFile = 1500
-weak.linter.style.longFileDefValue = 1500

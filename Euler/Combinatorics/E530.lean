@@ -45,8 +45,8 @@ different.
 Bose, Shrikhande and Parker (1959–1960).
 
 **Limits.** The last three theorems are not proved in this library: they are translations, into
-Euler's terms, of `LatinSquare.exists_orthogonal_fin_iff` of google-deepmind/formal-papers, copied
-under `Vendored/` (`PaperLib.Combinatorics.LatinSquare.EulerConjecture`).
+Euler's terms, of `LatinSquare.exists_orthogonal_fin_iff` of google-deepmind/formal-papers
+(`PaperLib.Combinatorics.LatinSquare.EulerConjecture`).
 -/
 
 open Finset Function
