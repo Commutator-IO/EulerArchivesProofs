@@ -29,7 +29,9 @@ or half of it, is prime (pp. 123–126), with `112` primes above `100000` and `4
 decided. That for `aa + 1` has two faults (`list_right`, `printed_list`): `1080` is missing, though
 `1166401` is prime, and `1234` stands there, though `1522757 = 421·3617`. There are `110` primes
 above `100000` and `49` above a million (`counts`). That for `(aa + 1)/2` is right (`list_half`),
-but for `a = 1`, which gives `1`. The list for `(aa + 1)/10` has `553` wrongly (`slip_553`).
+but for `a = 1`, which gives `1`. The lists for `(aa + 1)/5` and `(aa + 1)/10` are right, decided
+by the same sieve (`sieve_quot`), but that `3` is wanting in the first (`list_fifth`) and `553`
+stands wrongly in the second (`slip_553`, `list_tenth`); their first values, `2` and `3`, give `1`.
 
 
 **The number of the primes.** On p. 101 the primes are said to be to all the numbers up to `N` as
@@ -37,8 +39,8 @@ but for `a = 1`, which gives `1`. The list for `(aa + 1)/10` has `553` wrongly (
 `1000`, whose logarithm is less than `7` (`thousand`).
 
 **Limits.** The rows put right are those of `2`, `641`, `653`, `1021`, `1033`, `1049`, `1381` and
-`1861`, some of them misprints of the prime only. The lists for `(aa + 1)/5` and `(aa + 1)/10` and
-the table of divisors of pp. 128–153 are not treated here.
+`1861`, some of them misprints of the prime only. The table of divisors of pp. 128–153 is not
+treated here.
 -/
 
 open Polynomial
@@ -384,5 +386,123 @@ theorem thousand : 80 < Nat.primeCounting 1000 ∧ Real.log 1000 < 7 := by
     push_cast
     nlinarith
   exact_mod_cast h3.trans_le h
+
+/-! ### The lists for `(aa + 1)/5` and `(aa + 1)/10` -/
+
+/-- **p. 120, Coroll. 4 and 5**: if `kM = aa + 1` with `k ≥ 2`, and `M` is odd and greater than
+`a`, then `M` is prime if and only if no prime `4n + 1` that is not above `a` divides it. -/
+@[euler "E283, 120"]
+theorem sieve_quot {a k M : ℕ} (h : k * M = a ^ 2 + 1) (hk : 2 ≤ k) (ha : 0 < a) (hM : a < M)
+    (hodd : M % 2 = 1) : M.Prime ↔ ∀ p, p.Prime → p % 4 = 1 → p ≤ a → ¬ p ∣ M := by
+  constructor
+  · intro hp p hq _ hle hd
+    have := (hp.eq_one_or_self_of_dvd p hd).resolve_left hq.ne_one
+    omega
+  · intro h'
+    by_contra hn
+    have h1 := Nat.minFac_sq_le_self (by omega) hn
+    have hp := Nat.minFac_prime (show M ≠ 1 by omega)
+    have hd := Nat.minFac_dvd M
+    have h2 : 2 * M ≤ a ^ 2 + 1 := by rw [← h]; exact Nat.mul_le_mul_right M hk
+    have h3 : M.minFac ≤ a := by nlinarith
+    have h4 := mod_four hp (a := a) (by rw [← h]; exact hd.mul_left k)
+    have h5 : M.minFac % 2 = 1 := by
+      refine hp.eq_two_or_odd.resolve_left fun h6 ↦ ?_
+      rw [h6] at hd
+      omega
+    exact h' _ hp (by omega) h3 hd
+
+/-- The sieve by the table, for the quotient `M`. -/
+def freeQ (a M : ℕ) : Bool := (table.map Prod.fst).all fun p ↦ p = 2 || a < p || M % p != 0
+
+theorem freeQ_iff {a M : ℕ} (ha : a < 2000) (hM : M ∣ a ^ 2 + 1) : freeQ a M = true ↔
+    ∀ p, p.Prime → p % 4 = 1 → p ≤ a → ¬ p ∣ M := by
+  simp only [freeQ, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq, bne_iff_ne]
+  constructor
+  · intro h p hp h4 hle hd
+    rcases h p (table_complete hp (by omega) (by omega)) with (h1 | h1) | h1
+    · omega
+    · omega
+    · exact h1 (Nat.mod_eq_zero_of_dvd hd)
+  · intro h p hp
+    obtain ⟨t, ht, rfl⟩ := List.mem_map.1 hp
+    obtain ⟨h1, -, h2⟩ := table_right t ht
+    by_cases h3 : t.1 = 2
+    · exact .inl (.inl h3)
+    by_cases h5 : a < t.1
+    · exact .inl (.inr h5)
+    refine .inr fun h6 ↦ h _ h1 ?_ (by omega) (Nat.dvd_of_mod_eq_zero h6)
+    have := mod_four h1 ((Nat.dvd_of_mod_eq_zero h6).trans hM)
+    have := h1.eq_two_or_odd
+    omega
+
+/-- **pp. 126–127**: Euler's list of the `a` for which `(aa + 1)/5` is prime. -/
+def fifthRoots : List ℕ :=
+  [2, 8, 12, 22, 28, 42, 48, 52, 58, 62, 78, 88, 92, 102, 108, 152, 158, 178, 188, 198, 202, 222,
+   238, 248, 258, 262, 272, 292, 298, 308, 312, 328, 352, 358, 362, 388, 402, 422, 428, 458, 462,
+   478, 488, 492, 508, 522, 558, 572, 588, 602, 622, 628, 638, 652, 662, 692, 698, 702, 728, 738,
+   758, 792, 828, 838, 842, 848, 862, 872, 898, 908, 912, 942, 962, 972, 978, 988, 1008, 1062,
+   1072, 1078, 1088, 1108, 1112, 1138, 1192, 1208, 1238, 1272, 1278, 1298, 1312, 1342, 1358, 1372,
+   1378, 1402, 1442, 1452, 1472, 1488, 1498]
+
+/-- **pp. 126–127**: the list for `(aa + 1)/5` is right, but that `2` gives `1` and that `3`,
+which gives `2`, is wanting. -/
+@[euler "E283, 126", euler "E283, 127"]
+theorem list_fifth {a : ℕ} (h : a ≤ 1500) (h5 : 5 ∣ a ^ 2 + 1) :
+    ((a ^ 2 + 1) / 5).Prime ↔ a = 3 ∨ (a ≠ 2 ∧ a ∈ fifthRoots) := by
+  have key : ∀ a < 1501, (a * a + 1) % 5 ≠ 0 ∨ a ≤ 4 ∨
+      (a % 2 = 1 ∧ (a * a + 1) / 5 % 2 = 0 ∧ 2 < (a * a + 1) / 5 ∧ a ∉ fifthRoots) ∨
+      (5 * ((a * a + 1) / 5) = a * a + 1 ∧ a < (a * a + 1) / 5 ∧ (a * a + 1) / 5 % 2 = 1 ∧
+        (freeQ a ((a * a + 1) / 5) = true ↔ a ∈ fifthRoots)) := by decide +kernel
+  rw [pow_two] at h5 ⊢
+  rcases key a (by omega) with h1 | h1 | ⟨-, h2, h3, h4⟩ | ⟨h2, h3, h4, h6⟩
+  · omega
+  · interval_cases a <;> first
+      | omega
+      | exact iff_of_true (by norm_num) (by decide)
+      | exact iff_of_false (by norm_num) (by decide)
+  · refine iff_of_false (fun hp ↦ ?_) (by rintro (rfl | ⟨-, h7⟩) <;> simp_all)
+    have := (hp.eq_one_or_self_of_dvd 2 (by omega)).resolve_left (by norm_num)
+    omega
+  · have hd : (a * a + 1) / 5 ∣ a ^ 2 + 1 := by rw [pow_two]; exact Dvd.intro_left _ h2
+    have ha : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; norm_num at h3)
+    rw [sieve_quot (by rw [pow_two]; exact h2) (by norm_num) ha h3 h4, ← freeQ_iff (by omega) hd,
+      h6]
+    constructor
+    · intro h7; exact .inr ⟨by rintro rfl; simp at h3, h7⟩
+    · rintro (rfl | ⟨-, h7⟩)
+      · simp at h3
+      · exact h7
+
+/-- **p. 127**: Euler's list of the `a` for which `(aa + 1)/10` is prime. -/
+def tenthRoots : List ℕ :=
+  [3, 7, 13, 17, 23, 27, 33, 37, 53, 63, 67, 77, 87, 97, 103, 113, 127, 137, 147, 153, 163, 167,
+   197, 223, 227, 247, 263, 267, 277, 283, 287, 297, 303, 323, 347, 363, 367, 373, 383, 397, 417,
+   427, 433, 453, 503, 513, 517, 527, 533, 537, 547, 553, 573, 587, 617, 627, 637, 653, 673, 677,
+   683, 753, 763, 773, 777, 797, 817, 823, 833, 847, 867, 873, 877, 883, 913, 917, 923, 927, 933,
+   937, 947, 953, 963, 997, 1047, 1053, 1063, 1073, 1103, 1117, 1137, 1147, 1163, 1167, 1173,
+   1187, 1197, 1213, 1233, 1247, 1273, 1337, 1367, 1377, 1387, 1397, 1413, 1417, 1423, 1447, 1473,
+   1497]
+
+/-- **p. 127**: the list for `(aa + 1)/10` is right, but that `3` gives `1` and that `553` stands in
+it wrongly (`slip_553`). -/
+@[euler "E283, 127"]
+theorem list_tenth {a : ℕ} (h : a ≤ 1500) (h10 : 10 ∣ a ^ 2 + 1) :
+    ((a ^ 2 + 1) / 10).Prime ↔ a ≠ 3 ∧ a ≠ 553 ∧ a ∈ tenthRoots := by
+  have key : ∀ a < 1501, (a * a + 1) % 10 ≠ 0 ∨ a ≤ 9 ∨
+      (10 * ((a * a + 1) / 10) = a * a + 1 ∧ a < (a * a + 1) / 10 ∧ (a * a + 1) / 10 % 2 = 1 ∧
+        (freeQ a ((a * a + 1) / 10) = true ↔ a ≠ 553 ∧ a ∈ tenthRoots)) := by decide +kernel
+  rw [pow_two] at h10 ⊢
+  rcases key a (by omega) with h1 | h1 | ⟨h2, h3, h4, h6⟩
+  · omega
+  · interval_cases a <;> first
+      | omega
+      | exact iff_of_true (by norm_num) (by decide)
+      | exact iff_of_false (by norm_num) (by decide)
+  · have hd : (a * a + 1) / 10 ∣ a ^ 2 + 1 := by rw [pow_two]; exact Dvd.intro_left _ h2
+    have ha : 0 < a := Nat.pos_of_ne_zero (by rintro rfl; norm_num at h3)
+    rw [sieve_quot (by rw [pow_two]; exact h2) (by norm_num) ha h3 h4, ← freeQ_iff (by omega) hd,
+      h6]
+    exact ⟨fun h7 ↦ ⟨by rintro rfl; norm_num at h3, h7⟩, fun h7 ↦ h7.2⟩
 
 end Euler.E283
