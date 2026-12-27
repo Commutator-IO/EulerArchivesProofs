@@ -28,7 +28,8 @@ positive when `e`, `f`, `k` are the distances of three points (`P_pos`). The thi
 its consequence are wrong: with `ee = 17/5`, `ff = 8/5`, `kk = 47/5` Euler's cubic has the roots
 `2, 3, 4`, and the third condition fails (`triangle_two_three_four`); with `ee = 1/15`,
 `ff = 4/15`, `kk = 3/5` it has the roots `1, 2, 2`, and `ff/ee = 4` (`triangle_one_two_two`). What
-does follow from the first two conditions is `ff/ee > 1/4` (`ratio_gt`).
+does follow from the first two conditions is `ff/ee > 1/4` (`ratio_gt`). Euler's own example of § 34
+breaks the third condition too (`own_example`).
 
 **Known.** The slip was corrected by A. Speiser in the Opera Omnia (I.26).
 
@@ -160,5 +161,15 @@ theorem page_123_false : √71 / (5 * √5) = √(71 / 125) ∧ √(71 / 125 : �
   · rw [show (71 / 125 : ℝ) = 71 / (5 ^ 2 * 5) by norm_num, sqrt_div (by norm_num),
       sqrt_mul (by norm_num), sqrt_sq (by norm_num)]
   · exact sqrt_lt_sqrt (by norm_num) (by norm_num)
+
+/-- **p. 123, § 34**: Euler's own example, `ee = 3`, `ff = 2`, `kk = 9`, fulfils the first two
+conditions of § 31 and breaks the third: `27 < 14 + 2√43`. -/
+@[euler "E325, 123"]
+theorem own_example : 2 * 3 + 2 < (9 : ℝ) ∧ (9 : ℝ) < 2 * 3 + 2 * 2 ∧
+    ¬ 3 * (9 : ℝ) > 4 * 3 + 2 + 2 * √(3 ^ 2 + 11 * 3 * 2 - 8 * 2 ^ 2) := by
+  refine ⟨by norm_num, by norm_num, ?_⟩
+  rw [show (3 ^ 2 + 11 * 3 * 2 - 8 * 2 ^ 2 : ℝ) = 43 by norm_num, not_lt]
+  have : (13 / 2 : ℝ) < √43 := lt_sqrt_of_sq_lt (by norm_num)
+  linarith
 
 end Euler.E325
