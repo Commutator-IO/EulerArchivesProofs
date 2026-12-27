@@ -35,6 +35,7 @@ public import Euler.Analysis.E097
 public import Euler.Analysis.E099
 public import Euler.Analysis.E099Points
 public import Euler.Analysis.E101
+public import Euler.Analysis.E101Logarithms
 public import Euler.Analysis.E101Products
 public import Euler.Analysis.E110
 public import Euler.Analysis.E111
@@ -93,6 +94,7 @@ public import Euler.Analysis.E336
 public import Euler.Analysis.E342
 public import Euler.Analysis.E342Steps
 public import Euler.Analysis.E352
+public import Euler.Analysis.E352Conjecture
 public import Euler.Analysis.E354
 public import Euler.Analysis.E366
 public import Euler.Analysis.E371
@@ -201,6 +203,7 @@ public import Euler.Combinatorics.E795
 public import Euler.Combinatorics.E821
 public import Euler.Geometry.E012
 public import Euler.Geometry.E102
+public import Euler.Geometry.E102Quadrature
 public import Euler.Geometry.E147
 public import Euler.Geometry.E231
 public import Euler.Geometry.E289
@@ -230,9 +233,11 @@ public import Euler.NumberTheory.E228
 public import Euler.NumberTheory.E241
 public import Euler.NumberTheory.E255
 public import Euler.NumberTheory.E256
+public import Euler.NumberTheory.E256Theorems
 public import Euler.NumberTheory.E262
 public import Euler.NumberTheory.E271
 public import Euler.NumberTheory.E279
+public import Euler.NumberTheory.E282
 public import Euler.NumberTheory.E283
 public import Euler.NumberTheory.E323
 public import Euler.NumberTheory.E369
