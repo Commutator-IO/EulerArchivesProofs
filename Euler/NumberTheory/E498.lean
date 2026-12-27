@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 import Euler.Attr
+import Euler.NumberTheory.E256Theorems
 
 @[expose] public section
 
@@ -30,7 +31,14 @@ property for the suitable values of `n`, such as `2` and `3`.
 for `xx + yy`: a number greater than `1` which is the sum of two squares prime to each other, and of
 two squares in no other way, is a prime or the double of a prime (`put_right`).
 
-**Limits.** The formulas `nxx + yy` with `n > 1` are not treated in this second sense.
+In the same sense it is right for `2xx + yy` (`put_right_two`), by Euler's own division: if the
+prime `p = 2cc + dd` divides `2aa + bb`, the quotient is again `2ff + ee` (`second_two`), and the
+two factors put together the other way give a second representation. For `3xx + yy` it is not:
+`21 = 3·4 + 9` in this way only (`twenty_one`). Up to `200000` the exceptions for `3xx + yy` are
+the numbers `3p`, `p` a prime, by a search that is not part of the proofs.
+
+**Limits.** The formulas `nxx + yy` with `n > 3` are not treated in this second sense, nor is the
+statement for `3xx + yy` with the numbers `3p` allowed.
 -/
 
 namespace Euler.E498
@@ -235,5 +243,160 @@ theorem put_right {N a b : ℕ} (hN : 1 < N) (hab : a.Coprime b) (h : a ^ 2 + b 
       exact hNp (hn ▸ hp)
     have h3 : n ≠ 2 := by rintro rfl; exact h2 ⟨_, hn.trans (mul_comm _ _)⟩
     omega
+
+/-! ### The formula `2xx + yy` -/
+
+/-- Euler's division: if the odd prime `p = 2cc + dd` divides `N = 2aa + bb` through `ad − bc`, the
+quotient `m` is `2ff + ee`, and `N` comes back as `2(df + ce)² + (de − 2cf)²`; the other way of
+putting the two together gives `2(df − ce)² + (de + 2cf)²`. Unless `m` is `1` or `2`, or `a`, `b`
+have a common factor, this second way has another `x`. -/
+theorem second_two {p : ℕ} {N m a b c d : ℤ} (hp : p.Prime) (hc : c ≠ 0) (hd : d ≠ 0)
+    (hpd : (p : ℤ) = 2 * c ^ 2 + d ^ 2) (hN : N = 2 * a ^ 2 + b ^ 2) (hab : IsCoprime a b)
+    (hdiv : (p : ℤ) ∣ a * d - b * c) (hm : N = p * m) (hm1 : m ≠ 1) (hm2 : m ≠ 2) :
+    ∃ x y : ℤ, N = 2 * x ^ 2 + y ^ 2 ∧ x.natAbs ≠ a.natAbs := by
+  have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
+  have hpp : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hp
+  obtain ⟨f, hf⟩ := hdiv
+  have hid : (2 * a * c + b * d) ^ 2 + 2 * (a * d - b * c) ^ 2 = N * p := by
+    rw [hN, hpd]; ring
+  obtain ⟨e, he⟩ : (p : ℤ) ∣ 2 * a * c + b * d := by
+    refine hpp.dvd_of_dvd_pow (n := 2) ⟨N - 2 * p * f ^ 2, ?_⟩
+    linear_combination hid - 2 * (a * d - b * c + p * f) * hf
+  have hme : m = e ^ 2 + 2 * f ^ 2 := by
+    refine mul_left_cancel₀ (pow_ne_zero 2 hp0) ?_
+    have : (p : ℤ) ^ 2 * (e ^ 2 + 2 * f ^ 2) = N * p := by rw [← hid, he, hf]; ring
+    linear_combination -(p : ℤ) * hm - this
+  have ha : a = d * f + c * e := by
+    refine mul_left_cancel₀ hp0 ?_
+    linear_combination a * hpd + d * hf + c * he
+  have hb : b = d * e - 2 * c * f := by
+    refine mul_left_cancel₀ hp0 ?_
+    linear_combination b * hpd + d * he - 2 * c * hf
+  refine ⟨d * f - c * e, d * e + 2 * c * f, ?_, fun hx ↦ ?_⟩
+  · rw [hm, hme, hpd]; ring
+  have h0 : c * e * (d * f) = 0 := by
+    have := Int.natAbs_eq_iff_sq_eq.1 hx
+    rw [ha] at this
+    have h4 : 4 * (c * e * (d * f)) = 0 := by linear_combination -this
+    linarith
+  rcases mul_eq_zero.1 h0 with h0 | h0 <;> rcases mul_eq_zero.1 h0 with h0 | h0
+  · exact hc h0
+  · subst h0
+    have hu : IsUnit f := hab.isUnit_of_dvd' ⟨d, by rw [ha]; ring⟩ ⟨-2 * c, by rw [hb]; ring⟩
+    rcases Int.isUnit_iff.1 hu with rfl | rfl <;> exact hm2 (by rw [hme]; norm_num)
+  · exact hd h0
+  · subst h0
+    have hu : IsUnit e := hab.isUnit_of_dvd' ⟨c, by rw [ha]; ring⟩ ⟨d, by rw [hb]; ring⟩
+    rcases Int.isUnit_iff.1 hu with rfl | rfl <;> exact hm1 (by rw [hme]; norm_num)
+
+/-- **p. 337**, put right for `2xx + yy`: `N` is `2aa + bb` with `a`, `b` prime to each other, and
+is contained once only in `2xx + yy` when `0` and the pairs with a common factor are counted too;
+then `N` is a prime or the double of a prime. -/
+@[euler "E498, 337"]
+theorem put_right_two {N a b : ℕ} (hN : 1 < N) (hab : a.Coprime b) (h : 2 * a ^ 2 + b ^ 2 = N)
+    (hu : ∃! q : ℕ × ℕ, 2 * q.1 ^ 2 + q.2 ^ 2 = N) :
+    N.Prime ∨ ∃ p : ℕ, p.Prime ∧ N = 2 * p := by
+  have key : ∀ p m : ℕ, p.Prime → p ≠ 2 → N = p * m → m = 1 ∨ m = 2 := by
+    intro p m hp h2 e
+    by_contra hm
+    simp only [not_or] at hm
+    have := Fact.mk hp
+    have hpa : ¬ p ∣ a := by
+      intro ha
+      have hb : p ∣ b ^ 2 := (Nat.dvd_add_right ((ha.pow two_ne_zero).mul_left 2)).1
+        (h ▸ e ▸ dvd_mul_right p m)
+      exact hp.one_lt.ne' (Nat.dvd_one.1 (Nat.Coprime.gcd_eq_one hab ▸
+        Nat.dvd_gcd ha (hp.dvd_of_dvd_pow hb)))
+    have hs : IsSquare (-2 : ZMod p) := by
+      have hz : ((2 * a ^ 2 + b ^ 2 : ℕ) : ZMod p) = 0 := by
+        rw [h, e]; push_cast; simp
+      have ha0 : (a : ZMod p) ≠ 0 := by rwa [Ne, ZMod.natCast_eq_zero_iff]
+      refine ⟨b * (a : ZMod p)⁻¹, ?_⟩
+      push_cast at hz
+      field_simp
+      linear_combination -hz
+    obtain ⟨c, d, hcd⟩ := E256.theorem_II hp ((ZMod.exists_sq_eq_neg_two_iff h2).1 hs)
+    have hc : c ≠ 0 := by
+      rintro rfl
+      have : p = d.natAbs ^ 2 := by zify; simpa using hcd
+      rw [this] at hp
+      exact Nat.Prime.not_prime_pow le_rfl hp
+    have hd : d ≠ 0 := by
+      rintro rfl
+      have : p = 2 * c.natAbs ^ 2 := by zify; simpa using hcd
+      have := (hp.eq_one_or_self_of_dvd 2 ⟨_, this⟩).resolve_left (by norm_num)
+      exact h2 this.symm
+    have hN' : (N : ℤ) = 2 * a ^ 2 + b ^ 2 := by rw [← h]; push_cast; ring
+    have hm' : (N : ℤ) = p * m := by rw [e]; push_cast; ring
+    have hab' : IsCoprime (a : ℤ) b := Nat.isCoprime_iff_coprime.2 hab
+    have hpp : Prime (p : ℤ) := Nat.prime_iff_prime_int.1 hp
+    have hdvd : (p : ℤ) ∣ 2 * ((a * d - b * c) * (a * d + b * c)) :=
+      ⟨d ^ 2 * m - b ^ 2, by linear_combination d ^ 2 * hm' - d ^ 2 * hN' + b ^ 2 * hcd⟩
+    have h2' : ¬ (p : ℤ) ∣ 2 := fun h2d ↦ h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1
+      (by exact_mod_cast h2d))
+    have hm1 : (m : ℤ) ≠ 1 := by exact_mod_cast hm.1
+    have hm2 : (m : ℤ) ≠ 2 := by exact_mod_cast hm.2
+    obtain ⟨x, y, hxy, hx⟩ : ∃ x y : ℤ, (N : ℤ) = 2 * x ^ 2 + y ^ 2 ∧ x.natAbs ≠ a := by
+      rcases (hpp.dvd_or_dvd hdvd).resolve_left h2' |> hpp.dvd_or_dvd with d1 | d1
+      · simpa using second_two hp hc hd hcd hN' hab' d1 hm' hm1 hm2
+      · simpa using second_two hp (neg_ne_zero.2 hc) hd (by rw [hcd]; ring) hN' hab'
+          (by convert d1 using 1; ring) hm' hm1 hm2
+    have h1 : 2 * x.natAbs ^ 2 + y.natAbs ^ 2 = N := by
+      zify; simp only [sq_abs]; exact hxy.symm
+    exact hx (congrArg Prod.fst (hu.unique (y₁ := (x.natAbs, y.natAbs)) (y₂ := (a, b)) h1 h))
+  by_cases hodd : N % 2 = 1
+  · have hp := Nat.minFac_prime (show N ≠ 1 by omega)
+    have h2 : N.minFac ≠ 2 := fun h2 ↦ by
+      have := Nat.minFac_dvd N
+      rw [h2] at this
+      omega
+    rcases key _ _ hp h2 (Nat.mul_div_cancel' (Nat.minFac_dvd N)).symm with h1 | h1
+    · left
+      rw [← Nat.mul_div_cancel' (Nat.minFac_dvd N), h1, mul_one]
+      exact hp
+    · have := Nat.mul_div_cancel' (Nat.minFac_dvd N)
+      rw [h1] at this
+      omega
+  obtain ⟨M, rfl⟩ : 2 ∣ N := by omega
+  have hb : 2 ∣ b := Nat.prime_two.dvd_of_dvd_pow
+    ((Nat.dvd_add_right (dvd_mul_right 2 _)).1 (h ▸ dvd_mul_right 2 M))
+  have hM : M % 2 = 1 := by
+    obtain ⟨b', rfl⟩ := hb
+    have ha : ¬ 2 ∣ a := fun ha ↦ by
+      have := Nat.dvd_one.1 (Nat.Coprime.gcd_eq_one hab ▸ Nat.dvd_gcd ha (dvd_mul_right 2 b'))
+      omega
+    have : a ^ 2 + 2 * b' ^ 2 = M := by linarith
+    have ha2 : a ^ 2 % 2 = 1 := by
+      rcases Nat.even_or_odd a with ⟨k, hk⟩ | ⟨k, hk⟩
+      · omega
+      · subst hk; ring_nf; omega
+    omega
+  by_cases hM1 : M = 1
+  · subst hM1
+    exact .inl Nat.prime_two
+  have hp := Nat.minFac_prime hM1
+  have h2 : M.minFac ≠ 2 := fun h2 ↦ by
+    have := Nat.minFac_dvd M
+    rw [h2] at this
+    omega
+  have e := Nat.mul_div_cancel' (Nat.minFac_dvd M)
+  rcases key _ (2 * (M / M.minFac)) hp h2 (by rw [mul_left_comm, e]) with h1 | h1
+  · omega
+  · refine .inr ⟨M.minFac, hp, ?_⟩
+    rw [show M / M.minFac = 1 by omega, mul_one] at e
+    rw [e]
+
+/-- **p. 337**: for `3xx + yy` the statement fails even in this second sense: `21 = 3·4 + 9`, with
+`2` and `3` prime to each other, and in no other way, `0` and common factors counted. -/
+@[euler "E498, 337"]
+theorem twenty_one : Nat.Coprime 2 3 ∧ 3 * 2 ^ 2 + 3 ^ 2 = 21 ∧
+    (∃! q : ℕ × ℕ, 3 * q.1 ^ 2 + q.2 ^ 2 = 21) ∧ ¬ (21 : ℕ).Prime ∧
+    ¬ ∃ p : ℕ, p.Prime ∧ 21 = 2 * p := by
+  refine ⟨by decide, by norm_num, ⟨(2, 3), by norm_num, fun ⟨x, y⟩ h ↦ ?_⟩, by norm_num,
+    fun ⟨p, _, h⟩ ↦ by omega⟩
+  dsimp only at h
+  have hx : x < 3 := by nlinarith
+  have hy : y < 5 := by nlinarith
+  interval_cases x <;> interval_cases y <;> simp_all
 
 end Euler.E498
