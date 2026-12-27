@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 import Euler.Attr
+import LeanPool.RamanujanNagell.Basic
 
 @[expose] public section
 
@@ -51,17 +52,17 @@ with `z = a + b√−n`, `Φ = arg z` and `‖z‖² = N`. All worked numbers: t
 Euclidean quotients and the convergents of §§ 11, 12, 15, 23 (by `decide`), the values of
 `powPair` that give Euler's `A`, `B` for `λ = 1, 3, 5, 10, 23` (`N = 3`) and
 `λ = 1, 4, 5, 9, 13` (`N = 2`), and every decomposition. For `2^λ = x² + 7` (§§ 4, 16, 17): the
-five solutions `x = 1, 3, 5, 11, 181` (`λ = 3, 4, 5, 7, 15`); that they are the only ones with
-`λ < 256` (`two_pow_eq_sq_add_seven_iff`, by a kernel-checked integer square root of
-`2^λ − 7` for each `λ`), which covers Euler's `λ = 213`; and Euler's claim of § 4, that no `x`
+five solutions `x = 1, 3, 5, 11, 181` (`λ = 3, 4, 5, 7, 15`); that they are the only ones, for
+every `λ` (`two_pow_eq_sq_add_seven_iff`), as Euler says in § 17; and his claim of § 4, that no `x`
 strictly between `11` and `181` works. For `λ = 213` (§§ 17–18): the exact `A`, `B`, from
 `powPair 7 1 1 213`, with `2²¹⁵ = (2A)² + 7(2B)²` and the `33` and `29` figures.
 
 **Where they differ.**
 * Euler's claim of § 17, that no power of `2` beyond `2¹⁵` is of the form `A² + 7`, is true:
   it is the Ramanujan–Nagell theorem (conjectured by Ramanujan in 1913, proved by Nagell in
-  1948). Euler's ground is heuristic (the partial quotients after `13/5` are small). The theorem
-  is not in Mathlib and is not proved here; this file proves it for `λ < 256` only.
+  1948). Euler's ground is heuristic (the partial quotients after `13/5` are small). The proof
+  is not in Mathlib and is not Euler's: it is the one of B. S. Banwait and X. Li in lean-pool
+  (`RamanujanNagell`), by unique factorization in the integers of `ℚ(√−7)`.
 * Misprints, proved in their corrected form: the quotient of `477` by `210` in the table of
   § 11 is `2`, not `9`; the index after `13/5` in § 16 is `16` (`213 = 16·13 + 5`), not `10`;
   the secondary convergent of § 22 is `125/38`, not `85/38` (its numerator is odd all the same).
@@ -142,103 +143,22 @@ and `181² + 7 = 2¹⁵`. -/
 theorem solutions_sound : ∀ p ∈ solutions, p.2 ^ 2 + 7 = 2 ^ p.1 := by
   decide +kernel
 
-/-- Integer square root by bisection, with fuel: from `lo² ≤ m < hi²` it keeps that bracket. -/
-def isqrtAux (m : ℕ) : ℕ → ℕ → ℕ → ℕ
-  | 0, lo, _ => lo
-  | f + 1, lo, hi =>
-    if hi ≤ lo + 1 then lo
-    else if (lo + hi) / 2 * ((lo + hi) / 2) ≤ m then isqrtAux m f ((lo + hi) / 2) hi
-    else isqrtAux m f lo ((lo + hi) / 2)
-
-/-- An integer square root of `m` that the kernel can compute (good for `m < 2²⁹⁹`); only its
-values are used, each checked by `decide`. -/
-def isqrt (m : ℕ) : ℕ := isqrtAux m 300 0 (m + 1)
-
-/-- The check made for each exponent `l`: `s = isqrt (2^l − 7)` brackets `2^l − 7` between `s²`
-and `(s + 1)²`, and if `2^l − 7 = s²` with `l ≥ 3`, then `(l, s)` is one of Euler's solutions. -/
-abbrev SearchOK (l : ℕ) : Prop :=
-  isqrt (2 ^ l - 7) * isqrt (2 ^ l - 7) ≤ 2 ^ l - 7 ∧
-    2 ^ l - 7 < (isqrt (2 ^ l - 7) + 1) * (isqrt (2 ^ l - 7) + 1) ∧
-    (isqrt (2 ^ l - 7) * isqrt (2 ^ l - 7) = 2 ^ l - 7 → 3 ≤ l →
-      (l, isqrt (2 ^ l - 7)) ∈ solutions)
-
-instance (l : ℕ) : Decidable (SearchOK l) :=
-  inferInstanceAs (Decidable (isqrt (2 ^ l - 7) * isqrt (2 ^ l - 7) ≤ 2 ^ l - 7 ∧
-    2 ^ l - 7 < (isqrt (2 ^ l - 7) + 1) * (isqrt (2 ^ l - 7) + 1) ∧
-    (isqrt (2 ^ l - 7) * isqrt (2 ^ l - 7) = 2 ^ l - 7 → 3 ≤ l →
-      (l, isqrt (2 ^ l - 7)) ∈ solutions)))
-
-theorem searchOK_0 : ∀ k < 64, SearchOK k := by
-  decide +kernel
-
-theorem searchOK_1 : ∀ k < 64, SearchOK (k + 64) := by
-  decide +kernel
-
-theorem searchOK_2 : ∀ k < 64, SearchOK (k + 128) := by
-  decide +kernel
-
-theorem searchOK_3 : ∀ k < 64, SearchOK (k + 192) := by
-  decide +kernel
-
-theorem searchOK_of_lt {l : ℕ} (hl : l < 256) : SearchOK l := by
-  by_cases h0 : l < 64
-  · exact searchOK_0 l h0
-  by_cases h1 : l < 128
-  · have h := searchOK_1 (l - 64) (by omega)
-    rwa [Nat.sub_add_cancel (by omega)] at h
-  by_cases h2 : l < 192
-  · have h := searchOK_2 (l - 128) (by omega)
-    rwa [Nat.sub_add_cancel (by omega)] at h
-  have h := searchOK_3 (l - 192) (by omega)
-  rwa [Nat.sub_add_cancel (by omega)] at h
-
-theorem eq_of_mul_self_bracket {x s m : ℕ} (hx : x * x = m) (h1 : s * s ≤ m)
-    (h2 : m < (s + 1) * (s + 1)) : x = s := by
-  have a : s ≤ x := by
-    by_contra hc
-    have := Nat.mul_self_lt_mul_self (by omega : x < s)
-    omega
-  have b : x ≤ s := by
-    by_contra hc
-    have := Nat.mul_self_le_mul_self (by omega : s + 1 ≤ x)
-    omega
-  omega
-
-/-- **p. 14** (§ 17), up to a bound: Euler's claim that `x = 1, 3, 5, 11, 181` are the only `x`
-with `x² + 7` a power of `2`, for every exponent `λ < 256`. -/
+/-- **p. 14** (§ 17): Euler's claim, that `x = 1, 3, 5, 11, 181` are the only `x` with `x² + 7` a
+power of `2`, for every exponent. This is the Ramanujan–Nagell theorem, taken from lean-pool. -/
 @[euler "E683, 14"]
-theorem two_pow_eq_sq_add_seven_iff {l x : ℕ} (hl : l < 256) :
-    x ^ 2 + 7 = 2 ^ l ↔ (l, x) ∈ solutions := by
-  constructor
-  · intro h
-    obtain ⟨h1, h2, h3⟩ := searchOK_of_lt hl
-    have hx : x * x = 2 ^ l - 7 := by
-      rw [← sq]
-      exact Nat.eq_sub_of_add_eq h
-    have h3l : 3 ≤ l := by
-      by_contra hc
-      have h4 : 2 ^ l ≤ 4 :=
-        (Nat.pow_le_pow_right (by norm_num) (by omega : l ≤ 2)).trans (by norm_num)
-      omega
-    have hxs := eq_of_mul_self_bracket hx h1 h2
-    subst hxs
-    exact h3 hx h3l
-  · intro h
-    exact solutions_sound (l, x) h
+theorem two_pow_eq_sq_add_seven_iff {l x : ℕ} : x ^ 2 + 7 = 2 ^ l ↔ (l, x) ∈ solutions := by
+  refine ⟨fun h ↦ ?_, solutions_sound (l, x)⟩
+  have h := (ramanujanNagellExact x l).1 (by exact_mod_cast h)
+  simp only [Prod.mk.injEq] at h
+  simp only [solutions, List.mem_cons, Prod.mk.injEq, List.not_mem_nil]
+  rcases h with h | h | h | h | h | h | h | h | h | h <;> obtain ⟨a, b⟩ := h <;> omega
 
 /-- **p. 5** (§ 4): « dehinc autem alius casus non occurrit, vsque ad `x = 181` »: no `x` strictly
 between `11` and `181` makes `xx + 7` a power of `2`. -/
 @[euler "E683, 5"]
 theorem no_solution_between {x l : ℕ} (h11 : 11 < x) (h181 : x < 181) : x ^ 2 + 7 ≠ 2 ^ l := by
   intro h
-  have hl : l < 16 := by
-    by_contra hc
-    have h1 : 2 ^ 16 ≤ 2 ^ l := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have h2 : x ^ 2 < 181 ^ 2 := Nat.pow_lt_pow_left h181 (by norm_num)
-    rw [show (2 : ℕ) ^ 16 = 65536 by norm_num] at h1
-    rw [show (181 : ℕ) ^ 2 = 32761 by norm_num] at h2
-    omega
-  have hm := (two_pow_eq_sq_add_seven_iff (by omega : l < 256)).1 h
+  have hm := two_pow_eq_sq_add_seven_iff.1 h
   simp [solutions] at hm
   omega
 

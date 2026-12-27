@@ -48,7 +48,8 @@ reperiri debere ») among the convergents of the continued fraction of `π/Φ`, 
 * Left out: the converse of Proposition 1 (`B_λ = ±½` gives the solution `x = |2A_λ|`); the
   inequality `(a_(k+1) + 2) q_k > 2^(p_k/2 + 2) Φ/(π√7)` on the next partial quotient, which is
   the modern form of Euler's argument of § 17; and the completeness of the list of solutions
-  (the Ramanujan–Nagell theorem), which neither Euler's argument nor this file proves.
+  (the Ramanujan–Nagell theorem), which Euler's argument does not prove; it is
+  `two_pow_eq_sq_add_seven_iff` in `Euler.NumberTheory.E683`, taken from lean-pool.
 -/
 
 namespace Euler.E683
