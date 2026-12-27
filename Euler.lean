@@ -213,6 +213,7 @@ public import Euler.Geometry.E609
 public import Euler.Geometry.E648
 public import Euler.Geometry.E693
 public import Euler.Geometry.E730
+public import Euler.Geometry.E819Flexible
 public import Euler.NumberTheory.E026
 public import Euler.NumberTheory.E029
 public import Euler.NumberTheory.E036
