@@ -25,8 +25,9 @@ pp. 275–314.
 divide no `pp + 39qq` with `p`, `q` prime to them, and `103 = 8² + 39` is missing (`wrong`). Thus
 put right, the list is complete (`list_right`).
 
-**Limits.** That each of the divisors, or its triple, or its quintuple, is itself `pp + 39qq` is not
-treated.
+**The three classes (p. 311).** Every odd divisor of a number `pp + 39`, or its triple, or its
+quintuple, is itself `pp + 39qq` (`three_classes`). The proof is the reduction of the forms of
+Lagrange, which Euler uses here.
 -/
 
 namespace Euler.E598
@@ -121,5 +122,106 @@ theorem wrong : (∀ p q : ℤ, 113 ∣ p ^ 2 + 39 * q ^ 2 → 113 ∣ p ∧ 113
   · obtain ⟨h1, h2⟩ := a2 p q (by exact_mod_cast (ZMod.intCast_zmod_eq_zero_iff_dvd _ 269).2 h)
     exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ 269).1 h1,
       (ZMod.intCast_zmod_eq_zero_iff_dvd _ 269).1 h2⟩
+
+/-- The forms `aRR + 2bRS + cSS` with `ac − bb = 39` are brought to those of §§ 43, I–IV. -/
+theorem reduction {D : ℤ} (hD : D % 2 = 1) (n : ℕ) : ∀ a b c r s : ℤ, 0 < a → 0 < c → a + c ≤ n →
+    a * c = b ^ 2 + 39 → D = a * r ^ 2 + 2 * b * r * s + c * s ^ 2 →
+    ∃ k ∈ ({1, 3, 5} : Set ℤ), ∃ p q : ℤ, k * D = p ^ 2 + 39 * q ^ 2 := by
+  induction n with
+  | zero => intro a b c r s ha hc h; push_cast at h; omega
+  | succ n ih =>
+    intro a b c r s ha hc hn e hv
+    push_cast at hn
+    -- the four steps that make `a + c` smaller
+    by_cases h1 : a < 2 * b
+    · exact ih a (b - a) (c - 2 * b + a) (r + s) s ha (by nlinarith [sq_nonneg (b - a)]) (by omega)
+        (by linear_combination e) (by linear_combination hv)
+    by_cases h2 : a < -(2 * b)
+    · exact ih a (b + a) (c + 2 * b + a) (r - s) s ha (by nlinarith [sq_nonneg (b + a)]) (by omega)
+        (by linear_combination e) (by linear_combination hv)
+    by_cases h3 : c < 2 * b
+    · exact ih (a - 2 * b + c) (b - c) c r (s + r) (by nlinarith [sq_nonneg (b - c)]) hc (by omega)
+        (by linear_combination e) (by linear_combination hv)
+    by_cases h4 : c < -(2 * b)
+    · exact ih (a + 2 * b + c) (b + c) c r (s - r) (by nlinarith [sq_nonneg (b + c)]) hc (by omega)
+        (by linear_combination e) (by linear_combination hv)
+    push Not at h1 h2 h3 h4
+    have hb : 3 * b ^ 2 ≤ 39 := by
+      rcases le_total 0 b with h0 | h0
+      · nlinarith [mul_le_mul h1 h3 (by omega) ha.le]
+      · nlinarith [mul_le_mul h2 h4 (by omega) ha.le]
+    have hb1 : -3 ≤ b := by nlinarith
+    have hb2 : b ≤ 3 := by nlinarith
+    have ha2 : a ≤ 48 := by nlinarith
+    have even : ∀ z : ℤ, D ≠ 2 * z := fun z hz ↦ by omega
+    interval_cases b <;> norm_num at e h1 h2 h3 h4
+    · interval_cases a <;> first
+        | (exfalso; omega)
+        | (obtain rfl : c = 8 := by omega
+           exact (even (3 * r ^ 2 - 3 * r * s + 4 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 6 := by omega
+           exact (even (4 * r ^ 2 - 3 * r * s + 3 * s ^ 2) (by linear_combination hv)).elim)
+    · interval_cases a <;> (exfalso; omega)
+    · interval_cases a <;> first
+        | (exfalso; omega)
+        | (obtain rfl : c = 20 := by omega
+           exact (even (r ^ 2 - r * s + 10 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 10 := by omega
+           exact (even (2 * r ^ 2 - r * s + 5 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 4 := by omega
+           exact (even (5 * r ^ 2 - r * s + 2 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 2 := by omega
+           exact (even (10 * r ^ 2 - r * s + s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 8 := by omega
+           exact ⟨5, by simp, 5 * r - s, s, by linear_combination 5 * hv⟩)
+        | (obtain rfl : c = 5 := by omega
+           exact ⟨5, by simp, 5 * s - r, r, by linear_combination 5 * hv⟩)
+    · interval_cases a <;> first
+        | (exfalso; omega)
+        | (obtain rfl : c = 39 := by omega
+           exact ⟨1, by simp, r, s, by linear_combination hv⟩)
+        | (obtain rfl : c = 13 := by omega
+           exact ⟨3, by simp, 3 * r, s, by linear_combination 3 * hv⟩)
+        | (obtain rfl : c = 3 := by omega
+           exact ⟨3, by simp, 3 * s, r, by linear_combination 3 * hv⟩)
+        | (obtain rfl : c = 1 := by omega
+           exact ⟨1, by simp, s, r, by linear_combination hv⟩)
+    · interval_cases a <;> first
+        | (exfalso; omega)
+        | (obtain rfl : c = 20 := by omega
+           exact (even (r ^ 2 + r * s + 10 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 10 := by omega
+           exact (even (2 * r ^ 2 + r * s + 5 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 4 := by omega
+           exact (even (5 * r ^ 2 + r * s + 2 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 2 := by omega
+           exact (even (10 * r ^ 2 + r * s + s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 8 := by omega
+           exact ⟨5, by simp, 5 * r + s, s, by linear_combination 5 * hv⟩)
+        | (obtain rfl : c = 5 := by omega
+           exact ⟨5, by simp, 5 * s + r, r, by linear_combination 5 * hv⟩)
+    · interval_cases a <;> (exfalso; omega)
+    · interval_cases a <;> first
+        | (exfalso; omega)
+        | (obtain rfl : c = 8 := by omega
+           exact (even (3 * r ^ 2 + 3 * r * s + 4 * s ^ 2) (by linear_combination hv)).elim)
+        | (obtain rfl : c = 6 := by omega
+           exact (even (4 * r ^ 2 + 3 * r * s + 3 * s ^ 2) (by linear_combination hv)).elim)
+
+/-- **p. 311**: `D = F`, `3D = F` or `5D = F`, for every odd divisor `D` of a number `pp + 39`. -/
+@[euler "E598, 311"]
+theorem three_classes {D p : ℤ} (hD : 0 < D) (ho : D % 2 = 1) (h : D ∣ p ^ 2 + 39) :
+    ∃ x y : ℤ, D = x ^ 2 + 39 * y ^ 2 ∨ 3 * D = x ^ 2 + 39 * y ^ 2 ∨
+      5 * D = x ^ 2 + 39 * y ^ 2 := by
+  obtain ⟨c, hc⟩ := h
+  have hc0 : 0 < c := by
+    by_contra h0
+    nlinarith [sq_nonneg p, mul_nonneg hD.le (sub_nonneg.2 (not_lt.1 h0))]
+  obtain ⟨k, hk, x, y, e⟩ := reduction ho (D + c).toNat D p c 1 0 hD hc0 (by omega)
+    hc.symm (by ring)
+  rcases hk with rfl | rfl | rfl
+  · exact ⟨x, y, .inl (by linear_combination e)⟩
+  · exact ⟨x, y, .inr (.inl e)⟩
+  · exact ⟨x, y, .inr (.inr e)⟩
 
 end Euler.E598

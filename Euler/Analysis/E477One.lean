@@ -24,7 +24,10 @@ partial sums of `1/y`. Its sum is given by a rule drawn from the first cases by 
 `2 S(m, 1) = (m + 2) pᵐ⁺¹ − (p² pᵐ⁻¹ + p³ pᵐ⁻² + … + pᵐ⁻¹ p²)` (`section_22`). For `m = 2` the sum
 is `2p³` (`order_three`).
 
-**Limits.** Only this family; the sums whose total exponent is odd are not treated.
+**The order five (p. 179).** `S(2, 3) = (11/2)p⁵ − 2p²p³` and `S(3, 2) = 3p²p³ − (9/2)p⁵`
+(`order_five`), the first being the rule which § 36 has with a wrong sign (`E477.page_183`).
+
+**Limits.** The other sums whose total exponent is odd are not treated.
 -/
 
 open Finset Filter Topology
@@ -233,5 +236,63 @@ theorem order_three : q 2 1 = 2 * p 3 := by
   have h := section_22 (m := 2) le_rfl
   norm_num at h
   linarith
+
+/-- The product `p²p³`, its terms put together after `z = i + j + 2`. -/
+theorem product_two_three : p 2 * p 3 =
+    (q 2 3 - p 5) + 3 * (q 3 2 - p 5) + 6 * (q 4 1 - p 5) := by
+  have s2 := summable_p (k := 2) (by norm_num)
+  have s3 := summable_p (k := 3) (by norm_num)
+  obtain ⟨f, hf⟩ : ∃ f : ℕ → ℝ, f = (fun z : ℕ ↦ 1 / ((z : ℝ) + 1) ^ 2) :=
+    ⟨fun z : ℕ ↦ 1 / ((z : ℝ) + 1) ^ 2, rfl⟩
+  obtain ⟨g, hg⟩ : ∃ g : ℕ → ℝ, g = (fun z : ℕ ↦ 1 / ((z : ℝ) + 1) ^ 3) :=
+    ⟨fun z : ℕ ↦ 1 / ((z : ℝ) + 1) ^ 3, rfl⟩
+  have h1 : HasSum (fun n ↦ ∑ x ∈ antidiagonal n, f x.1 * g x.2) (p 2 * p 3) := by
+    rw [← hf] at s2
+    rw [← hg] at s3
+    have hm := s2.mul_of_nonneg s3 (fun z ↦ by rw [hf]; positivity) (fun z ↦ by rw [hg]; positivity)
+    have := (summable_sum_mul_antidiagonal_of_summable_mul hm).hasSum
+    rw [← s2.tsum_mul_tsum_eq_tsum_sum_antidiagonal s3 hm] at this
+    have e2 : ∑' z, f z = p 2 := by rw [hf, p]
+    have e3 : ∑' z, g z = p 3 := by rw [hg, p]
+    rwa [e2, e3] at this
+  rw [hf, hg] at h1
+  have h2 := ((hasSum_strict (k := 2) (l := 3) le_rfl (by norm_num)).add
+    ((hasSum_strict (k := 3) (l := 2) (by norm_num) (by norm_num)).mul_left 3)).add
+    ((hasSum_strict_one (m := 4) (by norm_num)).mul_left 6)
+  refine h1.unique (h2.congr_fun fun n ↦ ?_)
+  have a1 : ∀ f : ℕ → ℝ, ∑ i ∈ range (n + 1), f i = ∑ x ∈ antidiagonal n, f x.1 := fun f ↦
+    (Nat.sum_antidiagonal_eq_sum_range_succ_mk (fun x ↦ f x.1) n).symm
+  have a2 : ∀ f : ℕ → ℝ, ∑ i ∈ range (n + 1), f i = ∑ x ∈ antidiagonal n, f x.2 := fun f ↦ by
+    rw [a1, ← Nat.sum_antidiagonal_swap]; rfl
+  have e : ∀ A B C D : ℝ, A + 3 * B + 6 * C = A + 2 * B + 3 * C + B + 3 * C + D * 0 := by
+    intros; ring
+  rw [e _ _ _ 0, H]
+  nth_rewrite 1 [a2 fun i ↦ 1 / ((i : ℝ) + 1) ^ 3]
+  nth_rewrite 1 [a2 fun i ↦ 1 / ((i : ℝ) + 1) ^ 2]
+  nth_rewrite 1 [a2 fun i ↦ 1 / ((i : ℝ) + 1)]
+  rw [a1 fun i ↦ 1 / ((i : ℝ) + 1) ^ 2, a1 fun i ↦ 1 / ((i : ℝ) + 1)]
+  simp only [mul_sum, ← sum_add_distrib, mul_zero, add_zero]
+  refine sum_congr rfl fun x hx ↦ ?_
+  have hn : (n : ℝ) + 1 + 1 = (x.1 : ℝ) + 1 + ((x.2 : ℝ) + 1) := by
+    rw [← mem_antidiagonal.1 hx]; push_cast; ring
+  rw [hn]
+  have ha : (0 : ℝ) < (x.1 : ℝ) + 1 := by positivity
+  have hd : (0 : ℝ) < (x.2 : ℝ) + 1 := by positivity
+  generalize (x.1 : ℝ) + 1 = a at *
+  generalize (x.2 : ℝ) + 1 = d at *
+  field_simp
+  ring
+
+/-- **p. 179**, the order five; the rule of **§ 36, p. 183**, with the right sign. -/
+@[euler "E477, 179, 183"]
+theorem order_five : q 4 1 = 3 * p 5 - p 2 * p 3 ∧ q 3 2 = 3 * (p 2 * p 3) - 9 / 2 * p 5 ∧
+    q 2 3 = 11 / 2 * p 5 - 2 * (p 2 * p 3) := by
+  have h1 := section_22 (m := 4) (by norm_num)
+  rw [show Ico 2 4 = {2, 3} by decide, sum_pair (by norm_num)] at h1
+  norm_num at h1
+  have h2 := exchange (m := 2) (n := 3) (by norm_num) (by norm_num)
+  norm_num at h2
+  have h3 := product_two_three
+  refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 end Euler.E477
