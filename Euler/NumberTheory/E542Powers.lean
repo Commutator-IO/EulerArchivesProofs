@@ -6,9 +6,9 @@ Authors: Michel Hua
 module
 
 public import Mathlib
-public import Euler.Analysis.ContFrac
 import Euler.Attr
 
+@[expose] public section
 
 /-!
 # Euler, E542: the powers of the pentagonal numbers (§§ 22–31, pp. 69–75)
