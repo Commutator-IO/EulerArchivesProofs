@@ -24,6 +24,10 @@ for the product of the two sums.
 `9` (`page_183`). With the bracketed terms taken with the opposite sign the rule is that of p. 179,
 `q² = (11/2)p⁵ − 2p²p³`.
 
+It also proves two relations of the paper: a sum and the one with the exponents exchanged are
+together the product of the two simple sums with the sum of the total exponent
+(`exchange`), so that for equal exponents each sum is known (`equal_exponents`).
+
 **Limits.** The right rule is not proved.
 -/
 
@@ -76,6 +80,35 @@ theorem q_le {m n : ℕ} (hm : 1 < m) (hn : 1 < n) : q m n ≤ p m * p n := by
     mul_le_mul_of_nonneg_left (inner_le hn z) (by positivity)
   rw [p, ← tsum_mul_right]
   exact (s.of_nonneg_of_le (fun z ↦ by positivity) b).tsum_le_tsum b s
+
+theorem summable_q {m n : ℕ} (hm : 1 < m) (hn : 1 < n) : Summable fun z : ℕ ↦
+    1 / ((z : ℝ) + 1) ^ m * ∑ i ∈ Finset.range (z + 1), 1 / ((i : ℝ) + 1) ^ n :=
+  ((summable_p hm).mul_right (p n)).of_nonneg_of_le (fun z ↦ by positivity) fun z ↦
+    mul_le_mul_of_nonneg_left (inner_le hn z) (by positivity)
+
+/-- The two sums with the exponents exchanged: `S(m, n) + S(n, m) = pᵐ pⁿ + pᵐ⁺ⁿ`. -/
+@[euler "E477, 142"]
+theorem exchange {m n : ℕ} (hm : 1 < m) (hn : 1 < n) :
+    q m n + q n m = p m * p n + p (m + n) := by
+  have h1 := ((summable_q hm hn).hasSum.add (summable_q hn hm).hasSum).tendsto_sum_nat
+  have h2 := ((summable_p hm).hasSum.tendsto_sum_nat.mul
+    (summable_p hn).hasSum.tendsto_sum_nat).add
+    (summable_p (k := m + n) (by lia)).hasSum.tendsto_sum_nat
+  refine tendsto_nhds_unique h1 (h2.congr fun N ↦ ?_)
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    simp only [Finset.sum_range_succ] at ih ⊢
+    rw [← ih, pow_add]
+    field_simp
+    ring
+
+/-- For equal exponents the sum is known. -/
+@[euler "E477, 143"]
+theorem equal_exponents {m : ℕ} (hm : 1 < m) : q m m = (p m ^ 2 + p (2 * m)) / 2 := by
+  have h := exchange hm hm
+  rw [← two_mul m] at h
+  linarith
 
 /-- **§ 36, p. 183**: the sum for `m = 2`, `n = 3`. -/
 @[euler "E477, 183"]

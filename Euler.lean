@@ -131,6 +131,7 @@ public import Euler.Analysis.E464
 public import Euler.Analysis.E473
 public import Euler.Analysis.E475
 public import Euler.Analysis.E477
+public import Euler.Analysis.E477One
 public import Euler.Analysis.E482
 public import Euler.Analysis.E484
 public import Euler.Analysis.E485
@@ -146,12 +147,14 @@ public import Euler.Analysis.E540
 public import Euler.Analysis.E550
 public import Euler.Analysis.E553
 public import Euler.Analysis.E555
+public import Euler.Analysis.E565
 public import Euler.Analysis.E579
 public import Euler.Analysis.E585
 public import Euler.Analysis.E587
 public import Euler.Analysis.E588
 public import Euler.Analysis.E589
 public import Euler.Analysis.E590
+public import Euler.Analysis.E590Imaginary
 public import Euler.Analysis.E592
 public import Euler.Analysis.E594
 public import Euler.Analysis.E604
@@ -269,6 +272,7 @@ public import Euler.NumberTheory.E696
 public import Euler.NumberTheory.E699
 public import Euler.NumberTheory.E702
 public import Euler.NumberTheory.E708
+public import Euler.NumberTheory.E708Table
 public import Euler.NumberTheory.E715
 public import Euler.NumberTheory.E716
 public import Euler.NumberTheory.E718
