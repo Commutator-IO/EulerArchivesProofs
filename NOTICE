@@ -5,3 +5,8 @@ This repository builds on Mathlib, https://github.com/leanprover-community/mathl
 required as a Lake dependency at commit 6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9 (Lean v4.36.0);
 not copied. Euler's works are in the public domain; the statements are those of the
 transcriptions of the companion repository euler-project.
+
+It also requires google-deepmind/formal-papers, https://github.com/google-deepmind/formal-papers
+(Apache-2.0), release v4.36.0, through the fork https://github.com/mycaule/formal-papers, commit
+1e8e0e995ebd2a0683d7202795ad27c490d9824d (reduced to the 12 files used, with
+one linter option added); not copied.

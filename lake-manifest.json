@@ -27,6 +27,18 @@
    "configFile": "lakefile.toml"
   },
   {
+   "url": "https://github.com/mycaule/formal-papers",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "1e8e0e995ebd2a0683d7202795ad27c490d9824d",
+   "name": "FormalPapers",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "1e8e0e995ebd2a0683d7202795ad27c490d9824d",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/leanprover-community/plausible",
    "type": "git",
    "subDir": null,
