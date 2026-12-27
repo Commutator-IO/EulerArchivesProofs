@@ -208,6 +208,7 @@ public import Euler.Geometry.E012
 public import Euler.Geometry.E102
 public import Euler.Geometry.E102Quadrature
 public import Euler.Geometry.E147
+public import Euler.Geometry.E230Convex
 public import Euler.Geometry.E231
 public import Euler.Geometry.E289
 public import Euler.Geometry.E325
