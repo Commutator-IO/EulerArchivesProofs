@@ -25,7 +25,8 @@ Theorem 6: neither `ma⁴ + m³b⁴` nor `2ma⁴ + 2m³b⁴` can be a square.
 (`theorem_six_iff`), as for `m = a = b = 1`, where it is `4`. So both statements are right but for
 one case, which Euler excepts in Theorem 3 and forgets here.
 
-**Limits.** The first half of Theorem 6 is not treated.
+The first half of Theorem 6 is right as it stands: `ma⁴ + m³b⁴` is never a square
+(`theorem_six_first`), because `ab(aa + bb)` never is (`mul_not_isSquare`).
 -/
 
 namespace Euler.E098
@@ -73,5 +74,49 @@ theorem theorem_six_iff {m a b : ℤ} (hm : m ≠ 0) (ha : a ≠ 0) (hb : b ≠ 
 /-- **p. 139**: the least example, `m = a = b = 1`. -/
 @[euler "E98, 139"]
 theorem four : (2 * 1 * 1 ^ 4 + 2 * 1 ^ 3 * 1 ^ 4 : ℤ) = 2 ^ 2 := by norm_num
+
+/-- `ab(aa + bb)` is not a square, for `a` and `b` other than `0`. -/
+theorem mul_not_isSquare {a b : ℤ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    ¬ IsSquare (a * b * (a ^ 2 + b ^ 2)) := by
+  rintro ⟨w, hw⟩
+  have hs : a ^ 2 + b ^ 2 ≠ 0 := by positivity
+  have hw0 : w ≠ 0 := by
+    rintro rfl
+    exact mul_ne_zero (mul_ne_zero ha hb) hs (by simpa using hw)
+  by_cases hd : a ^ 2 - b ^ 2 = 0
+  · have h4 : w ^ 4 = 4 * b ^ 8 := by
+      have h2 : a ^ 2 = b ^ 2 := by linarith
+      have : w ^ 4 = a ^ 2 * b ^ 2 * (a ^ 2 + b ^ 2) ^ 2 := by
+        linear_combination (-(w ^ 2) - a * b * (a ^ 2 + b ^ 2)) * hw
+      rw [this, h2]
+      ring
+    have h2 : w ^ 2 = 2 * (b ^ 2) ^ 2 := by
+      have : (w ^ 2 - 2 * b ^ 4) * (w ^ 2 + 2 * b ^ 4) = 0 := by linear_combination h4
+      have hp : w ^ 2 + 2 * b ^ 4 ≠ 0 := by positivity
+      linear_combination (mul_eq_zero.1 this).resolve_right hp
+    refine Nat.prime_two.irrational_sqrt ⟨|w| / |b ^ 2|, ?_⟩
+    symm
+    rw [Real.sqrt_eq_iff_mul_self_eq (by norm_num) (by positivity)]
+    have hb' : (b : ℝ) ≠ 0 := by exact_mod_cast hb
+    have h2' : (w : ℝ) ^ 2 = 2 * (b ^ 2) ^ 2 := by exact_mod_cast h2
+    push_cast
+    rw [div_mul_div_comm, abs_mul_abs_self, abs_mul_abs_self]
+    field_simp
+    linear_combination -h2'
+  · refine not_fermat_42 (a := (a ^ 2 - b ^ 2) * (a ^ 2 + b ^ 2)) (b := 2 * (a ^ 2 + b ^ 2) * w)
+      (c := (a ^ 2 + b ^ 2) ^ 4 + 4 * w ^ 4) (mul_ne_zero hd hs)
+      (mul_ne_zero (mul_ne_zero two_ne_zero hs) hw0) ?_
+    have h4 : w ^ 4 = a ^ 2 * b ^ 2 * (a ^ 2 + b ^ 2) ^ 2 := by
+      linear_combination (-(w ^ 2) - a * b * (a ^ 2 + b ^ 2)) * hw
+    rw [mul_pow _ w 4, h4]
+    ring
+
+/-- **p. 139**, Theorem 6, the first half: `ma⁴ + m³b⁴` is never a square. -/
+@[euler "E98, 139"]
+theorem theorem_six_first {m a b : ℤ} (hm : m ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0) :
+    ¬ IsSquare (m * a ^ 4 + m ^ 3 * b ^ 4) := by
+  rintro ⟨w, hw⟩
+  refine mul_not_isSquare (pow_ne_zero 2 ha) (mul_ne_zero hm (pow_ne_zero 2 hb)) ⟨a * b * w, ?_⟩
+  linear_combination (a * b) ^ 2 * hw
 
 end Euler.E098

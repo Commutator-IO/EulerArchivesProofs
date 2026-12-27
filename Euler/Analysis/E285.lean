@@ -23,8 +23,8 @@ equation makes `dV/dx` a function of `y` alone; § 25 says the same with `x` and
 **What this file proves.** The first statement is true (`direct`). The converses are false, for
 `V = xx` and for `V = yy` (`section_24`, `section_25`).
 
-**Limits.** What the equation does give, `V = xY + F(y) + X` with a function `X` of `x` added, is in
-the note of the transcription and is not proved here.
+What the equation of § 24 does give is `V = xY + F(y) + X`, with a function `X` of `x` added
+(`section_24_right`).
 -/
 
 namespace Euler.E285
@@ -69,5 +69,53 @@ theorem section_25 : ∃ V : ℝ → ℝ → ℝ, ∃ f : ℝ → ℝ,
   have h1 := h 0 1
   norm_num at h0 h1
   linarith
+
+/-- **§ 24**, put right: `W` is `dV/dy`. If `W = x dW/dx + f(y)`, then `V = xY(y) + F(y) + X(x)`. -/
+@[euler "E285, 182"]
+theorem section_24_right {V W W' : ℝ → ℝ → ℝ} {f : ℝ → ℝ}
+    (hV : ∀ x y, HasDerivAt (fun y ↦ V x y) (W x y) y)
+    (hW : ∀ x y, HasDerivAt (fun x ↦ W x y) (W' x y) x) (h : ∀ x y, W x y = x * W' x y + f y) :
+    ∃ Y F X : ℝ → ℝ, ∀ x y, V x y = x * Y y + F y + X x := by
+  -- `W − f` is `x` times its derivative at `0`
+  have lin (x y : ℝ) : W x y = x * W' 0 y + f y := by
+    have hd (x : ℝ) (hx : x ≠ 0) : HasDerivAt (fun x ↦ (W x y - f y) / x) 0 x :=
+      (((hW x y).sub_const (f y)).div (hasDerivAt_id' x) hx).congr_deriv (by
+        rw [h x y]
+        field_simp
+        ring)
+    have h0 : W 0 y = f y := by simpa using h 0 y
+    have ht : Filter.Tendsto (fun x ↦ (W x y - f y) / x) (nhdsWithin 0 {0}ᶜ) (nhds (W' 0 y)) := by
+      have := hasDerivAt_iff_tendsto_slope.1 (hW 0 y)
+      refine this.congr fun x ↦ ?_
+      rw [slope_def_field, h0, sub_zero]
+    have side (s : Set ℝ) (hs : Convex ℝ s) (ho : IsOpen s) (h0s : (0 : ℝ) ∉ s)
+        (hne : (nhdsWithin (0 : ℝ) s).NeBot) (hx : x ∈ s) : (W x y - f y) / x = W' 0 y := by
+      have hc : ∀ z ∈ s, (W z y - f y) / z = (W x y - f y) / x := fun z hz ↦
+        hs.is_const_of_fderivWithin_eq_zero (𝕜 := ℝ) (f := fun x ↦ (W x y - f y) / x)
+          (fun z hz ↦ (hd z (ne_of_mem_of_not_mem hz h0s)).differentiableAt.differentiableWithinAt)
+          (fun z hz ↦ by
+            rw [fderivWithin_of_isOpen ho hz]
+            ext
+            simp [(hd z (ne_of_mem_of_not_mem hz h0s)).deriv]) hz hx
+      have h1 := ht.mono_left (nhdsWithin_mono (0 : ℝ) (fun z hz ↦ ne_of_mem_of_not_mem hz h0s :
+        s ⊆ {0}ᶜ))
+      refine tendsto_nhds_unique (tendsto_const_nhds.congr' ?_) h1
+      filter_upwards [self_mem_nhdsWithin] with z hz using (hc z hz).symm
+    rcases lt_trichotomy x 0 with hx | rfl | hx
+    · have := side (Set.Iio 0) (convex_Iio 0) isOpen_Iio (by simp) inferInstance hx
+      rw [div_eq_iff hx.ne] at this
+      linear_combination this
+    · simpa using h0
+    · have := side (Set.Ioi 0) (convex_Ioi 0) isOpen_Ioi (by simp) inferInstance hx
+      rw [div_eq_iff hx.ne'] at this
+      linear_combination this
+  refine ⟨fun y ↦ V 1 y - V 0 y, fun y ↦ V 0 y, fun x ↦ V x 0 - x * (V 1 0 - V 0 0) - V 0 0,
+    fun x y ↦ ?_⟩
+  have hd (y : ℝ) : HasDerivAt (fun y ↦ V x y - x * (V 1 y - V 0 y) - V 0 y) 0 y :=
+    (((hV x y).sub (((hV 1 y).sub (hV 0 y)).const_mul x)).sub (hV 0 y)).congr_deriv (by
+      rw [lin x y, lin 1 y, lin 0 y]
+      ring)
+  have := is_const_of_deriv_eq_zero (fun y ↦ (hd y).differentiableAt) (fun y ↦ (hd y).deriv) y 0
+  linear_combination this
 
 end Euler.E285

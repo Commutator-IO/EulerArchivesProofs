@@ -24,8 +24,9 @@ members as this has factors, and the factor `1 − αp` gives `Ce^(−x/α)`.
 gives `Ce^(−x)` only, twice. But `xe^(−x)` is a solution too (`solution`), and is not of this kind
 (`missing`).
 
-**Limits.** The extracts do not name the case; that `(C + Dx)e^(−x)` is the whole integral is not
-proved.
+The whole integral is `(C + Dx)e^(−x)` (`whole`).
+
+**Limits.** The extracts do not name the case.
 -/
 
 namespace Euler.E861
@@ -50,5 +51,25 @@ theorem missing : ¬ ∃ C : ℝ, ∀ x : ℝ, x * Real.exp (-x) = C * Real.exp 
   have h0 := mul_right_cancel₀ (Real.exp_pos _).ne' (h 0)
   have h1 := mul_right_cancel₀ (Real.exp_pos _).ne' (h 1)
   linarith
+
+/-- **p. 44**: every solution is of the form `(C + Dx)e^(−x)`. -/
+@[euler "E861, 44"]
+theorem whole {y y₁ y₂ : ℝ → ℝ} (h1 : ∀ x, HasDerivAt y (y₁ x) x)
+    (h2 : ∀ x, HasDerivAt y₁ (y₂ x) x) (h : ∀ x, y x + 2 * y₁ x + y₂ x = 0) :
+    ∃ C D : ℝ, ∀ x, y x = (C + D * x) * Real.exp (-x) := by
+  have hv (x : ℝ) : HasDerivAt (fun s ↦ (y s + y₁ s) * Real.exp s) 0 x :=
+    (((h1 x).add (h2 x)).mul (Real.hasDerivAt_exp x)).congr_deriv (by
+      simp only [Pi.add_apply]
+      linear_combination Real.exp x * h x)
+  have hc (x : ℝ) : (y x + y₁ x) * Real.exp x = (y 0 + y₁ 0) * Real.exp 0 :=
+    is_const_of_deriv_eq_zero (fun x ↦ (hv x).differentiableAt) (fun x ↦ (hv x).deriv) x 0
+  have hu (x : ℝ) : HasDerivAt (fun s ↦ y s * Real.exp s - (y 0 + y₁ 0) * Real.exp 0 * s) 0 x :=
+    (((h1 x).mul (Real.hasDerivAt_exp x)).sub ((hasDerivAt_id' x).const_mul _)).congr_deriv (by
+      linear_combination hc x)
+  refine ⟨y 0, y 0 + y₁ 0, fun x ↦ ?_⟩
+  have := is_const_of_deriv_eq_zero (fun x ↦ (hu x).differentiableAt) (fun x ↦ (hu x).deriv) x 0
+  simp only [Real.exp_zero, mul_one, mul_zero, sub_zero] at this
+  rw [Real.exp_neg, ← div_eq_mul_inv, eq_div_iff (Real.exp_pos x).ne']
+  linear_combination this
 
 end Euler.E861

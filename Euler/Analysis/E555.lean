@@ -31,8 +31,8 @@ exponent, the curve of § 34 for `n = 1/2` is the line of sines itself (`section
 for `n = 1/2` the right one gives the sum `t/(1 + tt)` (`section_24`), and the printed one its
 opposite.
 
-**Limits.** In `section_34` the sum `(π/8ω) tang ωπ` of the series of § 32 is taken from the text,
-not proved. -/
+**The sum of § 32 (p. 187).** `1/(1 − 4ωω) + 1/(9 − 4ωω) + 1/(25 − 4ωω) + … = (π/8ω) tang ωπ`, which
+Euler takes from another work, is right (`section_32`). -/
 
 namespace Euler.E555
 
@@ -161,6 +161,80 @@ theorem section_34 (ω y : ℝ) (h : |ω| < 1 / 2) (h0 : ω ≠ 0)
   have hd : 1 - 2 * ω ≠ 0 := by linarith
   field_simp at hy
   linarith
+
+/-- **§ 32, p. 187**: the sum of the series, from that of the cotangent and
+`tang z = cot z − 2 cot 2z`. -/
+@[euler "E555, 187"]
+theorem section_32 {ω : ℝ} (h : |ω| < 1 / 2) (h0 : ω ≠ 0) :
+    HasSum (fun n : ℕ ↦ 1 / ((2 * n + 1) ^ 2 - 4 * ω ^ 2)) (π / (8 * ω) * tan (ω * π)) := by
+  obtain ⟨h1, h2⟩ := abs_lt.1 h
+  have hπ := pi_pos
+  -- the series of the cotangent, for a real number less than `1`
+  have cot (x : ℝ) (hx : |x| < 1) (hx0 : x ≠ 0) : HasSum
+      (fun n : ℕ ↦ 1 / (((n : ℝ) + 1) ^ 2 - x ^ 2)) ((1 / x - π * Real.cot (π * x)) / (2 * x)) := by
+    obtain ⟨h1, h2⟩ := abs_lt.1 hx
+    have hz : (x : ℂ) ∈ Complex.integerComplement := by
+      rintro ⟨n, hn⟩
+      have hn' : (n : ℝ) = x := by exact_mod_cast hn
+      have a1 : (-1 : ℤ) < n := by
+        have : (-1 : ℝ) < n := hn' ▸ h1
+        exact_mod_cast this
+      have a2 : n < (1 : ℤ) := by
+        have : (n : ℝ) < 1 := hn' ▸ h2
+        exact_mod_cast this
+      have : n = 0 := by omega
+      rw [this] at hn'
+      exact hx0 (by simpa using hn'.symm)
+    have hs := (summable_cotTerm hz).hasSum
+    have e : (∑' n : ℕ, cotTerm (x : ℂ) n) = ((π * Real.cot (π * x) - 1 / x : ℝ) : ℂ) := by
+      push_cast
+      exact (cot_series_rep' hz).symm
+    rw [e] at hs
+    have hr : HasSum (fun n : ℕ ↦ 1 / (x - ((n : ℝ) + 1)) + 1 / (x + ((n : ℝ) + 1)))
+        (π * Real.cot (π * x) - 1 / x) := by
+      rw [← Complex.hasSum_ofReal]
+      convert hs using 2 with n
+      simp [cotTerm]
+    convert (hr.mul_left (-1 / (2 * x))) using 1
+    · ext n
+      have hn : (0 : ℝ) ≤ n := n.cast_nonneg
+      have b1 : x - ((n : ℝ) + 1) ≠ 0 := by linarith
+      have b2 : x + ((n : ℝ) + 1) ≠ 0 := by linarith
+      have b3 : ((n : ℝ) + 1) ^ 2 - x ^ 2 ≠ 0 := by
+        rw [show ((n : ℝ) + 1) ^ 2 - x ^ 2 = -((x - (n + 1)) * (x + (n + 1))) by ring]
+        exact neg_ne_zero.2 (mul_ne_zero b1 b2)
+      field_simp
+      ring
+    · field_simp
+      ring
+  have t := cot (2 * ω) (by rw [abs_mul, abs_two]; linarith) (by simpa using h0)
+  have u := (cot ω (by linarith) h0).mul_left (1 / 4)
+  have o := (t.summable.comp_injective (mul_right_injective₀ (two_ne_zero' ℕ))).hasSum
+  have u' : HasSum (fun k : ℕ ↦ 1 / ((((2 * k + 1 : ℕ) : ℝ) + 1) ^ 2 - (2 * ω) ^ 2))
+      (1 / 4 * ((1 / ω - π * Real.cot (π * ω)) / (2 * ω))) := by
+    refine u.congr_fun fun k ↦ ?_
+    push_cast
+    rw [show (2 * (k : ℝ) + 1 + 1) ^ 2 - (2 * ω) ^ 2 = 4 * ((k + 1) ^ 2 - ω ^ 2) by ring,
+      one_div_mul_one_div_rev, mul_comm]
+  have hv := (HasSum.even_add_odd (f := fun n : ℕ ↦ 1 / (((n : ℝ) + 1) ^ 2 - (2 * ω) ^ 2)) o
+    u').unique t
+  have hs : sin (π * ω) ≠ 0 := by
+    rcases lt_or_gt_of_ne h0 with h | h
+    · exact (sin_neg_of_neg_of_neg_pi_lt (by nlinarith) (by nlinarith)).ne
+    · exact (sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith)).ne'
+  have hc : cos (π * ω) ≠ 0 := (cos_pos_of_mem_Ioo ⟨by nlinarith, by nlinarith⟩).ne'
+  rw [← eq_sub_iff_add_eq] at hv
+  rw [hv] at o
+  convert o using 1
+  · ext n
+    simp only [Function.comp_apply]
+    push_cast
+    congr 1
+    ring
+  · rw [cot_eq_cos_div_sin, cot_eq_cos_div_sin, tan_eq_sin_div_cos, mul_comm ω π,
+      show π * (2 * ω) = 2 * (π * ω) by ring, sin_two_mul, cos_two_mul]
+    field_simp
+    linear_combination (32 * π * ω) * sin_sq_add_cos_sq (π * ω)
 
 /-- **§ 24, p. 176**: the difference of the two powers, for `n = 1/2`. The terms of the series are
 `t − t³ + …`, that is `t/(1 + tt)`; the page has the two powers in the opposite order. -/

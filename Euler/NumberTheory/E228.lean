@@ -29,8 +29,8 @@ prime to each other, and `45` a single resolution, and neither is prime (`sectio
 `section_44`). § 40: for `325 = 18² + 1² = 15² + 10²` neither `90` nor its half is a divisor, and
 its quarter is not a whole number (`section_40`).
 
-**Limits.** §§ 41 and 42 bring the fraction to its least terms, which puts § 40 right; this is not
-proved here. -/
+Brought to its least terms `p/q`, as in §§ 41 and 42, the fraction `(a − c)/(d − b)` gives a divisor
+`pp + qq` when one of `p`, `q` is even, and `(pp + qq)/2` when both are odd (`least_terms`). -/
 
 namespace Euler.E228
 
@@ -96,5 +96,55 @@ be whole. -/
 theorem section_40 : (325 : ℤ) = 18 ^ 2 + 1 ^ 2 ∧ (325 : ℤ) = 15 ^ 2 + 10 ^ 2 ∧
     ((18 - 15) ^ 2 + (10 - 1) ^ 2 : ℤ) = 90 ∧ ¬ (90 : ℤ) ∣ 325 ∧ ¬ (45 : ℤ) ∣ 325 ∧
       ¬ (4 : ℤ) ∣ 90 := by norm_num
+
+/-- **§§ 41 and 42, p. 31**, with the fraction `(a − c) : (d − b) = p : q` in its least terms. -/
+@[euler "E228, 31"]
+theorem least_terms {a b c d p q : ℤ} (h : a ^ 2 + b ^ 2 = c ^ 2 + d ^ 2) (hac : a ≠ c)
+    (hpq : IsCoprime p q) (e : p * (d - b) = q * (a - c)) :
+    (Odd (p ^ 2 + q ^ 2) → p ^ 2 + q ^ 2 ∣ a ^ 2 + b ^ 2) ∧
+      (Even (p ^ 2 + q ^ 2) → (p ^ 2 + q ^ 2) / 2 ∣ a ^ 2 + b ^ 2) := by
+  have hac' : a - c ≠ 0 := sub_ne_zero.2 hac
+  obtain ⟨k, hk⟩ : p ∣ a - c := hpq.dvd_of_dvd_mul_left ⟨d - b, e.symm⟩
+  have hp : p ≠ 0 := by
+    rintro rfl
+    simp [hac'] at hk
+  have hk0 : k ≠ 0 := by
+    rintro rfl
+    simp [hac'] at hk
+  have hk' : d - b = q * k := mul_left_cancel₀ hp (by rw [e, hk]; ring)
+  have h3 : p * (a + c) = q * (d + b) := by
+    refine mul_left_cancel₀ hk0 ?_
+    linear_combination h - (a + c) * hk + (d + b) * hk'
+  obtain ⟨l, hl⟩ : p ∣ d + b := hpq.dvd_of_dvd_mul_left ⟨a + c, h3.symm⟩
+  have hl' : a + c = q * l := mul_left_cancel₀ hp (by rw [h3, hl]; ring)
+  have h4 : 4 * (a ^ 2 + b ^ 2) = (p ^ 2 + q ^ 2) * (k ^ 2 + l ^ 2) := by
+    linear_combination 2 * h + (a - c + p * k) * hk + (d - b + q * k) * hk' +
+      (d + b + p * l) * hl + (a + c + q * l) * hl'
+  constructor
+  · intro ho
+    have h2 : IsCoprime (p ^ 2 + q ^ 2) 2 := (Int.isCoprime_two_left.2 ho).symm
+    have : IsCoprime (p ^ 2 + q ^ 2) 4 := h2.mul_right h2
+    exact this.dvd_of_dvd_mul_left ⟨_, h4⟩
+  · intro hev
+    have ho : Odd p ∧ Odd q := by
+      by_contra hn
+      have : Even p ∧ Even q := by
+        rcases Int.even_or_odd p with hp | hp <;> rcases Int.even_or_odd q with hq | hq
+        · exact ⟨hp, hq⟩
+        · exact absurd hev (by simp [hq, hp, parity_simps])
+        · exact absurd hev (by simp [hq, hp, parity_simps])
+        · exact absurd ⟨hp, hq⟩ hn
+      have := hpq.isUnit_of_dvd' this.1.two_dvd this.2.two_dvd
+      exact absurd this (by decide)
+    have hkl : Even (k ^ 2 + l ^ 2) := by
+      have : 2 * a = p * k + q * l := by linear_combination hk + hl'
+      have h5 : Even (p * k + q * l) := this ▸ even_two_mul a
+      have := Int.not_even_iff_odd.2 ho.1
+      have := Int.not_even_iff_odd.2 ho.2
+      simp_all [parity_simps]
+    obtain ⟨r, hr⟩ := hev.two_dvd
+    obtain ⟨s, hs⟩ := hkl.two_dvd
+    rw [hr, Int.mul_ediv_cancel_left _ two_ne_zero]
+    exact ⟨s, by rw [hr, hs] at h4; linarith⟩
 
 end Euler.E228
