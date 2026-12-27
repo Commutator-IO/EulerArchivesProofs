@@ -29,6 +29,7 @@ public import Euler.Analysis.E066Orbit
 public import Euler.Analysis.E067
 public import Euler.Analysis.E068
 public import Euler.Analysis.E087
+public import Euler.Analysis.E088
 public import Euler.Analysis.E094
 public import Euler.Analysis.E097
 public import Euler.Analysis.E099
@@ -94,6 +95,7 @@ public import Euler.Analysis.E342Steps
 public import Euler.Analysis.E352
 public import Euler.Analysis.E354
 public import Euler.Analysis.E366
+public import Euler.Analysis.E371
 public import Euler.Analysis.E384
 public import Euler.Analysis.E385
 public import Euler.Analysis.E393
