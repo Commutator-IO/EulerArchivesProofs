@@ -34,9 +34,9 @@ does follow from the first two conditions is `ff/ee > 1/4` (`ratio_gt`).
 
 **A slip.** P. 123: the cosine of an auxiliary angle (`page_123`).
 
-**Limits.** Guinand's converse, that a triangle exists for every such `I`, is not proved here. In
-`conditions_iff` the points are any three points; `G` and `N` are placed on the line `OH` by
-Euler's theorem of §§ 17–18.
+**Limits.** Guinand's converse, that a triangle exists for every such `I`, is in
+`Euler.Geometry.E325Guinand`. In `conditions_iff` the points are any three points; `G` and `N` are
+placed on the line `OH` by Euler's theorem of §§ 17–18.
 -/
 
 open Real RealInnerProductSpace

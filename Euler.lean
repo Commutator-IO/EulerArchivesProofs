@@ -212,6 +212,7 @@ public import Euler.Geometry.E230Convex
 public import Euler.Geometry.E231
 public import Euler.Geometry.E289
 public import Euler.Geometry.E325
+public import Euler.Geometry.E325Guinand
 public import Euler.Geometry.E333
 public import Euler.Geometry.E346
 public import Euler.Geometry.E419
