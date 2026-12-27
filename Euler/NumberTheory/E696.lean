@@ -53,6 +53,12 @@ theorem missing_negative : Suitable (-15) ∧ Suitable (-80) ∧ Suitable (-143)
     ⟨4560, 469, by norm_num, by norm_num, ⟨8155961, by norm_num⟩⟩,
     ⟨86785, 5544, by norm_num, by norm_num, ⟨4860365089, by norm_num⟩⟩⟩
 
+/-- **E755, p. 19, § 22**: the table of negative values up to `200`, called complete, lacks `−80` and
+`−143`. -/
+@[euler "E755, 19"]
+theorem e755_incomplete : Suitable (-80) ∧ Suitable (-143) :=
+  ⟨missing_negative.2.1, missing_negative.2.2⟩
+
 /-- **E755, p. 17, § 19**: `x = 159`, `y = 40` does not give a square for `m = 145`. -/
 @[euler "E755, 17"]
 theorem printed_145 : ¬ IsSquare (159 ^ 4 + 145 * 159 ^ 2 * 40 ^ 2 + 40 ^ 4 : ℕ) := by
