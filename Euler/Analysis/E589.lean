@@ -24,7 +24,7 @@ the sum `π sin((1−m/k)η)/(k sin(mπ/k))`.
 gives `π/k` (`at_pi`). For `m = 1`, `k = 2` it cannot be true for both of the angles `−π/2` and
 `3π/2`, for which the series are the same (`two_angles`).
 
-**Limits.** That the sum is right for `−π < η < π` is not proved here.
+**Limits.** That the sum is right for `−π < η < π` is proved in `Euler.Analysis.E589Sum`.
 -/
 
 namespace Euler.E589

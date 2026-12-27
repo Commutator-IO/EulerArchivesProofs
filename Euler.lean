@@ -153,6 +153,7 @@ public import Euler.Analysis.E585
 public import Euler.Analysis.E587
 public import Euler.Analysis.E588
 public import Euler.Analysis.E589
+public import Euler.Analysis.E589Sum
 public import Euler.Analysis.E590
 public import Euler.Analysis.E590Imaginary
 public import Euler.Analysis.E592
