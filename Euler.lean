@@ -239,6 +239,7 @@ public import Euler.NumberTheory.E071
 public import Euler.NumberTheory.E072
 public import Euler.NumberTheory.E098
 public import Euler.NumberTheory.E098Squares
+public import Euler.NumberTheory.E100
 public import Euler.NumberTheory.E134
 public import Euler.NumberTheory.E152
 public import Euler.NumberTheory.E164

@@ -36,9 +36,15 @@ roots, all different from `α`:
 * `example_euler`, `example_right`: for `y''' - 2y'' + y' = e^{2x}` his rules give `3/2 e^{2x}`,
   which is no solution; `1/2 e^{2x}` is one.
 
+**Rule III (§ 17, p. 32).** A triple factor `(z - k)³` gives
+`e^{kx}/K · ∫ dx ∫ dx ∫ e^{-kx} X dx` with `K = D + 4Ek + 10Fkk + …`; it omits terms in the same way.
+For `y'''' - 2y''' + 2y' - y = e^{2x}`, where `P = (z - 1)³ (z + 1)`, Rule I gives `K = -8` and the
+part `-1/24 e^{2x}`, Rule III `K = 2` and the part `1/2 e^{2x}` (`rule_three_parts`); their sum
+`11/24 e^{2x}` is no solution, and `1/3 e^{2x}` is one (`rule_three_example`).
+
 **Limits.** `X` is infinitely differentiable, and the integrals are taken from `0`, with free
-constants. The triple and quadruple factors (Rules III, IV) and the imaginary ones (Rules V–VII) are
-not treated here.
+constants. Rule III is refuted by an example only; the quadruple factors (Rule IV) and the imaginary
+ones (Rules V–VII) are not treated here.
 -/
 
 open Real Polynomial Finset
@@ -441,5 +447,55 @@ theorem example_euler (x : ℝ) : let y : ℝ → ℝ := fun x => 3 / 2 * exp (2
   constructor
   · simp only [iteratedDeriv_exp2]; ring
   · intro h; linarith
+
+theorem iteratedDeriv_exp (a c : ℝ) (n : ℕ) :
+    iteratedDeriv n (fun x : ℝ => a * exp (c * x)) = fun x => c ^ n * (a * exp (c * x)) := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [iteratedDeriv_succ, ih]
+    ext x
+    have h : HasDerivAt (fun x : ℝ => exp (c * x)) (exp (c * x) * c) x := by
+      simpa using ((hasDerivAt_id x).const_mul c).exp
+    rw [((h.const_mul a).const_mul (c ^ n)).deriv, pow_succ]
+    ring
+
+/-- **Rule III**, for `y'''' - 2y''' + 2y' - y = e^{2x}`: `A = -1`, `B = 2`, `C = 0`, `D = -2`,
+`E = 1`. The `K` of Rule I for `z + 1` is `B + 2Ck + 3Dkk + 4Ek³ = -8` at `k = -1`, the `K` of
+Rule III for `(z - 1)³` is `D + 4Ek = 2` at `k = 1`. The parts: `e^{-x}/(-8) · e^{3x}/3` for the
+first, and for the second `e^{x}/2 · u`, where `u = e^{x}` has `u''' = e^{-x} e^{2x}`, so that
+`u` is one value of `∫ dx ∫ dx ∫ e^{-x} X dx`. -/
+@[euler "E188, 32"]
+theorem rule_three_parts (x : ℝ) :
+    (2 + 2 * 0 * (-1) + 3 * (-2) * (-1) ^ 2 + 4 * 1 * (-1) ^ 3 : ℝ) = -8 ∧
+    (-2 + 4 * 1 * 1 : ℝ) = 2 ∧
+    iteratedDeriv 3 (fun x => 1 * exp (1 * x)) x = exp (-(1 * x)) * exp (2 * x) ∧
+    exp ((-1) * x) / (-8) * (exp (3 * x) / 3) = -1 / 24 * exp (2 * x) ∧
+    exp (1 * x) / 2 * (1 * exp (1 * x)) = 1 / 2 * exp (2 * x) := by
+  refine ⟨by norm_num, by norm_num, ?_, ?_, ?_⟩
+  · rw [iteratedDeriv_exp, ← exp_add, show -(1 * x) + 2 * x = 1 * x by ring]; ring
+  · have h : exp ((-1) * x) * exp (3 * x) = exp (2 * x) := by rw [← exp_add]; ring_nf
+    rw [show exp ((-1) * x) / (-8) * (exp (3 * x) / 3) = exp ((-1) * x) * exp (3 * x) / (-24) by
+      ring, h]
+    ring
+  · rw [show 2 * x = 1 * x + 1 * x by ring, exp_add]; ring
+
+/-- **Rule III**: the sum of the parts, `11/24 e^{2x}`, gives `11/8 e^{2x}`, not `e^{2x}`; the
+solution is `1/3 e^{2x}`. -/
+@[euler "E188, 32"]
+theorem rule_three_example (x : ℝ) :
+    iteratedDeriv 4 (fun x => 11 / 24 * exp (2 * x)) x -
+        2 * iteratedDeriv 3 (fun x => 11 / 24 * exp (2 * x)) x +
+        2 * iteratedDeriv 1 (fun x => 11 / 24 * exp (2 * x)) x - 11 / 24 * exp (2 * x) =
+      11 / 8 * exp (2 * x) ∧ 11 / 8 * exp (2 * x) ≠ exp (2 * x) ∧
+    iteratedDeriv 4 (fun x => 1 / 3 * exp (2 * x)) x -
+        2 * iteratedDeriv 3 (fun x => 1 / 3 * exp (2 * x)) x +
+        2 * iteratedDeriv 1 (fun x => 1 / 3 * exp (2 * x)) x - 1 / 3 * exp (2 * x) =
+      exp (2 * x) := by
+  have := exp_pos (2 * x)
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [iteratedDeriv_exp2]; ring
+  · intro h; linarith
+  · simp only [iteratedDeriv_exp2]; ring
 
 end Euler.E188
