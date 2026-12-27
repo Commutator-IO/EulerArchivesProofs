@@ -28,8 +28,10 @@ second complete, « puisqu'elles renferment deux fonctions absolument indétermi
 `Q(q) = −P(−q)`: there is only one arbitrary function. So the integral `z = 1/x`, which the finite
 form gives, is not given by the series (`not_equivalent`).
 
-**Limits.** The sum of the infinite series is taken from § 34; it is not proved here. Only the case
-`n = 1` is treated. -/
+**The sum (§§ 32 and 33).** For `P` the third derivative of `S`, where `S` is the sum of its series of
+Taylor, the series is `½S'(p − 2x) + S(p − 2x)/(2x) + ½S'(p) − S(p)/(2x)`, as Euler finds (`section_33`).
+
+**Limits.** Only the case `n = 1` is treated. -/
 
 namespace Euler.E319
 
@@ -157,5 +159,45 @@ theorem not_equivalent (a : ℝ) :
     filter_upwards [self_mem_nhdsWithin] with x hx
     exact (hc x hx).symm
   exact zero_ne_one (tendsto_nhds_unique l1 l2)
+
+/-- The coefficients of **§ 32**, the first being `A = 1/3`: the series is
+`Ax²P + Bx³P' + Cx⁴P'' + ⋯`, with `B = −A`, `C = 3A/5`, `D = −(2·4)A/(5·6)`, …. -/
+noncomputable def coeff (k : ℕ) : ℝ := (-1) ^ k * 2 ^ (k + 1) * (k + 1) / (k + 3).factorial
+
+/-- **§ 32**: the first coefficients agree with those of the page. -/
+@[euler "E319, 81"]
+theorem coeff_values : coeff 0 = 1 / 3 ∧ coeff 1 = -coeff 0 ∧ coeff 2 = 3 / 5 * coeff 0 ∧
+    coeff 3 = -(2 * 4 / (5 * 6)) * coeff 0 ∧ coeff 4 = 2 ^ 2 * 5 / (5 * 6 * 7) * coeff 0 ∧
+    coeff 5 = -(2 ^ 3 * 6 / (5 * 6 * 7 * 8)) * coeff 0 := by
+  norm_num [coeff, Nat.factorial]
+
+/-- **§ 33**: the sum of the series. The numbers `d 0, d 1, d 2, …` are the values at `p` of `S` and
+of its derivatives, so that `d 3` is that of `P`. -/
+@[euler "E319, 82"]
+theorem section_33 {d : ℕ → ℝ} {x s s' : ℝ} (hx : x ≠ 0)
+    (h : HasSum (fun k ↦ (-2 * x) ^ k / k.factorial * d k) s)
+    (h' : HasSum (fun k ↦ (-2 * x) ^ k / k.factorial * d (k + 1)) s') :
+    HasSum (fun k ↦ coeff k * x ^ (k + 2) * d (k + 3))
+      (1 / 2 * s' + s / (2 * x) + 1 / 2 * d 1 - d 0 / (2 * x)) := by
+  have h1 := ((hasSum_nat_add_iff' 3).2 h).div_const (2 * x)
+  have h2 := ((hasSum_nat_add_iff' 2).2 h').mul_left (1 / 2)
+  have h3 := h2.add h1
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.factorial] at h3
+  convert h3 using 1
+  · funext k
+    have e2 : ((k + 3).factorial : ℝ) = (k + 3) * (k + 2).factorial := by
+      rw [Nat.factorial_succ]
+      push_cast
+      ring
+    have : ((k + 2).factorial : ℝ) ≠ 0 := by positivity
+    have : (k : ℝ) + 3 ≠ 0 := by positivity
+    rw [coeff, show k + 2 + 1 = k + 3 by ring]
+    simp only [← Nat.factorial_succ, Nat.succ_eq_add_one]
+    rw [e2, neg_mul, neg_pow (2 * x) (k + 2), neg_pow (2 * x) (k + 3), mul_pow, mul_pow]
+    field_simp
+    ring
+  · norm_num
+    field_simp
+    ring
 
 end Euler.E319

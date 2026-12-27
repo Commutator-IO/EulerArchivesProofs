@@ -26,7 +26,8 @@ them, and through none of the 5 others (`twenty`, `not_five`, `degree`).
 
 **A slip.** P. 226: the second of three equations is not the sum of the others (`page_226`).
 
-**Limits.** That the statement is true for some choice of 19 points is not proved here.
+**A choice that is right.** On the same grid the statement is true for the 19 points `(i, j)` with
+`i + j ≤ 5`: every curve of the fifth order through them passes through the 6 others (`nineteen`).
 -/
 
 open MvPolynomial
@@ -109,5 +110,115 @@ theorem page_226 (x y z : ℚ) :
     (3 * x - 5 * y + 7 * z - 9) + (x - y + 3 * z - 7) = 2 * (2 * x - 3 * y + 5 * z - 8) ∧
     (3 * 0 - 4 * 0 + 8 * 0 - 15 : ℚ) ≠ 3 * 0 - 5 * 0 + 7 * 0 - 9 := by
   refine ⟨by ring, by ring, by norm_num⟩
+
+/-- A polynomial of the fifth order. -/
+def F (c : ℕ → ℕ → ℝ) (x y : ℝ) : ℝ :=
+  ∑ i ∈ Finset.range 6, ∑ j ∈ Finset.range (6 - i), c i j * x ^ i * y ^ j
+
+theorem F_eq (c : ℕ → ℕ → ℝ) (x y : ℝ) : F c x y =
+    c 0 0 * x ^ 0 * y ^ 0 + c 0 1 * x ^ 0 * y ^ 1 + c 0 2 * x ^ 0 * y ^ 2 +
+    c 0 3 * x ^ 0 * y ^ 3 + c 0 4 * x ^ 0 * y ^ 4 + c 0 5 * x ^ 0 * y ^ 5 +
+    c 1 0 * x ^ 1 * y ^ 0 + c 1 1 * x ^ 1 * y ^ 1 + c 1 2 * x ^ 1 * y ^ 2 +
+    c 1 3 * x ^ 1 * y ^ 3 + c 1 4 * x ^ 1 * y ^ 4 + c 2 0 * x ^ 2 * y ^ 0 +
+    c 2 1 * x ^ 2 * y ^ 1 + c 2 2 * x ^ 2 * y ^ 2 + c 2 3 * x ^ 2 * y ^ 3 +
+    c 3 0 * x ^ 3 * y ^ 0 + c 3 1 * x ^ 3 * y ^ 1 + c 3 2 * x ^ 3 * y ^ 2 +
+    c 4 0 * x ^ 4 * y ^ 0 + c 4 1 * x ^ 4 * y ^ 1 + c 5 0 * x ^ 5 * y ^ 0 := by
+  simp only [F, Finset.sum_range_succ, Finset.sum_range_zero]
+  ring
+
+theorem F_2_4 (c : ℕ → ℕ → ℝ) : F c 2 4 =
+    12 * F c 1 2 + 4 * F c 0 1 + 4 * F c 0 3 + 4 * F c 2 1 + 4 * F c 2 3 + 2 * F c 1 0 +
+      2 * F c 1 4 - F c 0 0 - F c 0 4 - F c 2 0 - 6 * F c 0 2 - 6 * F c 2 2 - 8 * F c 1 1 -
+      8 * F c 1 3 := by
+  simp only [F_eq]
+  ring
+
+theorem F_3_3 (c : ℕ → ℕ → ℝ) : F c 3 3 =
+    9 * F c 1 2 + 9 * F c 2 1 + 3 * F c 0 1 + 3 * F c 1 0 + 3 * F c 2 3 + 3 * F c 3 2 + F c 0 3 +
+      F c 3 0 - F c 0 0 - 3 * F c 0 2 - 3 * F c 1 3 - 3 * F c 2 0 - 3 * F c 3 1 - 9 * F c 1 1 -
+      9 * F c 2 2 := by
+  simp only [F_eq]
+  ring
+
+theorem F_4_2 (c : ℕ → ℕ → ℝ) : F c 4 2 =
+    12 * F c 2 1 + 4 * F c 1 0 + 4 * F c 1 2 + 4 * F c 3 0 + 4 * F c 3 2 + 2 * F c 0 1 +
+      2 * F c 4 1 - F c 0 0 - F c 0 2 - F c 4 0 - 6 * F c 2 0 - 6 * F c 2 2 - 8 * F c 1 1 -
+      8 * F c 3 1 := by
+  simp only [F_eq]
+  ring
+
+theorem F_3_4 (c : ℕ → ℕ → ℝ) : F c 3 4 =
+    18 * F c 2 2 + 12 * F c 1 1 + 12 * F c 1 3 + 6 * F c 0 2 + 4 * F c 3 1 + 4 * F c 3 3 +
+      3 * F c 2 0 + 3 * F c 2 4 + F c 0 0 + F c 0 4 - F c 3 0 - 3 * F c 1 0 - 3 * F c 1 4 -
+      4 * F c 0 1 - 4 * F c 0 3 - 6 * F c 3 2 - 12 * F c 2 1 - 12 * F c 2 3 - 18 * F c 1 2 := by
+  simp only [F_eq]
+  ring
+
+theorem F_4_3 (c : ℕ → ℕ → ℝ) : F c 4 3 =
+    18 * F c 2 2 + 12 * F c 1 1 + 12 * F c 3 1 + 6 * F c 2 0 + 4 * F c 1 3 + 4 * F c 3 3 +
+      3 * F c 0 2 + 3 * F c 4 2 + F c 0 0 + F c 4 0 - F c 0 3 - 3 * F c 0 1 - 3 * F c 4 1 -
+      4 * F c 1 0 - 4 * F c 3 0 - 6 * F c 2 3 - 12 * F c 1 2 - 12 * F c 3 2 - 18 * F c 2 1 := by
+  simp only [F_eq]
+  ring
+
+theorem F_4_4 (c : ℕ → ℕ → ℝ) : F c 4 4 =
+    24 * F c 1 2 + 24 * F c 2 1 + 24 * F c 2 3 + 24 * F c 3 2 + 4 * F c 0 1 + 4 * F c 0 3 +
+      4 * F c 1 0 + 4 * F c 1 4 + 4 * F c 3 0 + 4 * F c 3 4 + 4 * F c 4 1 + 4 * F c 4 3 -
+      F c 0 0 - F c 0 4 - F c 4 0 - 6 * F c 0 2 - 6 * F c 2 0 - 6 * F c 2 4 - 6 * F c 4 2 -
+      16 * F c 1 1 - 16 * F c 1 3 - 16 * F c 3 1 - 16 * F c 3 3 - 36 * F c 2 2 := by
+  simp only [F_eq]
+  ring
+
+/-- **p. 233**: for the grid, 19 of the 25 points can be so chosen that every curve of the fifth
+order `∑ c i j xⁱ yʲ = 0` through them passes through all. -/
+@[euler "E147, 233"]
+theorem nineteen (c : ℕ → ℕ → ℝ)
+    (h : ∀ i j : ℕ, i ≤ 4 → j ≤ 4 → i + j ≤ 5 → F c i j = 0) :
+    ∀ i j : ℕ, i ≤ 4 → j ≤ 4 → F c i j = 0 := by
+  have h00 := h 0 0 (by omega) (by omega) (by omega)
+  have h01 := h 0 1 (by omega) (by omega) (by omega)
+  have h02 := h 0 2 (by omega) (by omega) (by omega)
+  have h03 := h 0 3 (by omega) (by omega) (by omega)
+  have h04 := h 0 4 (by omega) (by omega) (by omega)
+  have h10 := h 1 0 (by omega) (by omega) (by omega)
+  have h11 := h 1 1 (by omega) (by omega) (by omega)
+  have h12 := h 1 2 (by omega) (by omega) (by omega)
+  have h13 := h 1 3 (by omega) (by omega) (by omega)
+  have h14 := h 1 4 (by omega) (by omega) (by omega)
+  have h20 := h 2 0 (by omega) (by omega) (by omega)
+  have h21 := h 2 1 (by omega) (by omega) (by omega)
+  have h22 := h 2 2 (by omega) (by omega) (by omega)
+  have h23 := h 2 3 (by omega) (by omega) (by omega)
+  have h30 := h 3 0 (by omega) (by omega) (by omega)
+  have h31 := h 3 1 (by omega) (by omega) (by omega)
+  have h32 := h 3 2 (by omega) (by omega) (by omega)
+  have h40 := h 4 0 (by omega) (by omega) (by omega)
+  have h41 := h 4 1 (by omega) (by omega) (by omega)
+  push_cast at h00 h01 h02 h03 h04 h10 h11 h12 h13 h14 h20 h21
+  push_cast at h22 h23 h30 h31 h32 h40 h41
+  have h24 : F c 2 4 = 0 := by
+    simp only [F_2_4, h00, h01, h02, h03, h04, h10, h11, h12, h13, h14, h20, h21, h22, h23]
+    norm_num
+  have h33 : F c 3 3 = 0 := by
+    simp only [F_3_3, h00, h01, h02, h03, h10, h11, h12, h13, h20, h21, h22, h23, h30, h31,
+      h32]
+    norm_num
+  have h42 : F c 4 2 = 0 := by
+    simp only [F_4_2, h00, h01, h02, h10, h11, h12, h20, h21, h22, h30, h31, h32, h40, h41]
+    norm_num
+  have h34 : F c 3 4 = 0 := by
+    simp only [F_3_4, h00, h01, h02, h03, h04, h10, h11, h12, h13, h14, h20, h21, h22, h23,
+      h24, h30, h31, h32, h33]
+    norm_num
+  have h43 : F c 4 3 = 0 := by
+    simp only [F_4_3, h00, h01, h02, h03, h10, h11, h12, h13, h20, h21, h22, h23, h30, h31,
+      h32, h33, h40, h41, h42]
+    norm_num
+  have h44 : F c 4 4 = 0 := by
+    simp only [F_4_4, h00, h01, h02, h03, h04, h10, h11, h12, h13, h14, h20, h21, h22, h23,
+      h24, h30, h31, h32, h33, h34, h40, h41, h42, h43]
+    norm_num
+  intro i j hi hj
+  interval_cases i <;> interval_cases j <;> push_cast <;> assumption
 
 end Euler.E147
