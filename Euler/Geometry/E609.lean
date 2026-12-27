@@ -27,9 +27,10 @@ escape Euler's solution. Its two conditions make `P` satisfy `∂²P/∂x² + �
 function of `xx + 2yy` does so but the constants, in whatever way the parameter is chosen
 (`not_general`).
 
-**Limits.** The solution itself (§§ 52–56), sufficient but not necessary, is not treated. That its
-two conditions give the equation for `P` (by the equality of the mixed derivatives) is taken as
-known.
+**The solution itself (§§ 52–54).** When `dP = p dx + q dy` and `dQ = q dx − p dy`, the curves
+`P = a` are cut by the curves `P − δQ = b` at the angle of tangent `δ` (`section_52`). The two
+conditions say that `P − Q√−1` is a differentiable function of `x + y√−1` (`section_54`), and so
+`∂²P/∂x² + ∂²P/∂y² = 0` (`section_53`).
 -/
 
 namespace Euler.E609
@@ -124,5 +125,79 @@ theorem not_general {φ φ₁ φ₂ : ℝ → ℝ} (h1 : ∀ t, 0 < t → HasDer
   rw [this.fderivWithin (isOpen_Ioi.uniqueDiffWithinAt hu), zero u hu]
   ext
   simp
+
+open Complex in
+/-- **§ 54**: the two conditions of § 53 say that `P − Q√−1` is a function of `x + y√−1`. -/
+@[euler "E609, 34"]
+theorem section_54 {P Q p q : ℂ → ℝ} :
+    ((∀ z, HasFDerivAt P (p z • reCLM + q z • imCLM) z) ∧
+      ∀ z, HasFDerivAt Q (q z • reCLM - p z • imCLM) z) ↔
+    ∀ z, HasDerivAt (fun z ↦ (P z : ℂ) - Q z * I) (p z - q z * I) z := by
+  constructor
+  · rintro ⟨h1, h2⟩ z
+    have h3 := ((ofRealCLM.hasFDerivAt.comp z (h1 z)).sub
+      ((ofRealCLM.hasFDerivAt.comp z (h2 z)).mul_const I))
+    rw [hasDerivAt_iff_hasFDerivAt]
+    refine (hasFDerivAt_of_restrictScalars ℝ h3 ?_)
+    ext w
+    have e := re_add_im w
+    simp
+    linear_combination (-(p z - q z * I)) * e - (w.im * q z : ℂ) * I_sq
+  · intro h
+    have key (z : ℂ) := (h z).hasFDerivAt.restrictScalars ℝ
+    constructor
+    · intro z
+      have h3 := reCLM.hasFDerivAt.comp z (key z)
+      refine (h3.congr_of_eventuallyEq (.of_forall fun w ↦ ?_)).congr_fderiv ?_
+      · simp
+      · ext w
+        simp
+        ring
+    · intro z
+      have h3 := (imCLM.hasFDerivAt.comp z (key z)).neg
+      refine (h3.congr_of_eventuallyEq (.of_forall fun w ↦ ?_)).congr_fderiv ?_
+      · simp
+      · ext w
+        simp
+        ring
+
+open Complex in
+/-- **§ 53**: the two conditions give `∂p/∂x + ∂q/∂y = 0`, that is
+`∂²P/∂x² + ∂²P/∂y² = 0`. -/
+@[euler "E609, 33"]
+theorem section_53 {P Q p q : ℂ → ℝ} (h1 : ∀ z, HasFDerivAt P (p z • reCLM + q z • imCLM) z)
+    (h2 : ∀ z, HasFDerivAt Q (q z • reCLM - p z • imCLM) z) (x y : ℝ) :
+    ∃ r : ℝ, HasDerivAt (fun x : ℝ ↦ p (x + y * I)) r x ∧
+      HasDerivAt (fun y : ℝ ↦ q (x + y * I)) (-r) y := by
+  have h := section_54.1 ⟨h1, h2⟩
+  have hd : Differentiable ℂ fun z ↦ (P z : ℂ) - Q z * I := fun z ↦ (h z).differentiableAt
+  have hd' : Differentiable ℂ fun z ↦ (p z : ℂ) - q z * I := by
+    have h3 : (fun z ↦ (p z : ℂ) - q z * I) = deriv fun z ↦ (P z : ℂ) - Q z * I :=
+      funext fun z ↦ (h z).deriv.symm
+    rw [h3]
+    exact fun z ↦ (hd.analyticAt z).deriv.differentiableAt
+  have h4 := (hd' (x + y * I)).hasDerivAt
+  set D := deriv (fun z ↦ (p z : ℂ) - q z * I) (x + y * I)
+  refine ⟨D.re, ?_, ?_⟩
+  · have h5 : HasDerivAt (fun x : ℝ ↦ (x : ℂ) + y * I) 1 x :=
+      (ofRealCLM.hasDerivAt (x := x)).add_const _
+    have h6 := reCLM.hasFDerivAt.comp_hasDerivAt x (h4.comp x h5)
+    refine (h6.congr_of_eventuallyEq (.of_forall fun w ↦ ?_)).congr_deriv ?_ <;> simp
+  · have h5 : HasDerivAt (fun y : ℝ ↦ (x : ℂ) + y * I) I y := by
+      simpa using ((ofRealCLM.hasDerivAt (x := y)).mul_const I).const_add (x : ℂ)
+    have h6 := (imCLM.hasFDerivAt.comp_hasDerivAt y (h4.comp y h5)).neg
+    refine (h6.congr_of_eventuallyEq (.of_forall fun w ↦ ?_)).congr_deriv ?_ <;> simp
+
+/-- **§ 52**: `(v₁, v₂)` is the direction of the curve `P = a`, and `(w₁, w₂)` that of the curve
+`P − δQ = b`. The tangent of the angle from the one to the other is `δ`. -/
+@[euler "E609, 32, 33"]
+theorem section_52 {p q δ v₁ v₂ w₁ w₂ : ℝ} (h0 : p ≠ 0 ∨ q ≠ 0) (hv : p * v₁ + q * v₂ = 0)
+    (hw : (p * w₁ + q * w₂) - δ * (q * w₁ - p * w₂) = 0) :
+    v₁ * w₂ - v₂ * w₁ = δ * (v₁ * w₁ + v₂ * w₂) := by
+  have hs : p ^ 2 + q ^ 2 ≠ 0 := by
+    rcases h0 with h | h <;> positivity
+  refine mul_left_cancel₀ hs ?_
+  linear_combination (p * w₂ - q * w₁ - δ * (p * w₁ + q * w₂)) * hv +
+    (q * v₁ - p * v₂) * hw
 
 end Euler.E609

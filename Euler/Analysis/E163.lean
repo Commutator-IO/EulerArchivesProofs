@@ -29,7 +29,9 @@ taken as `−3200`; it is `−4352`, and the logarithm of `2x − 1` in the inte
 `272` and not `200` (`page_116`, `parts`). In § 44 (p. 143) an exponent is printed `(m + 2)/n` for
 `(m + 1)/n` (`page_143`).
 
-**Limits.** The corrected formula is proved for `n = 1` only.
+**In general.** With the roots `a` of `α` and `b` of `γ` of the degree `2n` the product of the `n`
+factors `aa − 2abx cos (((2k + 1)π + ω)/n) + bbxx` is `α + βxⁿ + γx²ⁿ`, for every `n`
+(`corrected_general`). The angles with `−ω` are those with `k` negative, which come back.
 -/
 
 namespace Euler.E163
@@ -91,5 +93,90 @@ theorem page_143 {α β m n : ℝ} (ha : 0 < α) (hb : 0 < β) :
   rw [← rpow_mul (by positivity), one_div_mul_eq_div, div_rpow ha.le hb.le, rpow_sub_one ha.ne',
     rpow_neg hb.le]
   field_simp
+
+/-- The product of the factors, for the angle `ω`. -/
+theorem product_factors {n : ℕ} (hn : 0 < n) (X Y ω : ℝ) :
+    ∏ k ∈ Finset.range n,
+      (X ^ 2 - 2 * X * Y * Real.cos (((2 * k + 1) * Real.pi + ω) / n) + Y ^ 2) =
+      X ^ (2 * n) + 2 * X ^ n * Y ^ n * Real.cos ω + Y ^ (2 * n) := by
+  have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hn.ne'
+  let z : ℂ := Complex.exp ((Real.pi + ω) / n * Complex.I)
+  let ζ : ℂ := Complex.exp (2 * Real.pi * Complex.I / n)
+  have hζ : IsPrimitiveRoot ζ n := Complex.isPrimitiveRoot_exp n hn.ne'
+  have hz : z ^ n = -Complex.exp (ω * Complex.I) := by
+    rw [← Complex.exp_natCast_mul, show (n : ℂ) * ((Real.pi + ω) / n * Complex.I) =
+      Real.pi * Complex.I + ω * Complex.I by field_simp, Complex.exp_add, Complex.exp_pi_mul_I]
+    ring
+  have h1 : ∏ k ∈ Finset.range n, ((X : ℂ) - ζ ^ k * (z * Y)) =
+      X ^ n + Complex.exp (ω * Complex.I) * Y ^ n := by
+    have h := congrArg (Polynomial.eval (X : ℂ))
+      (X_pow_sub_C_eq_prod hζ hn (α := z * Y) (a := (z * Y) ^ n) rfl)
+    simp only [Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_C,
+      Polynomial.eval_prod] at h
+    rw [← h, mul_pow, hz]
+    ring
+  have h2 := congrArg (starRingEnd ℂ) h1
+  have hc : (starRingEnd ℂ) (Complex.exp (ω * Complex.I)) = Complex.exp (-(ω * Complex.I)) := by
+    rw [← Complex.exp_conj]
+    simp
+  simp only [map_prod, map_sub, map_mul, map_pow, map_add, Complex.conj_ofReal, hc] at h2
+  have h3 : ∀ k ∈ Finset.range n, ((X ^ 2 - 2 * X * Y *
+      Real.cos (((2 * k + 1) * Real.pi + ω) / n) + Y ^ 2 : ℝ) : ℂ) =
+      (X - ζ ^ k * (z * Y)) *
+        (X - (starRingEnd ℂ) ζ ^ k * ((starRingEnd ℂ) z * Y)) := by
+    intro k _
+    let t : ℂ := ((((2 * k + 1) * Real.pi + ω) / n : ℝ) : ℂ)
+    have e1 : ζ ^ k * z = Complex.exp (t * Complex.I) := by
+      rw [← Complex.exp_natCast_mul, ← Complex.exp_add]
+      congr 1
+      simp only [t]
+      push_cast
+      field_simp
+      ring
+    have e2 : (starRingEnd ℂ) ζ ^ k * (starRingEnd ℂ) z = Complex.exp (-t * Complex.I) := by
+      rw [← map_pow, ← map_mul, e1, ← Complex.exp_conj]
+      simp only [t]
+      rw [map_mul, Complex.conj_ofReal, Complex.conj_I]
+      congr 1
+      ring
+    have e3 : Complex.exp (t * Complex.I) * Complex.exp (-t * Complex.I) = 1 := by
+      rw [← Complex.exp_add]
+      simp
+    have e4 : ((Real.cos (((2 * k + 1) * Real.pi + ω) / n) : ℝ) : ℂ) =
+        (Complex.exp (t * Complex.I) + Complex.exp (-t * Complex.I)) / 2 := by
+      rw [Complex.ofReal_cos, Complex.cos]
+    rw [← mul_assoc, ← mul_assoc, e1, e2, Complex.ofReal_add, Complex.ofReal_sub,
+      Complex.ofReal_mul, e4]
+    push_cast
+    linear_combination (-(Y : ℂ) ^ 2) * e3
+  have e5 : Complex.exp (ω * Complex.I) * Complex.exp (-(ω * Complex.I)) = 1 := by
+    rw [← Complex.exp_add]
+    simp
+  have h4 : ((∏ k ∈ Finset.range n, (X ^ 2 - 2 * X * Y *
+      Real.cos (((2 * k + 1) * Real.pi + ω) / n) + Y ^ 2) : ℝ) : ℂ) =
+      ((X ^ (2 * n) + 2 * X ^ n * Y ^ n * Real.cos ω + Y ^ (2 * n) : ℝ) : ℂ) := by
+    rw [Complex.ofReal_prod, Finset.prod_congr rfl h3, Finset.prod_mul_distrib, h1, h2]
+    push_cast
+    rw [Complex.cos, pow_mul', pow_mul', neg_mul]
+    linear_combination ((Y : ℂ) ^ n) ^ 2 * e5
+  exact_mod_cast h4
+
+/-- **p. 133**, corrected, for every `n`: `a` and `b` are the roots of `α` and `γ` of the degree
+`2n`. -/
+@[euler "E163, 133"]
+theorem corrected_general {n : ℕ} (hn : 0 < n) {a b β ω : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hω : Real.cos ω = β / (2 * √(a ^ (2 * n) * b ^ (2 * n)))) (x : ℝ) :
+    ∏ k ∈ Finset.range n,
+      (a ^ 2 - 2 * x * (a * b) * Real.cos (((2 * k + 1) * Real.pi + ω) / n) + x ^ 2 * b ^ 2) =
+      a ^ (2 * n) + β * x ^ n + b ^ (2 * n) * x ^ (2 * n) := by
+  have h := product_factors hn a (x * b) ω
+  have hs : √(a ^ (2 * n) * b ^ (2 * n)) = a ^ n * b ^ n := by
+    rw [← mul_pow, pow_mul', Real.sqrt_sq (by positivity), mul_pow]
+  rw [hs, eq_div_iff (by positivity)] at hω
+  calc _ = _ := Finset.prod_congr rfl fun k _ ↦ by ring
+    _ = _ := h
+    _ = _ := by
+      rw [mul_pow, mul_pow]
+      linear_combination x ^ n * hω
 
 end Euler.E163

@@ -27,8 +27,9 @@ can make the sum equal to `P/Q` (`wrong`).
 
 **A slip.** P. 81: the rule for the divisors of `1 + xᵏ` fails for `k = 3` (`page_81`).
 
-**Limits.** The second form that Euler gives of the rule, with the quotient `(1 + px)²/Q` worked out
-first, is right by the note of the transcription; it is not treated here.
+**The right rule.** Let `Q = (1 + px)² R`, where `R` is not zero for `x = −1/p`. Then the
+coefficients are those of `P/R` worked out first, its value for `1/(1 + px)²` and its derivative
+divided by `p` for `1/(1 + px)`, both for `x = −1/p` (`right_rule`).
 -/
 
 namespace Euler.E162
@@ -116,5 +117,57 @@ theorem page_81 : 1 + Real.cos (3 * (Real.pi / 3)) = 0 ∧
       compute_degree!
     rw [h4, Polynomial.natDegree_C] at h3
     omega
+
+/-- **§ 29**, with the quotient `S = P/R` worked out first: the part of `P/((1 + px)² R)` that
+belongs to the repeated factor is `S(a)/(1 + px)² + S'(a)/(p (1 + px))`, for `a = −1/p`. What is
+left has the denominator `R`. -/
+@[euler "E162, 32, 33"]
+theorem right_rule (P R : Polynomial ℝ) {p : ℝ} (hp : p ≠ 0) (hR : R.eval (-1 / p) ≠ 0) :
+    ∃ N : Polynomial ℝ, ∀ x, 1 + p * x ≠ 0 → R.eval x ≠ 0 →
+      P.eval x / ((1 + p * x) ^ 2 * R.eval x) =
+        P.eval (-1 / p) / R.eval (-1 / p) / (1 + p * x) ^ 2 +
+        deriv (fun x ↦ P.eval x / R.eval x) (-1 / p) / p / (1 + p * x) +
+        N.eval x / R.eval x := by
+  obtain ⟨a, ha⟩ : ∃ a, a = -1 / p := ⟨_, rfl⟩
+  rw [← ha] at hR ⊢
+  have hpa : 1 + p * a = 0 := by rw [ha]; field_simp; ring
+  have hd : deriv (fun x ↦ P.eval x / R.eval x) a =
+      (P.derivative.eval a * R.eval a - P.eval a * R.derivative.eval a) / R.eval a ^ 2 :=
+    ((P.hasDerivAt a).div (R.hasDerivAt a) hR).deriv
+  rw [hd]
+  set s := P.eval a / R.eval a with hs
+  set t := (P.derivative.eval a * R.eval a - P.eval a * R.derivative.eval a) / R.eval a ^ 2 with ht
+  let W : Polynomial ℝ :=
+    P - (Polynomial.C s + Polynomial.C t * (Polynomial.X - Polynomial.C a)) * R
+  have hW : (Polynomial.X - Polynomial.C a) ^ 2 ∣ W := by
+    by_cases h0 : W = 0
+    · rw [h0]
+      exact dvd_zero _
+    rw [← Polynomial.le_rootMultiplicity_iff h0]
+    refine (Polynomial.one_lt_rootMultiplicity_iff_isRoot h0).2 ⟨?_, ?_⟩
+    · simp only [W, Polynomial.IsRoot.def, Polynomial.eval_sub, Polynomial.eval_mul,
+        Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_X, hs]
+      field_simp
+      ring
+    · simp only [W, Polynomial.IsRoot.def, Polynomial.derivative_sub, Polynomial.derivative_mul,
+        Polynomial.derivative_add, Polynomial.derivative_C, Polynomial.derivative_X,
+        Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
+        Polynomial.eval_X, Polynomial.eval_zero, Polynomial.eval_one, hs, ht]
+      field_simp
+      ring
+  obtain ⟨M, hM⟩ := hW
+  refine ⟨Polynomial.C (1 / p ^ 2) * M, fun x hx hRx ↦ ?_⟩
+  have h1 := congrArg (Polynomial.eval x) hM
+  simp only [W, Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_add, Polynomial.eval_C,
+    Polynomial.eval_X, Polynomial.eval_pow] at h1
+  have h2 : x - a = (1 + p * x) / p := by
+    field_simp
+    linear_combination (-1 : ℝ) * hpa
+  rw [h2] at h1
+  simp only [Polynomial.eval_mul, Polynomial.eval_C]
+  have h3 : P.eval x = (s + t * ((1 + p * x) / p)) * R.eval x +
+      ((1 + p * x) / p) ^ 2 * M.eval x := by linear_combination h1
+  rw [h3]
+  field_simp
 
 end Euler.E162
