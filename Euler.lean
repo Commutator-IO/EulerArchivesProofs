@@ -288,6 +288,7 @@ public import Euler.NumberTheory.E788Letters
 public import Euler.NumberTheory.E792
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E806
+public import Euler.NumberTheory.E806Fermat
 public import Euler.NumberTheory.E806Notes
 public import Euler.NumberTheory.E819
 public import Euler.NumberTheory.E822
