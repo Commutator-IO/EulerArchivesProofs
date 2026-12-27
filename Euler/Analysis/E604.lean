@@ -628,6 +628,7 @@ theorem example_second (q : ℝ) :
   · simp only [secondY]; ring
 
 /-- `V = u/(1 + uu)` and its derivatives. -/
+@[euler "E604, 21"]
 theorem example_odd : IsOdd3 univ (fun u ↦ u / (1 + u * u))
     (fun u ↦ (1 - u * u) / (1 + u * u) ^ 2)
     (fun u ↦ 2 * u * (u * u - 3) / (1 + u * u) ^ 3) := by

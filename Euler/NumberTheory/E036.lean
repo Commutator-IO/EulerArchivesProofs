@@ -381,6 +381,7 @@ theorem ex_sixteen : (7 - 6 * 9 * 16 * (1 / (16 * 9) - 1 / (9 * 7) + 1 / (7 * 2)
 
 /-- **p. 58.** The misprint: the first expression for `z`, printed without the term `q = 7`,
 gives `−54`. -/
+@[euler "E36, 58"]
 theorem ex_sixteen_misprint :
     (-6 * 9 * 16 * (1 / (16 * 9) - 1 / (9 * 7) + 1 / (7 * 2)) : ℚ) = -54 := by norm_num
 

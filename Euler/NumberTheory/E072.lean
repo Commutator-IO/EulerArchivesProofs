@@ -176,18 +176,14 @@ theorem sum_sq_sub_one : HasSum (fun k : ℕ ↦ 1 / (((k + 2 : ℕ) : ℝ) ^ 2 
 abbrev IsPerfectPower (m : ℕ) : Prop :=
   Nat.IsPerfectPower m
 
-theorem isPerfectPower_pow {a b : ℕ} (ha : 2 ≤ a) (hb : 2 ≤ b) : IsPerfectPower (a ^ b) :=
-  Nat.isPerfectPower_pow ha hb
-
-theorem IsPerfectPower.two_le {m : ℕ} (h : IsPerfectPower m) : 2 ≤ m :=
-  Nat.IsPerfectPower.two_le h
-
 /-- Every `m ≥ 2` is a power `nᵉ` (`e ≥ 1`) of a base `n` that is not a perfect power. -/
+@[euler "E72, 161–162"]
 theorem exists_root (m : ℕ) (hm : 2 ≤ m) :
     ∃ n e, 2 ≤ n ∧ ¬IsPerfectPower n ∧ 1 ≤ e ∧ n ^ e = m :=
   Nat.exists_pow_eq_of_not_isPerfectPower m hm
 
 /-- The base that is not a perfect power is unique, and so is the exponent. -/
+@[euler "E72, 161–162"]
 theorem root_unique {n n' e e' : ℕ} (hn : 2 ≤ n) (hp : ¬IsPerfectPower n)
     (hp' : ¬IsPerfectPower n') (he : 1 ≤ e) (he' : 1 ≤ e') (h : n ^ e = n' ^ e') :
     n = n' ∧ e = e' :=

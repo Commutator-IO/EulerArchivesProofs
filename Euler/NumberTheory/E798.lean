@@ -173,21 +173,6 @@ theorem sigma_one_one : σ 1 1 = 1 :=
 theorem le_sigma (b : ℕ) : b ≤ σ 1 b :=
   ArithmeticFunction.le_sigma_one b
 
-/-- For `k ≥ 2`, `k σ(d) < σ(dk)`: the divisors `e k`, `e ∣ d`, and the divisor `1`. -/
-theorem mul_sigma_lt_sigma_mul {d k : ℕ} (hd : 0 < d) (hk : 2 ≤ k) :
-    k * σ 1 d < σ 1 (d * k) :=
-  ArithmeticFunction.mul_sigma_one_lt_sigma_one_mul hd hk
-
-/-- For `k ≥ 1`, `k σ(d) ≤ σ(dk)`: a multiple of `d` has at least the ratio `σ(d)/d`. -/
-theorem mul_sigma_le_sigma_mul {d k : ℕ} (_hd : 0 < d) (_hk : 0 < k) :
-    k * σ 1 d ≤ σ 1 (d * k) :=
-  ArithmeticFunction.mul_sigma_one_le_sigma_one_mul
-
-/-- If `n σ(b) = m b` with `n` prime to `m`, then `b = n k` and `σ(n k) = m k`. -/
-theorem sigma_ratio_aux {n m b : ℕ} (hn : 0 < n) (hcop : Nat.Coprime n m)
-    (h : n * σ 1 b = m * b) : ∃ k, b = n * k ∧ σ 1 (n * k) = m * k :=
-  ArithmeticFunction.exists_eq_mul_of_mul_sigma_one_eq hn hcop h
-
 /-- Euler's « unde fit » (pp. 92–94): if `σ(b)/b = m/n` in lowest terms and `σ(n) = m`, then
 `b = n`, and no other number. -/
 theorem eq_of_sigma_ratio {n m b : ℕ} (hn : 0 < n) (hb : 0 < b) (hcop : Nat.Coprime n m)

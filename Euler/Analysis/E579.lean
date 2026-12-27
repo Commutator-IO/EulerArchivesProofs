@@ -302,6 +302,7 @@ theorem top_bounds {g b k l h : ℝ} (hg : 0 < g) (hb : 0 < b) (hk : 0 < k) (hl 
   linarith [G_neg hg hb hk hl hs]
 
 /-- **There is exactly one greatest height.** -/
+@[euler "E579, 268"]
 theorem exists_top {g b k l : ℝ} (hg : 0 < g) (hb : 0 < b) (hk : 0 < k) (hl : 1 < l)
     (hs : 15 * (b * l) ≤ 2 * k) : ∃! h, 0 < h ∧ G g b k l h = 0 := by
   have hl0 : 0 < l := by linarith

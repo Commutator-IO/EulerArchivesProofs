@@ -54,12 +54,6 @@ theorem sqrt_sq (x : ℝ) : √(1 + x ^ 2) ^ 2 = 1 + x ^ 2 := Real.sq_sqrt (by p
 theorem big_inv (x : ℝ) : (big x)⁻¹ = √(1 + x ^ 2) - x :=
   inv_eq_of_mul_eq_one_right (by unfold big; linear_combination sqrt_sq x)
 
-theorem big_injective {x y : ℝ} (h : big x = big y) : x = y := by
-  have h1 := big_inv x
-  rw [h, big_inv y] at h1
-  unfold big at h
-  linarith
-
 /-- The abscissa whose `√(1 + xx) + x` is a given positive number. -/
 theorem big_of_inv {x X Y : ℝ} (hX : 0 < X) (h1 : X * Y = 1) (h2 : 2 * x = X - Y) : big x = X := by
   have hY : 0 < Y := by

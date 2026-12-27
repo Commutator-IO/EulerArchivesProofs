@@ -70,12 +70,14 @@ noncomputable def b₂ (a : ℝ) : ℝ := √(1 + a ^ 2) - a
 `β'` and `β''`. -/
 def Exceptional (a b : ℝ) : Prop := (∃ t, Sol a b t) ∧ b ∉ uIcc (b₁ a) (b₂ a)
 
+@[euler "E730, 64"]
 theorem b₁_eq_cot {α : ℝ} (hs : sin α ≠ 0) (hc : cos α ≠ 0) :
     b₁ (cos α / sin α) = cos (π - 2 * α) / sin (π - 2 * α) := by
   rw [cos_pi_sub, sin_pi_sub, cos_two_mul, sin_two_mul, b₁]
   field_simp
   linear_combination sin_sq_add_cos_sq α
 
+@[euler "E730, 64"]
 theorem b₂_eq_cot {α : ℝ} (h0 : 0 < α) (h1 : α < π) :
     b₂ (cos α / sin α) = cos (π / 2 - α / 2) / sin (π / 2 - α / 2) := by
   have hs : 0 < sin α := sin_pos_of_pos_of_lt_pi h0 h1

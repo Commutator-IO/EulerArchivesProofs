@@ -36,6 +36,7 @@ theorem page_111 {a α β γ r : ℝ} (ha : 0 < a) (hα : 0 < α) (hγ : 0 ≤ �
   nlinarith [mul_nonneg hγ (sq_nonneg r)]
 
 /-- **p. 111**: for `γ < 0` the distance has a bound. -/
+@[euler "E112, 111"]
 theorem bounded {a α β γ r : ℝ} (hγ : γ < 0) (hr : 0 < r)
     (h : 0 < γ * r ^ 2 + 2 * α * a * r - β ^ 2 * a ^ 2) : r < 2 * α * a / -γ := by
   rw [lt_div_iff₀ (by linarith)]

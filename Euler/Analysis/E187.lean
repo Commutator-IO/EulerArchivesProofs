@@ -45,6 +45,7 @@ printed. -/
 theorem from_A : |(-(-0.013995) / 0.05445 : ℚ) - 0.25703| < 0.00001 := by norm_num [abs_lt]
 
 /-- `0,25703` of the radius is `53018″`, within 3″, and `53018″ = 14° 43′ 38″`. -/
+@[euler "E187, 318"]
 theorem seconds : |0.25703 * (180 * 3600 / Real.pi) - 53018| < 3 ∧
     (53018 : ℕ) = 14 * 3600 + 43 * 60 + 38 := by
   have h1 := Real.pi_gt_d6

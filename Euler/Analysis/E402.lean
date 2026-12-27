@@ -98,10 +98,6 @@ theorem Regular.constE_pos (h : Regular p q k) : 0 < constE p q k := by
 /-- `du/dφ` along the orbit, `u` being the inverse of the distance. -/
 noncomputable def slope (p q k s : ℝ) : ℝ := -(q * sin s) / p / rate p q k s
 
-theorem hasDerivAt_invDist (p q s : ℝ) : HasDerivAt (invDist p q) (-(q * sin s) / p) s := by
-  have := (((hasDerivAt_cos s).const_mul q).const_add 1).div_const p
-  exact this.congr_deriv (by ring)
-
 /-- The integral of § 12, p. 321, holds along the orbit: `(du/dφ)² = (D + u - E uu + k u³/2)/E`. -/
 @[euler "E402, 321-322"]
 theorem orbit_energy (h : Regular p q k) (s : ℝ) :

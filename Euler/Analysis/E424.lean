@@ -185,6 +185,7 @@ theorem euler_not_motion (hc : c ≠ 0) (W : ℝ → ℝ → ℝ) :
   hc (eq_zero_of_density h fun S t _ => by simp only [eulerDensity]; ring)
 
 /-- The true density for `σ = 1`. -/
+@[euler "E424, 383"]
 theorem density_one (S t : ℝ) : density c (fun _ => 1) S t = S ^ 2 - (c * t) ^ 2 := by
   simp only [density, area, intervalIntegral.integral_const, smul_eq_mul]; ring
 

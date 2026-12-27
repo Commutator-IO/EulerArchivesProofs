@@ -53,6 +53,7 @@ theorem page_249 {J : V →ₗ[ℝ] V} (hs : ∀ a b, ⟪J a, b⟫_ℝ = ⟪a, J
     linarith [(pos_iff_pos_of_mul_pos h2).1 p1]
 
 /-- **§ 637, p. 249**: about an axis at right angles to `m` no living force at all. -/
+@[euler "E289, 249"]
 theorem least {J : V →ₗ[ℝ] V} {m n : V} (h : ⟪m, n⟫_ℝ = 0) :
     ⟪m, n⟫_ℝ ^ 2 / ⟪n, J n⟫_ℝ = 0 := by
   rw [h]; simp

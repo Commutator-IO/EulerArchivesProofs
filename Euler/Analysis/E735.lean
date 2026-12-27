@@ -857,6 +857,7 @@ theorem value_eq_lower {f h g r : ℝ} (hf : 0 < f) (hh : 0 < h) (hr0 : 0 ≤ r)
     (hr : r ^ 2 = f * h - g ^ 2) : value f h r = lower f (2 * g) h := by
   rw [lower_eq hf hh (by nlinarith [sq_nonneg r]), ← hr, sqrt_sq hr0, value]
 
+@[euler "E735, 24-25"]
 theorem value_eq_upper {f h g r : ℝ} (hf : 0 < f) (hh : 0 < h) (hr0 : r ≤ 0)
     (hr : r ^ 2 = f * h - g ^ 2) : value f h r = upper f (2 * g) h := by
   rw [upper_eq hf hh (by nlinarith [sq_nonneg r]), ← hr, sqrt_sq_eq_abs, abs_of_nonpos hr0, value]

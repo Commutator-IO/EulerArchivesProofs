@@ -637,9 +637,6 @@ theorem coprime_sums {x y : ℤ} (h : IsCoprime x y) (hodd : (x + y) % 2 = 1) :
   have := ((coprime_of_odd hodd).mul_right h3.symm).neg_right.add_mul_left_right 1
   convert this using 1; ring
 
-theorem abs_odd {a : ℤ} (h : a % 2 = 1) : |a| % 2 = 1 := by
-  rcases abs_choice a with h' | h' <;> omega
-
 theorem coprime_roots {a b : ℤ} (h : IsCoprime (a ^ 2) (b ^ 2)) : IsCoprime a b :=
   (IsCoprime.pow_iff two_pos two_pos).1 h
 

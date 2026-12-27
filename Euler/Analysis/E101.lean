@@ -36,7 +36,12 @@ quotient has no limit, as Euler says, while that of the alternate terms is `5` (
 **Two more slips.** P. 193: a factor `α` too many (`page_193`, proved in general). P. 286: `−517`
 for `−417` (`page_286`).
 
-**Limits.** Simple real roots only in `dominant`. The third and fourth examples are left out.
+**Examples III and IV (pp. 281–283).** The series of Example III are right (`example_three_series`),
+and their quotients give `−0,957` and `−0,918`, far from `−sin 70°`, as Euler says
+(`example_three`). The series of Example IV is right too (`example_four_series`), and it gives
+`sin 70°` to seven figures, not to the last of the eight printed (`example_four`).
+
+**Limits.** Simple real roots only in `dominant`.
 -/
 
 namespace Euler.E101
@@ -368,5 +373,72 @@ def cubic : ℕ → ℤ
 theorem page_286 : (List.range 16).map cubic =
     [1, 0, 3, -1, 9, -6, 28, -27, 90, -109, 297, -417, 1000, -1548, 3417, -5644] := by
   decide +kernel
+
+/-- The sine of `70°` lies between `0,939692620` and `0,939692621`. -/
+theorem sin_seventy :
+    0.939692620 < sin (7 * π / 18) ∧ sin (7 * π / 18) < 0.939692621 := by
+  have h3 := sin_three_mul (7 * π / 18)
+  rw [show 3 * (7 * π / 18) = π / 6 + π by ring, sin_add_pi, sin_pi_div_six] at h3
+  have hlo : 1 / 2 < sin (7 * π / 18) := by
+    rw [← sin_pi_div_six]
+    exact sin_lt_sin_of_lt_of_le_pi_div_two (by linarith [pi_pos]) (by linarith [pi_pos])
+      (by linarith [pi_pos])
+  have hle := sin_le_one (7 * π / 18)
+  generalize sin (7 * π / 18) = x at *
+  constructor
+  · by_contra hx
+    push Not at hx
+    nlinarith [mul_nonneg (sub_nonneg.2 hx) (sub_nonneg.2 hlo.le),
+      mul_nonneg (mul_nonneg (sub_nonneg.2 hx) (sub_nonneg.2 hlo.le)) (sub_nonneg.2 hlo.le)]
+  · by_contra hx
+    push Not at hx
+    nlinarith [mul_nonneg (sub_nonneg.2 hx) (sub_nonneg.2 hlo.le),
+      mul_nonneg (mul_nonneg (sub_nonneg.2 hx) (sub_nonneg.2 hlo.le)) (sub_nonneg.2 hlo.le)]
+
+/-- The recurrent series with the scale `0, 3, −1`, from three given terms. -/
+def scale3 (a b c : ℤ) : ℕ → ℤ
+  | 0 => a
+  | 1 => b
+  | 2 => c
+  | n + 3 => 3 * scale3 a b c (n + 1) - scale3 a b c n
+
+/-- **Example III** (pp. 281–282): the two series for `y³ − 3y + 1 = 0`. -/
+@[euler "E101, 281, 282"]
+theorem example_three_series :
+    (List.range 13).map (scale3 1 1 1) = [1, 1, 1, 2, 2, 5, 4, 13, 7, 35, 8, 98, -11] ∧
+    (List.range 11).map (scale3 1 (-2) 4) = [1, -2, 4, -7, 14, -25, 49, -89, 172, -316, 605] := by
+  decide
+
+/-- **Example III**: the quotients `−605/632` and `−79/86` are far from `−sin 70°`. -/
+@[euler "E101, 282"]
+theorem example_three :
+    0.017 < |(-605 / 632 : ℝ) - -sin (7 * π / 18)| ∧
+      0.02 < |(-79 / 86 : ℝ) - -sin (7 * π / 18)| := by
+  obtain ⟨h1, h2⟩ := sin_seventy
+  constructor <;> rw [lt_abs] <;> [right; left] <;> linarith
+
+/-- The recurrent series with the scale `9, −6, +1`. -/
+def scale4 : ℕ → ℤ
+  | 0 => 1
+  | 1 => 1
+  | 2 => 1
+  | n + 3 => 9 * scale4 (n + 2) - 6 * scale4 (n + 1) + scale4 n
+
+/-- **Example IV** (p. 283): the series for `z³ − 6zz + 9z − 1 = 0`. -/
+@[euler "E101, 283"]
+theorem example_four_series :
+    (List.range 9).map scale4 = [1, 1, 1, 4, 31, 256, 2122, 17593, 145861] := by
+  decide
+
+/-- **Example IV**: `1 − ½·17593/145861` is less than `sin 70°` by more than `3` and less than `4`
+units of the eighth decimal; the printed `0,93969258` differs from it in the last figure. -/
+@[euler "E101, 283"]
+theorem example_four :
+    3 / 10 ^ 8 < sin (7 * π / 18) - (1 - 17593 / (2 * 145861)) ∧
+      sin (7 * π / 18) - (1 - 17593 / (2 * 145861)) < 4 / 10 ^ 8 ∧
+      4 / 10 ^ 8 < sin (7 * π / 18) - 0.93969258 := by
+  obtain ⟨h1, h2⟩ := sin_seventy
+  norm_num
+  refine ⟨?_, ?_, ?_⟩ <;> linarith
 
 end Euler.E101

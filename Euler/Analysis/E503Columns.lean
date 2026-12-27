@@ -217,6 +217,7 @@ noncomputable def fourth (m : ℕ) : ℝ :=
   w m * ((2 * m - 1) * (2 * m - 3)) / (2 * m * (2 * m - 2) * (2 * m - 4))
 
 /-- The first terms as printed in **§ 22**, **§ 23** and **§ 21**. -/
+@[euler "E503, 172-173"]
 theorem printed_terms :
     (second 1 = 1 / 2 ^ 2 ∧ second 2 = 1 * 3 / (2 * 4 ^ 2)) ∧
     (third 2 = 1 * 3 ^ 2 / (2 ^ 2 * 4 ^ 2) ∧ third 3 = 1 * 3 * 5 ^ 2 / (2 * 4 ^ 2 * 6 ^ 2)) ∧

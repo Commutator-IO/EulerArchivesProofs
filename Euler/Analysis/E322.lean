@@ -39,6 +39,7 @@ def NormalEq (a : ℝ) (z : ℝ → ℝ → ℝ) (x y : ℝ) : Prop :=
     z x y * √(1 + p ^ 2 + q ^ 2) = a
 
 /-- **§ 20**: the plane parallel to the base has the property. -/
+@[euler "E322, 24"]
 theorem plane (a x y : ℝ) : NormalEq a (fun _ _ ↦ a) x y :=
   ⟨0, 0, hasDerivAt_const x a, hasDerivAt_const y a, by simp⟩
 

@@ -378,6 +378,7 @@ theorem hasSum_table {c : ℝ} (h0 : 0 < c) (h1 : c < 1) :
   exact (E.hasSum_iff (f := g)).1 e
 
 /-- **§ 21**: each column converges. -/
+@[euler "E503, 172"]
 theorem summable_column (i : ℕ) : Summable (column i) := by
   have h := (hasSum_table (c := 1 / 2) (by norm_num) (by norm_num)).summable
   have h2 := (summable_nat_add_iff 1).2 (h.prod_factor i)

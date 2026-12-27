@@ -80,6 +80,7 @@ theorem height_of_rise (g c V T : ℝ) (hg : 0 < g) (hc : 0 < c) (hT : 0 ≤ T) 
   linarith
 
 /-- The height is as great as one wishes if the initial velocity is great enough. -/
+@[euler "E863, 352"]
 theorem height_unbounded (g c : ℝ) (hg : 0 < g) (hc : 0 < c) :
     Tendsto (fun V : ℝ ↦ c ^ 2 / (2 * g) * log (1 + V ^ 2 / c ^ 2)) atTop atTop := by
   refine Tendsto.const_mul_atTop (by positivity) (tendsto_log_atTop.comp ?_)

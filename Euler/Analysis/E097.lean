@@ -72,6 +72,7 @@ theorem balanced_iff {n : ℝ} (hn : n ≠ 0) (k z : ℝ) :
 
 /-- To the first order the right equation gives `z = 5n/(4(k - 2))`, the printed one
 `z = 5n/(4(k + 2))`. -/
+@[euler "E97, 114"]
 theorem first_approx {k : ℝ} (hk : 2 < k) (n z : ℝ) :
     (4 * n * k * z / 5 = n ^ 2 + 8 * n * z / 5 ↔ n = 0 ∨ z = 5 * n / (4 * (k - 2))) ∧
     (4 * n * k * z / 5 = n ^ 2 - 8 * n * z / 5 ↔ n = 0 ∨ z = 5 * n / (4 * (k + 2))) := by
@@ -279,6 +280,7 @@ theorem h_pos_right : 0 < h √((1 + 1 / 230.38) ^ 2 - 1) := by
 /-- **The figure of the earth with the closed formulas**, `k = 289`: the columns balance for exactly
 one spheroid flattened at the poles, and the equatorial semi-axis exceeds the polar one, taken as
 `1`, by a part between `1/230.39` and `1/230.38`. -/
+@[euler "E97, 114"]
 theorem earth_exact :
     ∃ t, 0 < t ∧ BalancedExact 289 t ∧ 1 + 1 / 230.39 < √(1 + t ^ 2) ∧
       √(1 + t ^ 2) < 1 + 1 / 230.38 ∧ ∀ t', 0 < t' → BalancedExact 289 t' → t' = t := by
@@ -295,6 +297,7 @@ theorem earth_exact :
 
 /-- Euler's condition and the balance with the closed formulas give the same figure of the earth, to
 within one part in five million of the axis. -/
+@[euler "E97, 114"]
 theorem earth_agree {n z t : ℝ} (hn : 0 < n) (hz : 0 < z) (hzn : z ≤ n) (h1 : Balanced 289 n z)
     (ht : 0 < t) (h2 : BalancedExact 289 t) : |(n + z) / n - √(1 + t ^ 2)| < 1 / 5000000 := by
   obtain ⟨z', -, a, b, hu⟩ := earth hn

@@ -177,12 +177,14 @@ theorem theorem_six_weak {N : ℕ} (hN : N.Prime) {l m n : ℤ} (hl : ¬(N : ℤ
 set_option synthInstance.maxSize 1000 in
 -- the statement has six quantifiers over `ZMod 5`
 /-- For `N = 5` the theorem fails exactly when `λ² ≡ μ² ≡ ν²`. -/
+@[euler "E445, 64-67"]
 theorem five_iff : ∀ l m n : ZMod 5, l ≠ 0 → m ≠ 0 → n ≠ 0 →
     ((∃ x y z : ZMod 5, x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0 ∧ l * x ^ 2 + m * y ^ 2 + n * z ^ 2 = 0) ↔
       ¬(l ^ 2 = m ^ 2 ∧ m ^ 2 = n ^ 2)) := by
   decide +kernel
 
 /-- For `N = 3` the theorem holds only when `λ ≡ μ ≡ ν`. -/
+@[euler "E445, 64-67"]
 theorem three_iff : ∀ l m n : ZMod 3, l ≠ 0 → m ≠ 0 → n ≠ 0 →
     ((∃ x y z : ZMod 3, x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0 ∧ l * x ^ 2 + m * y ^ 2 + n * z ^ 2 = 0) ↔
       l = m ∧ m = n) := by

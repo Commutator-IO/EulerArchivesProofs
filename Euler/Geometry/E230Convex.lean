@@ -630,6 +630,7 @@ theorem proposition_4 {I : Type*} [Fintype I] {l : I → EuclideanSpace ℝ (Fin
 
 /-- The conditions are those of true solids: the cube fulfils them, with its six planes
 `± xᵢ = 1`. -/
+@[euler "E230, 119"]
 theorem cube : ∃ l : Fin 3 × Bool → EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] ℝ,
     (∀ x, x ∈ solid l (fun _ ↦ 1) ↔ ∀ i, |x i| ≤ 1) ∧
       Bornology.IsBounded (solid l fun _ ↦ 1) ∧ (interior (solid l fun _ ↦ 1)).Nonempty := by

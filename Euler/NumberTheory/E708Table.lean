@@ -142,6 +142,7 @@ theorem catalogue {n : ℕ} (h0 : 0 < n) (hn : n ≤ 10000) : Passes n ↔ n ∈
       (hP 1 (by decide) (by norm_num))).elim
 
 /-- The catalogue has 65 numbers. -/
+@[euler "E708, 31", euler "E715, 44"]
 theorem length_table : table.length = 65 ∧ table.Nodup := by decide +kernel
 
 end Euler.E708Table

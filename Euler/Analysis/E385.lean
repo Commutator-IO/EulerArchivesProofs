@@ -52,6 +52,7 @@ theorem page_444 : ¬ ∃ (α β γ δ : ℝ) (F G H : ℝ → ℝ → ℝ),
 
 /-- **p. 174**: from the two equations of the solution with `f = 0`, for `n = 3`, `λ = ν = 1`,
 `μ = 0`. Here `s` is `√u`, `w` is `z^(3/2)`, `X` is `x^(2/3)`; the sign `ε` is `+1` in the print. -/
+@[euler "E385, 174"]
 theorem eliminate {A y s w X ε : ℝ} (hε : ε ^ 2 = 1) (h1 : s * w / 3 + ε * X / 2 = 0)
     (h2 : A * y = 2 / 3 * s ^ 3 * w + ε * (3 / 2 * s ^ 2 * X)) :
     8 * A * y * w ^ 2 = ε * (9 * X ^ 3) := by

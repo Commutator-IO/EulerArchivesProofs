@@ -87,6 +87,7 @@ theorem corrected : Solves (15479 : ℤ) 150075 69 104 :=
   ⟨⟨15644301, by norm_num⟩, ⟨10479559, by norm_num⟩⟩
 
 /-- They are those of the rule for `n = 9/4`: the same ratios `a/b` and `x/y`. -/
+@[euler "E773, 22"]
 theorem corrected_eq_rule :
     (2 * r (3 / 2) * q (3 / 2) * (3 / 2)) / (p (3 / 2) ^ 2 - q (3 / 2) ^ 2) =
         (-15479 / 150075 : ℚ) ∧

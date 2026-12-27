@@ -247,6 +247,7 @@ theorem tendsto_zero_of_lt (θ : ℕ) {α β : ℝ} (hα : 0 < α) (h : α < β)
   simp [convs_eq θ β hα]
 
 /-- From some place on no denominator is zero. -/
+@[euler "E522, 11"]
 theorem eventually_dens_ne_zero (θ : ℕ) {α β : ℝ} (hα : 0 < α) (h : α < β) :
     ∀ᶠ n in atTop, (fraction θ α β).dens n ≠ 0 := by
   filter_upwards [(abs_partialSum_tendsto θ hα h).eventually_gt_atTop 0] with n hn

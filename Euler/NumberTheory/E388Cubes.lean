@@ -37,6 +37,7 @@ not Euler's.
 namespace Euler.E388
 
 /-- The direction which the page shows: these values make `pp + 3qq` a cube. -/
+@[euler "E388, 513"]
 theorem converse (t u : ℤ) :
     (t * (t ^ 2 - 9 * u ^ 2)) ^ 2 + 3 * (3 * u * (t ^ 2 - u ^ 2)) ^ 2 =
       (t ^ 2 + 3 * u ^ 2) ^ 3 := by ring

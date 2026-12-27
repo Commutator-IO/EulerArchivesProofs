@@ -276,6 +276,7 @@ theorem page_176 {A : ℝ} (hA : 0 < A) {γ : Curve 0 1} (hγ : IsExtremal 1 A �
 
 /-- There are cycloids of this kind, with any two end tangents of which the second is the
 steeper. -/
+@[euler "E99, 176"]
 theorem exists_cycloid (y₀ : ℝ) {p₀ p₁ : ℝ} (hp : p₀ < p₁) :
     ∃ (γ : Curve 0 1) (A : ℝ), 0 < A ∧ IsExtremal 1 A γ ∧ γ.y 0 = y₀ ∧ γ.p 0 = p₀ ∧ γ.p 1 = p₁ := by
   obtain ⟨γ, A, h1, h2, h3, h4⟩ := exists_isExtremal zero_lt_one 1 y₀ hp.ne

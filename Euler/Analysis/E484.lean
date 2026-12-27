@@ -68,10 +68,12 @@ noncomputable def pole₁ (p a : ℝ) : ℝ × ℝ × ℝ := (sin p * sin a, cos
 noncomputable def pole₂ (i q b : ℝ) : ℝ × ℝ × ℝ :=
   (sin q * sin b, cos q * sin b * cos i - cos b * sin i, cos q * sin b * sin i + cos b * cos i)
 
+@[euler "E484, 532"]
 theorem on_orbit₁ (p a s : ℝ) : dot (pt₁ p a s) (pole₁ p a) = 0 := by
   simp only [dot, pt₁, pole₁]
   linear_combination sin s * cos a * sin a * sin_sq_add_cos_sq p
 
+@[euler "E484, 532"]
 theorem on_orbit₂ (i q b s : ℝ) : dot (pt₂ i q b s) (pole₂ i q b) = 0 := by
   simp only [dot, pt₂, pole₂]
   linear_combination sin s * cos b * sin b * sin_sq_add_cos_sq q +
@@ -79,6 +81,7 @@ theorem on_orbit₂ (i q b s : ℝ) : dot (pt₂ i q b s) (pole₂ i q b) = 0 :=
       sin_sq_add_cos_sq i
 
 /-- Before the motion the orbits cross in `N`, at the arcs `p` and `q`. -/
+@[euler "E484, 532"]
 theorem node (i p q : ℝ) : pt₁ p 0 p = (1, 0, 0) ∧ pt₂ i q 0 q = (1, 0, 0) := by
   have h1 := sin_sq_add_cos_sq p
   have h2 := sin_sq_add_cos_sq q
@@ -153,6 +156,7 @@ theorem shift_second {i p q α β y' : ℝ} (hi : sin i ≠ 0) {y : ℝ → ℝ}
   linear_combination -E - (α * sin p + y' * sin i) * sin_sq_add_cos_sq q
 
 /-- There is such a shift: the orbits do cross near `N`. -/
+@[euler "E484, 534"]
 theorem shift_exists {i : ℝ} (p q α β : ℝ) (hi : sin i ≠ 0) :
     ∃ x : ℝ → ℝ, x 0 = 0 ∧ DifferentiableAt ℝ x 0 ∧
       ∀ᶠ n in 𝓝 0, dot (pt₁ p (α * n) (p + x n)) (pole₂ i q (β * n)) = 0 := by
@@ -249,6 +253,7 @@ theorem mars {B : ℝ}
   constructor <;> nlinarith
 
 /-- **p. 534, § 35**: Euler's `77″` does follow from his formula. -/
+@[euler "E484, 534"]
 theorem mars_printed {B : ℝ}
     (h : -1180 = (48 * sin (deg 54 52 0) - B * cos (deg 1 50 57)) / sin (deg 1 50 57)) :
     77 < B ∧ B < 78 := by

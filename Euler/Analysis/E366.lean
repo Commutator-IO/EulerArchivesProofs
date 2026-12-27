@@ -154,6 +154,7 @@ theorem page_50 {u : ℝ} (hu : u ≠ 0) (C : ℝ) :
 
 /-- **p. 353**: `dV/dx = P + Qp + RV` along the curve, `V` being a function of `x`, `y` and `p`.
 This is the coefficient of `(x − a)²/2` in `p`. -/
+@[euler "E366, 353"]
 theorem second_coefficient {V : ℝ × ℝ × ℝ → ℝ} {L : ℝ × ℝ × ℝ →L[ℝ] ℝ} {y p : ℝ → ℝ} {a : ℝ}
     (hV : HasFDerivAt V L (a, y a, p a)) (hy : HasDerivAt y (p a) a)
     (hp : HasDerivAt p (V (a, y a, p a)) a) :

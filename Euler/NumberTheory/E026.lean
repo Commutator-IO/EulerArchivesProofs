@@ -189,17 +189,6 @@ theorem legendreSym_two_eq_neg_one (h : n % 4 = 1 ∨ n % 4 = 2) :
   rw [legendreSym.at_two (p := 2 * n + 1) (by omega), ZMod.χ₈_nat_eq_if_mod_eight]
   simp [h2]
 
-/-- Quadratic reciprocity for `3`: `(3/p) = (−1) ^ n (p/3)` for `p = 2n + 1` prime. -/
-theorem legendreSym_three :
-    legendreSym (2 * n + 1) 3 = (-1) ^ n * legendreSym 3 ((2 * n + 1 : ℕ) : ℤ) :=
-  legendreSym.at_three
-
-theorem legendreSym_three_of_emod_one {x : ℤ} (h : x % 3 = 1) : legendreSym 3 x = 1 :=
-  legendreSym.three_of_emod_eq_one h
-
-theorem legendreSym_three_of_emod_two {x : ℤ} (h : x % 3 = 2) : legendreSym 3 x = -1 :=
-  legendreSym.three_of_emod_eq_two h
-
 /-- `(3/p) = 1` for `p = 2n + 1` prime with `n ≡ 0, 5 mod 6`, i.e. `p ≡ ±1 mod 12`. -/
 theorem legendreSym_three_eq_one (h : n % 6 = 0 ∨ n % 6 = 5) :
     legendreSym (2 * n + 1) 3 = 1 :=

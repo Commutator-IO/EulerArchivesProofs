@@ -279,6 +279,7 @@ def four (η : ℝ) : ℝ :=
 /-- The expansion of § 35 for the motion `N + s(p) + s²(eq) + s³(er)`, the order II being `s`, the
 order III `s²`, and `e` standing for `c/a`. The derivative of the inverse of the motion by `e` is
 `-s²q/N² - s³(r/N² - 2pq/N³)`, up to `s⁴`. -/
+@[euler "E371, 154"]
 theorem expansion {N p q r s : ℝ} (hN : N ≠ 0) (h : N + s * p ≠ 0) :
     HasDerivAt (fun e : ℝ ↦ (N + s * p + s ^ 2 * (e * q) + s ^ 3 * (e * r))⁻¹)
       (-s ^ 2 * (q / N ^ 2) - s ^ 3 * (r / N ^ 2 - 2 * p * q / N ^ 3) +

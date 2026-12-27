@@ -95,6 +95,7 @@ theorem examples_eighteen_to_twentyone :
   norm_num
 
 /-- The sum of § 22: `7177`, where the print has `6977`. -/
+@[euler "E716, 54"]
 theorem denominator : 48 * 121 + 37 ^ 2 = 7177 := by norm_num
 
 /-- **The last example is wrong**: `523, 11936, 13954, 1046` (§ 22) is not a solution. -/

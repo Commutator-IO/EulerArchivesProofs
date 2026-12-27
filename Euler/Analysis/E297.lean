@@ -29,6 +29,7 @@ open Real
 namespace Euler.E297
 
 /-- The cycloid satisfies `dx·√(by − yy) = y dy`, and `sin φ = 2√(by − yy)/b`. -/
+@[euler "E297, 112"]
 theorem cycloid {b φ : ℝ} (hb : 0 < b) (h0 : 0 < φ) (h1 : φ < π) :
     HasDerivAt (fun φ ↦ b * (φ - sin φ) / 2) (b * (1 - cos φ) / 2) φ ∧
     HasDerivAt (fun φ ↦ b * (1 - cos φ) / 2) (b * sin φ / 2) φ ∧

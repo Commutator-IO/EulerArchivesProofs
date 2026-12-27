@@ -51,6 +51,7 @@ theorem composites : ∀ a ∈ wrong, ∃ d, 1 < d ∧ d < 232 * a ^ 2 + 1 ∧ d
   simp only [wrong, List.mem_cons, List.not_mem_nil, or_false] at ha
   rcases ha with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> norm_num
 
+@[euler "E718, 10"]
 theorem length_right : right.length = 124 := by decide
 
 /-- The product of the `2^k` numbers from `s` on. -/

@@ -376,6 +376,7 @@ noncomputable def Rn : ℝ :=
 
 /-- The other numbers of p. 69 do follow from the formulas: `C'' = 0,15431`, roman `C'' = 0,32430`,
 roman `Q' = −0,23341`, `R' = −0,17356`. -/
+@[euler "E120, 69"]
 theorem page_69_right :
     |C'' 0.40253 rBn Cn - 0.15431| < 0.00001 ∧ |romC'' 0.40253 rBn Cn - 0.32430| < 0.00001 ∧
     |romQ' 0.40253 rBn rQn + 0.23341| < 0.00001 ∧ |Rn + 0.17356| < 0.00001 := by
@@ -404,6 +405,7 @@ theorem coefficient_bounds :
 
 /-- Even with the printed `+12,63013` the formula of p. 68 does not give `−1,25258`, but `−2,892`.
 -/
+@[euler "E120, 68-69"]
 theorem printed_coefficient :
     |xMinus 0.40253 rBn rQn Cn 12.63013 * 0.048219 + 2.892| < 0.001 := by
   rw [abs_lt]
@@ -438,6 +440,7 @@ theorem M'_value :
 
 /-- With `½B` in the place of `λA` (`mean_term`), `M'` is `−0,1415` and `M''` is `+0,1689`; the
 print has `M'' = −0,36984`. -/
+@[euler "E120, 69"]
 theorem M'_corrected :
     |((4.70357 / 2 + 1.83429 * -5.9133 + 12.2555 / 2) / 16.72585 : ℝ) + 0.1415| < 0.0001 ∧
     |(-((4.70357 / 2 + 1.83429 * -5.9133 + 12.2555 / 2) / 16.72585) / (1 - 0.40253 ^ 2) : ℝ)

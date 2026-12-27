@@ -49,11 +49,13 @@ theorem page_133 {ζ ε δ γ α β : ℚ} (h : System 483 ζ ε δ γ α β) : 
   constructor <;> linarith
 
 /-- With the coefficient 1483 in the first equation `β` is positive as well. -/
+@[euler "E066, 133"]
 theorem with_1483 {ζ ε δ γ α β : ℚ} (h : System 1483 ζ ε δ γ α β) : 96 < β ∧ β < 97 := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := h
   constructor <;> linarith
 
 /-- The equations have a solution. -/
+@[euler "E066, 133"]
 theorem solution : ∃ ζ ε δ γ α β : ℚ, System 483 ζ ε δ γ α β :=
   ⟨3526345845660875 / 220306125441342,
     4102633649927875 / 220306125441342,

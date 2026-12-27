@@ -179,6 +179,7 @@ theorem descent (k : ℕ) : ∀ u v : ℤ, v % 2 = 1 → u ^ 2 + 7 * v ^ 2 = 2 ^
 `±ᾱ^(m−2)` with `α = (1 + √−7)/2`: on the scale of `powPair`, `2^(m−3) x = εA` and
 `2^(m−3) = εδB` with `(A, B) = powPair 7 1 1 (m − 2)`, `ε, δ = ±1`. Hence Euler's
 `B_(m−2) = ±½`, that is `2|B| = 2^(m−2)`. -/
+@[euler "E683, 8"]
 theorem sq_add_seven_eq_two_pow {x m : ℕ} (h : x ^ 2 + 7 = 2 ^ m) :
     3 ≤ m ∧ (∃ ε δ : ℤ, (ε = 1 ∨ ε = -1) ∧ (δ = 1 ∨ δ = -1) ∧
       2 ^ (m - 3) * (x : ℤ) = ε * (powPair 7 1 1 (m - 2)).1 ∧
@@ -484,6 +485,7 @@ theorem exists_convergent_eq {l : ℕ} (hl : 7 ≤ l) (hB : 2 * |(powPair 7 1 1 
 
 /-- Propositions 1 and 2 together: if `x² + 7 = 2^m` with `m ≥ 9`, then `m − 2` is the
 numerator of a convergent of `π/arctan √7`. -/
+@[euler "E683, 8"]
 theorem exists_convergent_of_sq_add_seven {x m : ℕ} (h : x ^ 2 + 7 = 2 ^ m) (hm : 9 ≤ m) :
     ∃ n, ((π / Real.arctan √7).convergent n).num = ((m - 2 : ℕ) : ℤ) := by
   obtain ⟨-, -, hB⟩ := sq_add_seven_eq_two_pow h

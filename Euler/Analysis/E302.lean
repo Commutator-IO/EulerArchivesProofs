@@ -130,6 +130,7 @@ private theorem pi_div_le {a μ : ℝ} (ha : 0 < a) (hμ : 0 < μ) (h : sin (μ 
 
 /-- **The sound `p = q = 1` is the gravest** among the products `sin μx · sin νy` that are zero on
 the edges: these make `e√(μ² + ν²)/π` vibrations a second. -/
+@[euler "E302, 249"]
 theorem gravest {e a b μ ν : ℝ} (he : 0 ≤ e) (ha : 0 < a) (hb : 0 < b) (hμ : 0 < μ) (hν : 0 < ν)
     (h1 : sin (μ * a) = 0) (h2 : sin (ν * b) = 0) :
     rate e a b 1 1 ≤ e * √(μ ^ 2 + ν ^ 2) / π := by

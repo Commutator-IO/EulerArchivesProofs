@@ -44,6 +44,7 @@ def Never (k : ℤ) : Prop :=
   ∀ a b : ℤ, a ≠ 0 → b ≠ 0 → ¬ IsSquare (a ^ 4 + k * b ^ 4)
 
 /-- The identity behind Corollary 1. -/
+@[euler "E98, 143"]
 theorem key_identity (k x y : ℤ) :
     (x ^ 4 - 4 * k * y ^ 4) ^ 2 + k * (2 * x * y) ^ 4 = (x ^ 4 + 4 * k * y ^ 4) ^ 2 := by
   ring
@@ -120,6 +121,7 @@ theorem direct_identity (U V : ℤ) :
 
 /-- **Corollary 3, proved directly**: one use of the hypothesis, with `a = α²x⁴ − kβ²y⁴` and
 `b = 2xyz`, in place of Euler's two uses of Theorem 9. -/
+@[euler "E98, 144"]
 theorem corollary_three_direct {k : ℤ} (h : Never k) (hk : ∀ t : ℤ, 4 * k ≠ t ^ 4) {α β x y : ℤ}
     (hα : α ≠ 0) (hβ : β ≠ 0) (hx : x ≠ 0) (hy : y ≠ 0)
     (h0 : α ^ 3 * β * x ^ 4 + k * α * β ^ 3 * y ^ 4 ≠ 0) :
@@ -263,6 +265,7 @@ theorem four_never : Never 4 := by
   rw [sq_abs, hc, sq]
 
 /-- `a⁴ + 4t⁴b⁴` is never a square, for `t ≠ 0`. -/
+@[euler "E98, 143-144"]
 theorem four_mul_pow_never {t : ℤ} (ht : t ≠ 0) : Never (4 * t ^ 4) := fun a b ha hb h ↦
   four_never a (t * b) ha (mul_ne_zero ht hb) (by convert h using 1; ring)
 
@@ -276,6 +279,7 @@ theorem corollaries_fail : Never 4 ∧
   ⟨four_never, ⟨8, by norm_num⟩, ⟨4, by norm_num⟩⟩
 
 /-- The same failure for every `k = 4t⁴`: `α = 2`, `β = y = 1`, `x = t` give `(4t²)²`. -/
+@[euler "E98, 143-144"]
 theorem corollaries_fail_family {t : ℤ} (ht : t ≠ 0) : Never (4 * t ^ 4) ∧
     2 ^ 3 * 1 * t ^ 4 + (4 * t ^ 4) * 2 * 1 ^ 3 * 1 ^ 4 = (4 * t ^ 2) ^ 2 :=
   ⟨four_mul_pow_never ht, by ring⟩

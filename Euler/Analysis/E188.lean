@@ -215,6 +215,7 @@ theorem D_pow (n : ℕ) (f : Sm) : ((D ^ n) f : ℝ → ℝ) = iteratedDeriv n (
 
 /-- `aeval D p y` is the second member `A y + B y' + C y'' + …` of Euler's equation, `A`, `B`, `C`,
 … being the coefficients of `p`. -/
+@[euler "E188, 24"]
 theorem aeval_D (p : ℝ[X]) (y : Sm) (x : ℝ) : (aeval D p y : ℝ → ℝ) x =
     ∑ n ∈ range (p.natDegree + 1), p.coeff n * iteratedDeriv n (y : ℝ → ℝ) x := by
   rw [aeval_eq_sum_range, LinearMap.sum_apply, Submodule.coe_sum, Finset.sum_apply]
@@ -386,6 +387,7 @@ theorem euler_iff (hΔ : Δ ≠ 0) (hα : α ∉ s) (c c' : ℝ) (d : ℝ → �
   simp [eval_Q_ne hΔ hα]
 
 /-- If `P` has no factor but `(z - α)²`, the rule is right. -/
+@[euler "E188, 24"]
 theorem euler_square (hΔ : Δ ≠ 0) (α c c' : ℝ) (d : ℝ → ℝ) (f : Sm) :
     aeval D (P Δ α ∅) (eulerSum Δ α ∅ c c' d f) = f :=
   (euler_iff hΔ (notMem_empty α) c c' d f).2 (Or.inl (by simp [Q]))
@@ -405,12 +407,14 @@ theorem iteratedDeriv_exp2 (a : ℝ) (n : ℕ) :
     ring
 
 /-- `y = 1/2 e^{2x}` satisfies `y''' - 2y'' + y' = e^{2x}`. -/
+@[euler "E188, 24"]
 theorem example_right (x : ℝ) : let y : ℝ → ℝ := fun x => 1 / 2 * exp (2 * x)
     iteratedDeriv 3 y x - 2 * iteratedDeriv 2 y x + iteratedDeriv 1 y x = exp (2 * x) := by
   simp only [iteratedDeriv_exp2]; ring
 
 /-- For `y''' - 2y'' + y' = e^{2x}`, where `P = z (z - 1)²`, the parts of Euler's rules are
 `1/2 e^{2x}` for `z` and `e^x ∫ dx ∫ e^x dx = e^{2x}` for `(z - 1)²`. -/
+@[euler "E188, 24"]
 theorem example_parts (x : ℝ) :
     exp (0 * x) * (1 / 2 + ∫ t in (0 : ℝ)..x, exp (-(0 * t)) * exp (2 * t)) = 1 / 2 * exp (2 * x) ∧
     exp (1 * x) * (1 + ∫ u in (0 : ℝ)..x, (1 + ∫ t in (0 : ℝ)..u, exp (-(1 * t)) * exp (2 * t)))
