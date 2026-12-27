@@ -25,12 +25,14 @@ public import Euler.Analysis.E061
 public import Euler.Analysis.E063
 public import Euler.Analysis.E065
 public import Euler.Analysis.E066
+public import Euler.Analysis.E066Orbit
 public import Euler.Analysis.E067
 public import Euler.Analysis.E068
 public import Euler.Analysis.E087
 public import Euler.Analysis.E094
 public import Euler.Analysis.E097
 public import Euler.Analysis.E099
+public import Euler.Analysis.E099Points
 public import Euler.Analysis.E101
 public import Euler.Analysis.E101Products
 public import Euler.Analysis.E110
@@ -40,6 +42,7 @@ public import Euler.Analysis.E120
 public import Euler.Analysis.E123
 public import Euler.Analysis.E125
 public import Euler.Analysis.E131
+public import Euler.Analysis.E138
 public import Euler.Analysis.E145
 public import Euler.Analysis.E146
 public import Euler.Analysis.E157
@@ -51,6 +54,7 @@ public import Euler.Analysis.E170
 public import Euler.Analysis.E173
 public import Euler.Analysis.E174
 public import Euler.Analysis.E179
+public import Euler.Analysis.E187
 public import Euler.Analysis.E188
 public import Euler.Analysis.E189
 public import Euler.Analysis.E190
@@ -85,6 +89,7 @@ public import Euler.Analysis.E319
 public import Euler.Analysis.E322
 public import Euler.Analysis.E336
 public import Euler.Analysis.E342
+public import Euler.Analysis.E342Steps
 public import Euler.Analysis.E352
 public import Euler.Analysis.E354
 public import Euler.Analysis.E366
@@ -102,6 +107,7 @@ public import Euler.Analysis.E420
 public import Euler.Analysis.E421
 public import Euler.Analysis.E422
 public import Euler.Analysis.E424
+public import Euler.Analysis.E425
 public import Euler.Analysis.E426
 public import Euler.Analysis.E429
 public import Euler.Analysis.E432
@@ -165,6 +171,7 @@ public import Euler.Analysis.E736
 public import Euler.Analysis.E757
 public import Euler.Analysis.E767
 public import Euler.Analysis.E783
+public import Euler.Analysis.E788Minimum
 public import Euler.Analysis.E788Sums
 public import Euler.Analysis.E814
 public import Euler.Analysis.E818
@@ -224,6 +231,7 @@ public import Euler.NumberTheory.E323
 public import Euler.NumberTheory.E369
 public import Euler.NumberTheory.E387
 public import Euler.NumberTheory.E388
+public import Euler.NumberTheory.E388Cubes
 public import Euler.NumberTheory.E388Slips
 public import Euler.NumberTheory.E394
 public import Euler.NumberTheory.E395
