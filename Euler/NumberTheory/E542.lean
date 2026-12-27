@@ -23,7 +23,8 @@ scientiarum Petropolitanae 1780: I (1783), pp. 56–75.
 `−2·1² + 1·2² = 2` (`fails`). The exponent may go up to `λ − 1` (`sums`), which is enough for the
 use made of it, where there are infinitely many equal roots.
 
-**Limits.** The infinite series of the pentagonal numbers is not treated.
+**Limits.** The infinite series of the pentagonal numbers is treated in
+`Euler.NumberTheory.E542Powers`.
 -/
 
 open Polynomial

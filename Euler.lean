@@ -269,6 +269,7 @@ public import Euler.NumberTheory.E498
 public import Euler.NumberTheory.E515
 public import Euler.NumberTheory.E523
 public import Euler.NumberTheory.E542
+public import Euler.NumberTheory.E542Powers
 public import Euler.NumberTheory.E556
 public import Euler.NumberTheory.E557
 public import Euler.NumberTheory.E558
