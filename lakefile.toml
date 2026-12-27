@@ -28,3 +28,26 @@ rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9"
 # Leonhard Euler's works, by Eneström number: one file per work, in topic directories as in Mathlib.
 [[lean_lib]]
 name = "Euler"
+
+# Code vendored from google-deepmind/formal-papers (Apache 2.0, « The Formal Papers Authors »),
+# release v4.36.0, commit 73c76b4: the 12 files of the import closure of
+# `PaperLib.Combinatorics.LatinSquare.EulerConjecture` (Tarry's theorem on the order 6; Bose,
+# Shrikhande and Parker on the other orders), for E530. They import Mathlib only and reach no
+# `megatheorem` (PaperLib's private axioms). Module names are kept, sources under `Vendored/`,
+# copied verbatim. The package itself is not required: under Mathlib 6c9a0a0 its files stop on the
+# numericProjections linter, turned off here, and it weighs 5.5 GB.
+[[lean_lib]]
+name = "PaperLib"
+srcDir = "Vendored"
+globs = ["PaperLib.+"]
+[lean_lib.leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+weak.linter.flexible = true
+weak.linter.mathlibStandardSet = true
+weak.linter.style.numericProjections = false
+weak.linter.style.header = false
+weak.linter.style.longFile = 1500
+weak.linter.style.longFileDefValue = 1500

@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import PaperLib.Combinatorics.LatinSquare.EulerConjecture
 import Euler.Attr
 
 @[expose] public section
@@ -35,11 +36,17 @@ different.
 * `simple_marche`, `simple_marche_not_complete`: § 20 is right, for every even `n`;
 * `square_one`, `square_two`, `square_four`: § 19 is not right. Of the four squares only the first
   can be completed; the second and the fourth have no directrice either;
-* `order_ten`: § 144 is not right for `n = 10`: a complete square of 100 cells.
+* `order_ten`: § 144 is not right for `n = 10`: a complete square of 100 cells;
+* `thirty_six_officers`: Euler is right for `n = 6`: there is no complete square of 36 cells;
+* `oddly_even`: he is wrong for every greater `n = 4k + 2`;
+* `exists_complete_iff`: complete squares exist for all orders but `2` and `6`.
 
-**Limits.** The square of the order `10` is not new: such squares were found by Bose, Shrikhande and
-Parker in 1959–1960. That Euler is right for `n = 6` (G. Tarry, 1900), and that he is wrong for
-every greater `n = 4k + 2`, is not proved here.
+**Already known.** The order `6` is G. Tarry's theorem (1900); the other orders are the theorem of
+Bose, Shrikhande and Parker (1959–1960).
+
+**Limits.** The last three theorems are not proved in this library: they are translations, into
+Euler's terms, of `LatinSquare.exists_orthogonal_fin_iff` of google-deepmind/formal-papers, copied
+under `Vendored/` (`PaperLib.Combinatorics.LatinSquare.EulerConjecture`).
 -/
 
 open Finset Function
@@ -169,5 +176,39 @@ def regiments : Fin 10 → Fin 10 → Fin 10 := ![
 @[euler "E530, 226"]
 theorem order_ten : IsComplete ranks regiments := by
   unfold IsComplete IsLatin; decide +kernel
+
+/-! ### All orders -/
+
+/-- A « quarré complet » is a pair of orthogonal Latin squares, in the sense of formal-papers. -/
+theorem exists_complete_iff_orthogonal (n : ℕ) : (∃ L M : Fin n → Fin n → Fin n, IsComplete L M) ↔
+    ∃ L M : LatinSquare (Fin n), L.Orthogonal M := by
+  have hb {f : Fin n → Fin n} (hf : Injective f) : Bijective f :=
+    Finite.injective_iff_bijective.1 hf
+  constructor
+  · rintro ⟨L, M, hL, hM, hLM⟩
+    let A : LatinSquare (Fin n) := ⟨L, fun i => hb (hL.1 i), fun j => hb (hL.2 j)⟩
+    let B : LatinSquare (Fin n) := ⟨M, fun i => hb (hM.1 i), fun j => hb (hM.2 j)⟩
+    exact ⟨A, B, LatinSquare.orthogonal_iff_injective.2 hLM⟩
+  · rintro ⟨L, M, h⟩
+    exact ⟨L, M, ⟨fun i => (L.row_bijective i).injective, fun j => (L.col_bijective j).injective⟩,
+      ⟨fun i => (M.row_bijective i).injective, fun j => (M.col_bijective j).injective⟩,
+      LatinSquare.orthogonal_iff_injective.1 h⟩
+
+/-- **§ 144, corrected**: there are complete squares of every order but `2` and `6`. -/
+@[euler "E530, 226"]
+theorem exists_complete_iff (n : ℕ) :
+    (∃ L M : Fin n → Fin n → Fin n, IsComplete L M) ↔ n ≠ 2 ∧ n ≠ 6 :=
+  (exists_complete_iff_orthogonal n).trans (LatinSquare.exists_orthogonal_fin_iff n)
+
+/-- **§ 144**, the thirty-six officers: Euler is right, they cannot be arranged. -/
+@[euler "E530, 226"]
+theorem thirty_six_officers : ¬ ∃ L M : Fin 6 → Fin 6 → Fin 6, IsComplete L M :=
+  fun h => ((exists_complete_iff 6).1 h).2 rfl
+
+/-- **§ 144**, the numbers « impairement pairs »: Euler is wrong for all of them after `6`. -/
+@[euler "E530, 226"]
+theorem oddly_even {k : ℕ} (hk : 2 ≤ k) :
+    ∃ L M : Fin (4 * k + 2) → Fin (4 * k + 2) → Fin (4 * k + 2), IsComplete L M :=
+  (exists_complete_iff _).2 ⟨by omega, by omega⟩
 
 end Euler.E530
