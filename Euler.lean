@@ -102,7 +102,9 @@ public import Euler.Analysis.E402
 public import Euler.Analysis.E406
 public import Euler.Analysis.E409
 public import Euler.Analysis.E411
+public import Euler.Analysis.E414Mean
 public import Euler.Analysis.E416
+public import Euler.Analysis.E416Axis
 public import Euler.Analysis.E418
 public import Euler.Analysis.E420
 public import Euler.Analysis.E421
@@ -126,6 +128,7 @@ public import Euler.Analysis.E473
 public import Euler.Analysis.E475
 public import Euler.Analysis.E477
 public import Euler.Analysis.E482
+public import Euler.Analysis.E484
 public import Euler.Analysis.E485
 public import Euler.Analysis.E502
 public import Euler.Analysis.E503
