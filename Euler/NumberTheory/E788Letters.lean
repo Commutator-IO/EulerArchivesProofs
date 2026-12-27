@@ -41,7 +41,9 @@ satisfy the conditions of p. 631 (`three_numbers`).
 
 **Two more.** P. 371: a sum of sines (`page_371`). P. 632: an equation of Riccati (`page_632`).
 
-**Limits.** That the other primes `n` below `100` do make `2ⁿ − 1` prime is not proved here.
+**The right list.** For the primes `n` below `100`, `2ⁿ − 1` is prime for `n = 2`, `3`, `5`, `7`,
+`13`, `17`, `19`, `31`, `61`, `89` and for no other (`mersenne_iff`), by the test of Lucas and
+Lehmer.
 -/
 
 namespace Euler.E788
@@ -68,6 +70,44 @@ theorem mersenne : ∀ x ∈ [(29, 233), (37, 223), (41, 13367), (43, 431), (47,
   · exact ⟨by norm_num, by norm_num, key 73 439 (by norm_num) (by norm_num) (by norm_num)⟩
   · exact ⟨by norm_num, by norm_num, key 79 2687 (by norm_num) (by norm_num) (by norm_num)⟩
   · exact ⟨by norm_num, by norm_num, key 97 11447 (by norm_num) (by norm_num) (by norm_num)⟩
+
+/-- **pp. 59–60**, put right: all the primes `n` below `100` for which `2ⁿ − 1` is prime. -/
+@[euler "E788, 59–60"]
+theorem mersenne_iff {n : ℕ} (hn : n.Prime) (h : n < 100) : (2 ^ n - 1).Prime ↔
+    n ∈ [2, 3, 5, 7, 13, 17, 19, 31, 61, 89] := by
+  have key : ∀ n d : ℕ, d ∣ 2 ^ n - 1 → 1 < d → d < 2 ^ n - 1 → ¬ (2 ^ n - 1).Prime :=
+    fun n d h h1 h2 => Nat.not_prime_of_dvd_of_lt h h1 h2
+  constructor
+  · intro hp
+    by_contra hl
+    have hx := fun d ↦ mersenne (n, d)
+    have h11 := key 11 23 (by norm_num) (by norm_num) (by norm_num)
+    have h23 := key 23 47 (by norm_num) (by norm_num) (by norm_num)
+    have h83 := key 83 167 (by norm_num) (by norm_num) (by norm_num)
+    interval_cases n <;> first
+      | exact h11 hp
+      | exact h23 hp
+      | exact h83 hp
+      | exact hl (by decide)
+      | exact (hx 233 (by decide)).2.2 hp
+      | exact (hx 223 (by decide)).2.2 hp
+      | exact (hx 13367 (by decide)).2.2 hp
+      | exact (hx 431 (by decide)).2.2 hp
+      | exact (hx 2351 (by decide)).2.2 hp
+      | exact (hx 6361 (by decide)).2.2 hp
+      | exact (hx 179951 (by decide)).2.2 hp
+      | exact (hx 193707721 (by decide)).2.2 hp
+      | exact (hx 228479 (by decide)).2.2 hp
+      | exact (hx 439 (by decide)).2.2 hp
+      | exact (hx 2687 (by decide)).2.2 hp
+      | exact (hx 11447 (by decide)).2.2 hp
+      | exact absurd hn (by norm_num)
+  · have m : ∀ p, 1 < p → LucasLehmer.LucasLehmerTest p → (2 ^ p - 1).Prime :=
+      fun p h1 h2 ↦ lucas_lehmer_sufficiency p h1 h2
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
+    · norm_num
+    all_goals exact m _ (by norm_num) (by norm_num)
 
 /-- **p. 146, IV**: primes `20n + 3` and `20n + 7` that are not `5xx + yy`. -/
 @[euler "E788, 146"]

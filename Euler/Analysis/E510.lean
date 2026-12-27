@@ -23,8 +23,8 @@ nearly.
 **What this file proves.** The equation has a root between `18` and `19` (`page_191`). The height
 goes with the cube root of `t`, and the column gives way at the least root.
 
-**Limits.** The least root itself, `18,57`, is not determined, and it is not proved here that none
-is smaller.
+The least root lies between `18,56` and `18,58` (`least_root`): Euler's `200` is more than ten
+times too great, and there is nothing below.
 
 **Already known.** Y. G. Panovko and I. I. Gubanova, *Stability and Oscillations of Elastic
 Systems*, 1965, ch. I, § 1, « Euler's Error »; the right value was found by A. N. Dinnik (both as
@@ -200,5 +200,177 @@ theorem page_191 : ∃ t ∈ Set.Ioo (18 : ℝ) 19, P t + P t * Q' t - Q t * P' 
     linarith
   obtain ⟨t, ht, e⟩ := intermediate_value_Ioo' (by norm_num : (18 : ℝ) ≤ 19) c ⟨z19, z18⟩
   exact ⟨t, ht, e⟩
+
+/-- The left side of the equation of § 30. -/
+noncomputable def F (t : ℝ) : ℝ := P t + P t * Q' t - Q t * P' t
+
+theorem near_P {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 19) :
+    |S 1 (fun k ↦
+      (3 * k + 1) / ((3 * k + 2) * (3 * k + 3) * (3 * k + 4))) t -
+      (1 - 1 / 24 * t + 1 / 1260 * t ^ 2 -
+        1 / 129600 * t ^ 3 + 1 / 22239360 * t ^ 4 - 1 / 5748019200 * t ^ 5)| ≤ 46 / 1000000 := by
+  have h := fun k hk ↦ ratio (p := 1) (q := 2) (r := 3) (s := 4) (by norm_num) (by norm_num)
+    (by norm_num) k hk
+  push_cast at h
+  have := S_near (c := 1) (by norm_num) (fun k ↦ by positivity) h ht
+  norm_num [Finset.sum_range_succ, Finset.prod_range_succ] at this ⊢
+  rw [abs_le] at this ⊢
+  constructor <;> linarith [this.1, this.2]
+
+theorem near_P1 {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 19) :
+    |S (1 / 2) (fun k ↦
+      (3 * k + 1) / ((3 * k + 3) * (3 * k + 4) * (3 * k + 5))) t -
+      (1 / 2 - 1 / 120 * t + 1 / 10080 * t ^ 2 -
+        1 / 1425600 * t ^ 3 + 1 / 311351040 * t ^ 4 -
+        1 / 97716326400 * t ^ 5)| ≤ 23 / 10000000 := by
+  have h := fun k hk ↦ ratio (p := 1) (q := 3) (r := 4) (s := 5) (by norm_num) (by norm_num)
+    (by norm_num) k hk
+  push_cast at h
+  have := S_near (c := 1 / 2) (by norm_num) (fun k ↦ by positivity) h ht
+  norm_num [Finset.sum_range_succ, Finset.prod_range_succ] at this ⊢
+  rw [abs_le] at this ⊢
+  constructor <;> linarith [this.1, this.2]
+
+theorem near_Q {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 19) :
+    |S (1 / 6) (fun k ↦
+      (3 * k + 3) / ((3 * k + 4) * (3 * k + 5) * (3 * k + 6))) t -
+      (1 / 6 - 1 / 240 * t + 1 / 20160 * t ^ 2 -
+        1 / 2956800 * t ^ 3 + 1 / 672672000 * t ^ 4 - 1 / 219560140800 * t ^ 5)| ≤ 1 / 1000000 := by
+  have h := fun k hk ↦ ratio (p := 3) (q := 4) (r := 5) (s := 6) (by norm_num) (by norm_num)
+    (by norm_num) k hk
+  push_cast at h
+  have := S_near (c := 1 / 6) (by norm_num) (fun k ↦ by positivity) h ht
+  norm_num [Finset.sum_range_succ, Finset.prod_range_succ] at this ⊢
+  rw [abs_le] at this ⊢
+  constructor <;> linarith [this.1, this.2]
+
+theorem near_Q1 {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 19) :
+    |S (1 / 24) (fun k ↦
+      (3 * k + 3) / ((3 * k + 5) * (3 * k + 6) * (3 * k + 7))) t -
+      (1 / 24 - 1 / 1680 * t + 1 / 201600 * t ^ 2 -
+        1 / 38438400 * t ^ 3 + 1 / 10762752000 * t ^ 4 -
+        1 / 4171642675200 * t ^ 5)| ≤ 1 / 10000000 := by
+  have h := fun k hk ↦ ratio (p := 3) (q := 5) (r := 6) (s := 7) (by norm_num) (by norm_num)
+    (by norm_num) k hk
+  push_cast at h
+  have := S_near (c := 1 / 24) (by norm_num) (fun k ↦ by positivity) h ht
+  norm_num [Finset.sum_range_succ, Finset.prod_range_succ] at this ⊢
+  rw [abs_le] at this ⊢
+  constructor <;> linarith [this.1, this.2]
+
+theorem F_cont : ContinuousOn F (Set.Icc 0 19) := by
+  have pP := fun k hk ↦ ratio (p := 1) (q := 2) (r := 3) (s := 4) (by norm_num)
+    (by norm_num) (by norm_num) k hk
+  have pP' := fun k hk ↦ ratio (p := 1) (q := 3) (r := 4) (s := 5) (by norm_num)
+    (by norm_num) (by norm_num) k hk
+  have pQ := fun k hk ↦ ratio (p := 3) (q := 4) (r := 5) (s := 6) (by norm_num)
+    (by norm_num) (by norm_num) k hk
+  have pQ' := fun k hk ↦ ratio (p := 3) (q := 5) (r := 6) (s := 7) (by norm_num)
+    (by norm_num) (by norm_num) k hk
+  push_cast at pP pP' pQ pQ'
+  have cP := S_cont (c := 1) zero_le_one (fun k ↦ by positivity) pP
+  have cP' := S_cont (c := 1 / 2) (by norm_num) (fun k ↦ by positivity) pP'
+  have cQ := continuousOn_id.mul (S_cont (c := 1 / 6) (by norm_num) (fun k ↦ by positivity) pQ)
+  have cQ' := continuousOn_id.mul (S_cont (c := 1 / 24) (by norm_num) (fun k ↦ by positivity) pQ')
+  exact (cP.add (cP.mul cQ')).sub (cQ.mul cP')
+
+theorem F_pos {t : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 18.56) : 0 < F t := by
+  have ht' : t ∈ Set.Icc (0 : ℝ) 19 := ⟨ht.1, by linarith [ht.2]⟩
+  obtain ⟨pl, pu⟩ := abs_le.1 (near_P ht')
+  obtain ⟨p1l, p1u⟩ := abs_le.1 (near_P1 ht')
+  obtain ⟨ql, qu⟩ := abs_le.1 (near_Q ht')
+  obtain ⟨q1l, q1u⟩ := abs_le.1 (near_Q1 ht')
+  unfold F P P' Q Q'
+  generalize S 1 (fun k ↦
+    (3 * k + 1) / ((3 * k + 2) * (3 * k + 3) * (3 * k + 4))) t = p at *
+  generalize S (1 / 2) (fun k ↦
+    (3 * k + 1) / ((3 * k + 3) * (3 * k + 4) * (3 * k + 5))) t = p1 at *
+  generalize S (1 / 6) (fun k ↦
+    (3 * k + 3) / ((3 * k + 4) * (3 * k + 5) * (3 * k + 6))) t = q at *
+  generalize S (1 / 24) (fun k ↦
+    (3 * k + 3) / ((3 * k + 5) * (3 * k + 6) * (3 * k + 7))) t = q1 at *
+  obtain ⟨s, hs, rfl⟩ : ∃ s, 0 ≤ s ∧ t = 18.56 - s := ⟨18.56 - t, by linarith [ht.2], by ring⟩
+  obtain ⟨A, hA⟩ : ∃ A, A = 1 - 1 / 24 * (18.56 - s) + 1 / 1260 * (18.56 - s) ^ 2 -
+      1 / 129600 * (18.56 - s) ^ 3 + 1 / 22239360 * (18.56 - s) ^ 4 -
+      1 / 5748019200 * (18.56 - s) ^ 5 - 46 / 1000000 := ⟨_, rfl⟩
+  obtain ⟨B, hB⟩ : ∃ B, B = 1 / 24 - 1 / 1680 * (18.56 - s) + 1 / 201600 * (18.56 - s) ^ 2 -
+      1 / 38438400 * (18.56 - s) ^ 3 + 1 / 10762752000 * (18.56 - s) ^ 4 -
+      1 / 4171642675200 * (18.56 - s) ^ 5 - 1 / 10000000 := ⟨_, rfl⟩
+  obtain ⟨C, hC⟩ : ∃ C, C = 1 / 6 - 1 / 240 * (18.56 - s) + 1 / 20160 * (18.56 - s) ^ 2 -
+      1 / 2956800 * (18.56 - s) ^ 3 + 1 / 672672000 * (18.56 - s) ^ 4 -
+      1 / 219560140800 * (18.56 - s) ^ 5 + 1 / 1000000 := ⟨_, rfl⟩
+  obtain ⟨D, hD⟩ : ∃ D, D = 1 / 2 - 1 / 120 * (18.56 - s) + 1 / 10080 * (18.56 - s) ^ 2 -
+      1 / 1425600 * (18.56 - s) ^ 3 + 1 / 311351040 * (18.56 - s) ^ 4 -
+      1 / 97716326400 * (18.56 - s) ^ 5 + 23 / 10000000 := ⟨_, rfl⟩
+  have a0 : 0 < A := by
+    rw [hA]
+    ring_nf
+    positivity
+  have b0 : 0 < B := by
+    rw [hB]
+    ring_nf
+    positivity
+  have c0 : 0 < C := by
+    rw [hC]
+    ring_nf
+    positivity
+  have d0 : 0 < D - 2 * (23 / 10000000) := by
+    rw [hD]
+    ring_nf
+    positivity
+  have key : 0 < A + A * ((18.56 - s) * B) - (18.56 - s) * C * D := by
+    rw [hA, hB, hC, hD]
+    ring_nf
+    positivity
+  have h1 : A * B ≤ p * q1 := mul_le_mul (by linarith) (by linarith) b0.le (by linarith)
+  have h2 : q * p1 ≤ C * D := mul_le_mul (by linarith) (by linarith) (by linarith) c0.le
+  have h3 := mul_le_mul_of_nonneg_left h1 ht.1
+  have h4 := mul_le_mul_of_nonneg_left h2 ht.1
+  linarith
+
+theorem F_neg : F 18.58 < 0 := by
+  have ht' : (18.58 : ℝ) ∈ Set.Icc (0 : ℝ) 19 := by constructor <;> norm_num
+  obtain ⟨pl, pu⟩ := abs_le.1 (near_P ht')
+  obtain ⟨p1l, p1u⟩ := abs_le.1 (near_P1 ht')
+  obtain ⟨ql, qu⟩ := abs_le.1 (near_Q ht')
+  obtain ⟨q1l, q1u⟩ := abs_le.1 (near_Q1 ht')
+  unfold F P P' Q Q'
+  generalize S 1 (fun k ↦
+    (3 * k + 1) / ((3 * k + 2) * (3 * k + 3) * (3 * k + 4))) 18.58 = p at *
+  generalize S (1 / 2) (fun k ↦
+    (3 * k + 1) / ((3 * k + 3) * (3 * k + 4) * (3 * k + 5))) 18.58 = p1 at *
+  generalize S (1 / 6) (fun k ↦
+    (3 * k + 3) / ((3 * k + 4) * (3 * k + 5) * (3 * k + 6))) 18.58 = q at *
+  generalize S (1 / 24) (fun k ↦
+    (3 * k + 3) / ((3 * k + 5) * (3 * k + 6) * (3 * k + 7))) 18.58 = q1 at *
+  norm_num at pl pu p1l p1u ql qu q1l q1u ⊢
+  have h1 : p * q1 ≤ 0.45535 * 0.0321635 :=
+    mul_le_mul (by linarith) (by linarith) (by linarith) (by norm_num)
+  have h2 : 0.10437 * 0.37527 ≤ q * p1 :=
+    mul_le_mul (by linarith) (by linarith) (by norm_num) (by linarith)
+  linarith
+
+/-- **§§ 30 and 37, p. 191**, put right: the least root of the equation. -/
+@[euler "E510, 191"]
+theorem least_root : ∃ t ∈ Set.Ioo (18.56 : ℝ) 18.58, IsLeast {t : ℝ | 0 ≤ t ∧ F t = 0} t := by
+  have pos : ∀ t ∈ Set.Icc (0 : ℝ) 18.56, 0 < F t := fun t ht ↦ F_pos ht
+  have c : ContinuousOn F (Set.Icc 18.56 18.58) := F_cont.mono fun t ht ↦
+    ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  obtain ⟨u, hu, e⟩ := intermediate_value_Icc' (by norm_num : (18.56 : ℝ) ≤ 18.58) c
+    ⟨F_neg.le, (pos 18.56 ⟨by norm_num, le_rfl⟩).le⟩
+  have hc : IsCompact (Set.Icc (18.56 : ℝ) 18.58 ∩ F ⁻¹' {0}) :=
+    isCompact_Icc.of_isClosed_subset (c.preimage_isClosed_of_isClosed isClosed_Icc
+      isClosed_singleton) Set.inter_subset_left
+  obtain ⟨t, ⟨ht, h0⟩, hl⟩ := hc.exists_isLeast ⟨u, hu, e⟩
+  have h0' : F t = 0 := h0
+  refine ⟨t, ⟨ht.1.lt_of_ne fun h ↦ ?_, ht.2.lt_of_ne fun h ↦ ?_⟩, ⟨by linarith [ht.1], h0'⟩, ?_⟩
+  · exact (pos t ⟨by linarith [ht.1], h.ge⟩).ne' h0'
+  · rw [h] at h0'
+    exact F_neg.ne h0'
+  · rintro s ⟨hs, hs0⟩
+    by_contra hlt
+    rcases le_or_gt s 18.56 with h | h
+    · exact (pos s ⟨hs, h⟩).ne' hs0
+    · exact hlt (hl ⟨⟨h.le, by linarith [ht.2]⟩, hs0⟩)
 
 end Euler.E510

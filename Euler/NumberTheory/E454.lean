@@ -25,7 +25,8 @@ quotients the same value.
 again (`quotients`). The fraction before the first `2` is `1/1`, which gives `−7`; that before the
 third is `11/8`, which gives `+8` (`page_224`).
 
-**Limits.** That `7` is the least value is not proved.
+So the statement about the greatest quotient is right in one of the two cases only: `7` is the least
+value there is (`least_value`), and `8`, under a quotient just as great, is not.
 -/
 
 namespace Euler.E454
@@ -56,5 +57,21 @@ quotient `2`. -/
 theorem page_224 : (1 + 1 / (2 + 1 / (1 + 1 / 2)) : ℚ) = 11 / 8 ∧
     (8 * 1 ^ 2 - 15 * 1 ^ 2 : ℤ) = -7 ∧ (8 * 11 ^ 2 - 15 * 8 ^ 2 : ℤ) = 8 := by
   norm_num
+
+/-- **p. 224, § 7**: `8xx − 15yy` has no value but `0` nearer to `0` than `−7`. -/
+@[euler "E454, 224"]
+theorem least_value {x y : ℤ} (h : 8 * x ^ 2 - 15 * y ^ 2 ≠ 0) : 7 ≤ |8 * x ^ 2 - 15 * y ^ 2| := by
+  by_contra hlt
+  obtain ⟨h1, h2⟩ := abs_lt.1 (not_le.1 hlt)
+  have a8 : (8 * x ^ 2 - 15 * y ^ 2) % 8 = y ^ 2 % 8 := by omega
+  have a5 : (8 * x ^ 2 - 15 * y ^ 2) % 5 = 3 * x ^ 2 % 5 := by omega
+  have b8 : y ^ 2 % 8 = 0 ∨ y ^ 2 % 8 = 1 ∨ y ^ 2 % 8 = 4 := by
+    have : y % 8 = 0 ∨ y % 8 = 1 ∨ y % 8 = 2 ∨ y % 8 = 3 ∨ y % 8 = 4 ∨ y % 8 = 5 ∨ y % 8 = 6 ∨
+      y % 8 = 7 := by omega
+    rcases this with h | h | h | h | h | h | h | h <;> simp [pow_two, Int.mul_emod, h]
+  have b5 : 3 * x ^ 2 % 5 = 0 ∨ 3 * x ^ 2 % 5 = 2 ∨ 3 * x ^ 2 % 5 = 3 := by
+    have : x % 5 = 0 ∨ x % 5 = 1 ∨ x % 5 = 2 ∨ x % 5 = 3 ∨ x % 5 = 4 := by omega
+    rcases this with h | h | h | h | h <;> simp [pow_two, Int.mul_emod, h]
+  omega
 
 end Euler.E454

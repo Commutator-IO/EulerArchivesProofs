@@ -26,8 +26,8 @@ turns by 720° in one circuit. The arcs from `ω = 0` to `π` and from `π − d
 `cos d = 1/4`, both have the amplitude 360°; the first is longer than `2π` and the second shorter
 (`section_23`).
 
-**Limits.** For a closed curve without inflexion that turns by 360° in one circuit the statement is
-true; that is not proved here.
+For a closed curve without inflexion whose direction turns by 360° in one circuit the statement is
+true: all the arcs of amplitude 360° have the length of the whole curve (`section_23_once`).
 -/
 
 namespace Euler.E346
@@ -162,5 +162,22 @@ theorem section_23 : θ π - θ 0 = 2 * π ∧ θ (π + arccos (1 / 4)) - θ (π
           (abs_le.2 ⟨by linarith [hω.1], by linarith [hω.2]⟩)
       rw [cos_sub_pi] at h1
       exact sqrt_le_iff.2 ⟨by norm_num, by linarith⟩
+
+/-- **p. 33, § 23**, put right: a closed curve, described once while the parameter grows by `T`,
+without inflexion (its direction `φ` always turns the same way), whose direction turns by `2π` in
+one circuit. Every arc of amplitude `2π` has the length of the whole curve. -/
+@[euler "E346, 33"]
+theorem section_23_once {X Y φ : ℝ → ℝ} {T a b : ℝ} (hX : Function.Periodic X T)
+    (hY : Function.Periodic Y T) (hφ : StrictMono φ) (hT : ∀ ω, φ (ω + T) = φ ω + 2 * π)
+    (hab : φ b = φ a + 2 * π) :
+    ∫ ω in a..b, √(deriv X ω ^ 2 + deriv Y ω ^ 2) =
+      ∫ ω in 0..T, √(deriv X ω ^ 2 + deriv Y ω ^ 2) := by
+  have hd : ∀ {Z : ℝ → ℝ}, Function.Periodic Z T → Function.Periodic (deriv Z) T := by
+    intro Z hZ ω
+    rw [← deriv_comp_add_const, show (fun x ↦ Z (x + T)) = Z from funext hZ]
+  have hp : Function.Periodic (fun ω ↦ √(deriv X ω ^ 2 + deriv Y ω ^ 2)) T := fun ω ↦ by
+    simp only [hd hX ω, hd hY ω]
+  obtain rfl : b = a + T := hφ.injective (hab.trans (hT a).symm)
+  simpa using hp.intervalIntegral_add_eq a 0
 
 end Euler.E346
