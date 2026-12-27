@@ -32,8 +32,13 @@ and the coordinates of the evolute (`centre_eq`) are right. The last equation is
 first two derivatives (`centre`, `radius`). Euler measures `x` upwards from the cusp and `t`
 downwards, so that the centre of curvature is the point `(-x, y)`.
 
-**Limits.** That the curve is a tautochrone is not proved here. Whether the wrong term is Euler's or
-the printer's cannot be told from the page.
+**The tautochrones (§ 23).** At the height `x = vv/a` above the lowest point let the element of the
+arc be `(1 + V)dv`, `V` being an odd function of `v`. The body goes from the height `cc/a` on one
+side to the same height on the other always in the same time: the integral of the element of the arc
+by `√(cc/a − x)` is `π√a`, whatever `c` (`tautochrone`). So it is for the algebraic curve
+(`algebraic_tautochrone`), up to the cusp.
+
+**Limits.** Whether the wrong term is Euler's or the printer's cannot be told from the page.
 -/
 
 open Real
@@ -209,5 +214,83 @@ theorem printed_iff {a p : ℝ} (ha : 0 < a) (hp : 0 ≤ p) :
     linarith
   · rintro rfl
     simp [X]
+
+/-! ### The time of the swing -/
+
+open MeasureTheory intervalIntegral in
+theorem weight {c : ℝ} (hc : 0 < c) :
+    IntervalIntegrable (fun v ↦ 1 / √(c ^ 2 - v ^ 2)) volume (-c) c ∧
+      ∫ v in (-c)..c, 1 / √(c ^ 2 - v ^ 2) = π := by
+  have hcont : ContinuousOn (fun v ↦ arcsin (v / c)) (Set.Icc (-c) c) :=
+    (continuous_arcsin.comp (continuous_id.div_const c)).continuousOn
+  have hd : ∀ v ∈ Set.Ioo (-c) c, HasDerivAt (fun v ↦ arcsin (v / c)) (1 / √(c ^ 2 - v ^ 2)) v := by
+    intro v hv
+    have h1 : v / c < 1 := (div_lt_one hc).2 hv.2
+    have h2 : -1 < v / c := by rw [lt_div_iff₀ hc]; linarith [hv.1]
+    refine ((hasDerivAt_arcsin h2.ne' h1.ne).comp v ((hasDerivAt_id v).div_const c)).congr_deriv ?_
+    have h3 : √(1 - (v / c) ^ 2) = √(c ^ 2 - v ^ 2) / c := by
+      rw [show 1 - (v / c) ^ 2 = (c ^ 2 - v ^ 2) / c ^ 2 by field_simp, sqrt_div' _ (by positivity),
+        sqrt_sq hc.le]
+    rw [h3]
+    have h4 : 0 < √(c ^ 2 - v ^ 2) := sqrt_pos.2 (by nlinarith [hv.1, hv.2])
+    field_simp
+  have hi : IntervalIntegrable (fun v ↦ 1 / √(c ^ 2 - v ^ 2)) volume (-c) c :=
+    (intervalIntegrable_iff_integrableOn_Ioc_of_le (by linarith)).2
+      (integrableOn_deriv_of_nonneg hcont hd fun v _ ↦ by positivity)
+  refine ⟨hi, ?_⟩
+  rw [integral_eq_sub_of_hasDerivAt_of_le (by linarith) hcont hd hi, div_self hc.ne', neg_div,
+    div_self hc.ne', arcsin_neg, arcsin_one]
+  ring
+
+/-- **§ 23**: the curves for which the arc from the lowest point is `v + R`, at the height `vv/a`,
+with an even function `R` of `v`, whose differential is `V dv`: all swings take the same time. -/
+@[euler "E12, 59, 60, 62"]
+theorem tautochrone {a c : ℝ} (ha : 0 < a) (hc : 0 < c) {V : ℝ → ℝ} (hV : Continuous V)
+    (odd : ∀ v, V (-v) = -V v) :
+    ∫ v in (-c)..c, (1 + V v) / √((c ^ 2 - v ^ 2) / a) = π * √a := by
+  obtain ⟨hi, hw⟩ := weight hc
+  have h1 : IntervalIntegrable (fun v ↦ V v * (1 / √(c ^ 2 - v ^ 2))) MeasureTheory.volume (-c) c :=
+    hi.continuousOn_mul hV.continuousOn
+  have h2 : ∫ v in (-c)..c, V v * (1 / √(c ^ 2 - v ^ 2)) = 0 := by
+    have h := intervalIntegral.integral_comp_neg (a := -c) (b := c)
+      fun v ↦ V v * (1 / √(c ^ 2 - v ^ 2))
+    simp only [odd, neg_sq, neg_mul, intervalIntegral.integral_neg, neg_neg] at h
+    linarith
+  have e : ∀ v, (1 + V v) / √((c ^ 2 - v ^ 2) / a) =
+      √a * (1 / √(c ^ 2 - v ^ 2) + V v * (1 / √(c ^ 2 - v ^ 2))) := fun v ↦ by
+    rw [sqrt_div' _ ha.le, div_div_eq_mul_div]
+    ring
+  simp_rw [e]
+  rw [intervalIntegral.integral_const_mul, intervalIntegral.integral_add hi h1, h2, hw]
+  ring
+
+/-- **§§ 24 and 27**: the algebraic curve is a tautochrone. Its lowest point is at `p = a`, and the
+points at the same height `cc/a` above it are at `p = a − 4c` and `p = a + 4c`. -/
+@[euler "E12, 63, 64, 65"]
+theorem algebraic_tautochrone {a c : ℝ} (ha : 0 < a) (hc : 0 < c) (hca : 4 * c ≤ a) :
+    t a (a - 4 * c) = t a (a + 4 * c) ∧
+    ∫ p in (a - 4 * c)..(a + 4 * c), √(deriv (t a) p ^ 2 + deriv (z a) p ^ 2) /
+      √(t a p - t a (a + 4 * c)) = π * √a := by
+  refine ⟨by simp only [t]; ring, ?_⟩
+  rw [← tautochrone ha hc (V := fun v ↦ 2 * v / a) (by fun_prop) (fun v ↦ by ring)]
+  have h := intervalIntegral.smul_integral_comp_mul_add (a := -c) (b := c)
+    (fun p ↦ (a + p) / (8 * a) / √(t a p - t a (a + 4 * c))) 4 a
+  rw [show 4 * -c + a = a - 4 * c by ring, show 4 * c + a = a + 4 * c by ring] at h
+  have h1 : ∫ p in (a - 4 * c)..(a + 4 * c), √(deriv (t a) p ^ 2 + deriv (z a) p ^ 2) /
+      √(t a p - t a (a + 4 * c)) =
+      ∫ p in (a - 4 * c)..(a + 4 * c), (a + p) / (8 * a) / √(t a p - t a (a + 4 * c)) := by
+    refine intervalIntegral.integral_congr_ae (.of_forall fun p hp ↦ ?_)
+    rw [Set.uIoc_of_le (by linarith)] at hp
+    have hp0 : 0 < p := by linarith [hp.1]
+    rw [speed_sq ha hp0, sqrt_sq (by positivity)]
+  rw [h1, ← h, smul_eq_mul, ← intervalIntegral.integral_const_mul]
+  refine intervalIntegral.integral_congr fun v _ ↦ ?_
+  have h2 : t a (4 * v + a) - t a (a + 4 * c) = (c ^ 2 - v ^ 2) / a := by
+    simp only [t]
+    field_simp
+    ring
+  simp only [h2]
+  field_simp
+  ring
 
 end Euler.E012

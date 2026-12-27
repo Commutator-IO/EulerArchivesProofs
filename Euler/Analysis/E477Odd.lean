@@ -30,9 +30,9 @@ sign, which is wrong (`E477.page_183`); the tables of pp. 179–182 have them as
 `n = 1` is `E477.section_22`.
 
 **The way.** Two relations are enough. A sum and the one with the exponents exchanged make the
-product of the simple sums (p. 142). The product `pᵃpᵇ` is also a sum of double sums, if each fraction
-`1/(xᵃyᵇ)` is resolved with `x + y` (`product`). The second, turned round with the alternating
-binomial sums, gives `q m n − q n m` when `λ` is odd (`solve`).
+product of the simple sums (p. 142). The product `pᵃpᵇ` is also a sum of double sums, if each
+fraction `1/(xᵃyᵇ)` is resolved with `x + y` (`product`). The second, turned round with the
+alternating binomial sums, gives `q m n − q n m` when `λ` is odd (`solve`).
 
 **Already known.** That Euler's rule is right has long been proved. I have not consulted the
 literature for this file.
