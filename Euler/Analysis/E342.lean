@@ -40,8 +40,8 @@ fractions for `π/4` has one too many (`page_225`). For `page_108` the value
 the constant of p. 141 is not proved either.
 
 **Limits.** `Q` is taken positive on the left of `a`, and as a function of `x` alone. The power
-rule itself is right (`power_rule`), `R` tending to a positive number. I have not seen the notes of the Opera Omnia
-(I.11) on this work.
+rule itself is right (`power_rule`), `R` tending to a positive number. I have not seen the notes of
+the Opera Omnia (I.11) on this work.
 -/
 
 namespace Euler.E342

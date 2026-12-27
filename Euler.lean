@@ -142,6 +142,7 @@ public import Euler.Analysis.E485
 public import Euler.Analysis.E502
 public import Euler.Analysis.E503
 public import Euler.Analysis.E503Columns
+public import Euler.Analysis.E503Descent
 public import Euler.Analysis.E507
 public import Euler.Analysis.E510
 public import Euler.Analysis.E522

@@ -34,9 +34,9 @@ in the rule of § 29. (For an arc of `180°`, § 11 finds `1,1805 Θ` by the ser
 **Conventions.** The integral is taken in the variable `θ`, with `y = sin θ` (`K`). An ascent
 (`IsAscent`) begins at the vertical, goes up without stopping and ends at rest at the angle `ζ`.
 
-**Limits.** Euler's expansions, that of § 9 in powers of `c` and that of §§ 15–29 for a pendulum
-near the top, are not proved; the bounds here have another origin (`K_le`, `le_K`). The sums
-of §§ 22–28 are in `Euler.Analysis.E503Columns`.
+**Limits.** The bounds do not come from Euler's expansions (`K_le`, `le_K`). These, that of § 9 in
+powers of `c` and that of §§ 15–28 for a pendulum near the top, are proved in
+`Euler.Analysis.E503Descent`, and the sums of the columns in `Euler.Analysis.E503Columns`.
 -/
 
 open Real Set

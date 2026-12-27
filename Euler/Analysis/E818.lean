@@ -351,7 +351,8 @@ theorem tendsto_third {n : ℝ} (hn : 1 < n) : Tendsto (third n) atTop (𝓝 0) 
 
 open Filter Topology in
 /-- **§ 36 put right, for two equal arcs.** With `δ`, the excess of the asymptote over the infinite
-curve, two arcs to `f` and one to `e` make `neff − 2δ`, if `e = 2f√((1 + ff)(1 + nff))/(nf⁴ − 1)`. -/
+curve, two arcs to `f` and one to `e` make `neff − 2δ`, if
+`e = 2f√((1 + ff)(1 + nff))/(nf⁴ − 1)`. -/
 @[euler "E818, 477, 478"]
 theorem two_equal {n δ f : ℝ} (hn : 1 < n) (hδ : Tendsto (fun z ↦ z * √n - arc n z) atTop (𝓝 δ))
     (h0 : 0 < f) (hf : 1 < n * f ^ 4) :

@@ -27,8 +27,8 @@ for every real `n > 3/2` and `2aa < 1` (`section_41`). As printed the result is 
 and `a = 1/2` (`printed`).
 
 **The algebraic value (§ 42).** For the whole numbers `n = 2, 3, 4, …` the sum of the series is
-`1/√(1 − 2aa) · ((1 − √(1 − 2aa))/aa)^(n−2)`, as Euler says (`section_42`); so this is also the value
-of the quotient of the integrals, the exponent put right (`algebraic_value`).
+`1/√(1 − 2aa) · ((1 − √(1 − 2aa))/aa)^(n−2)`, as Euler says (`section_42`); so this is also the
+value of the quotient of the integrals, the exponent put right (`algebraic_value`).
 
 **Limits.** § 42 is proved for whole `n` only; Euler does not limit it.
 -/
@@ -444,7 +444,8 @@ theorem section_42 (n : ℕ) {a : ℝ} (h0 : a ≠ 0) (ha : 2 * a ^ 2 < 1) :
       simp only [sum_range_one, a0, mul_zero, pow_zero, mul_one] at h
       convert! h using 1
       · ext k
-        rw [show ((0 + 3 : ℕ) : ℝ) = 3 by norm_num, coeff_three_eq, show 2 * (k + 1) = 2 * k + 2 by ring, pow_add]
+        rw [show ((0 + 3 : ℕ) : ℝ) = 3 by norm_num, coeff_three_eq,
+          show 2 * (k + 1) = 2 * k + 2 by ring, pow_add]
         field_simp
       · rw [zero_add, pow_one]
         field_simp

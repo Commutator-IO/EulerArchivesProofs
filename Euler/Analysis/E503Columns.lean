@@ -33,7 +33,8 @@ that `log 2` is irrational (`irrational_log_two`), which is well known.
 line of `sin^(2m) α` in § 21 has the number `m`, so that the columns begin at `m = 1`, `2` and `3`;
 the first two terms of each are compared with the printed ones.
 
-**Limits.** That the time of the descent is the sum of the columns (§§ 15–21) is not proved.
+**Limits.** That the time of the descent is the sum of the columns (§§ 15–21) is proved in
+`Euler.Analysis.E503Descent`.
 -/
 
 open Real Set Filter Finset MeasureTheory
