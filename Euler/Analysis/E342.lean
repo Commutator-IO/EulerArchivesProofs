@@ -40,7 +40,7 @@ fractions for `π/4` has one too many (`page_225`). For `page_108` the value
 the constant of p. 141 is not proved either.
 
 **Limits.** `Q` is taken positive on the left of `a`, and as a function of `x` alone. The power
-rule itself, which is right, is not proved here. I have not seen the notes of the Opera Omnia
+rule itself is right (`power_rule`), `R` tending to a positive number. I have not seen the notes of the Opera Omnia
 (I.11) on this work.
 -/
 
@@ -323,5 +323,82 @@ theorem page_171 (α : ℝ) : ¬ Summable (term269 α) := by
   have hk : (0 : ℝ) < ((k + N : ℕ) : ℝ) := by push_cast; positivity
   rw [div_le_div_iff₀ hk c, one_mul, mul_comm (term269 α (k + N))]
   exact mono (k + N) (by omega)
+
+/-- **§§ 549–551**: Euler's rule for `Q = (a − x)ⁿR`. The solution becomes infinite at `a` for
+`n ≥ 1`, and has a finite value there for `n < 1`. -/
+@[euler "E342, 395, 396"]
+theorem power_rule {R y : ℝ → ℝ} {a b n r : ℝ} (hb : b < a) (hr : 0 < r)
+    (hR : Tendsto R (𝓝[<] a) (𝓝 r))
+    (hy : ∀ x ∈ Ioo b a, HasDerivAt y (1 / ((a - x) ^ n * R x)) x) :
+    (1 ≤ n → Tendsto y (𝓝[<] a) atTop) ∧ (n < 1 → ∃ c, Tendsto y (𝓝[<] a) (𝓝 c)) := by
+  obtain ⟨c, hc, hsub⟩ := (mem_nhdsLT_iff_exists_Ioo_subset' hb).1
+    (inter_mem (inter_mem (hR.eventually (gt_mem_nhds (show r < 2 * r by linarith)))
+      (hR.eventually (lt_mem_nhds (show r / 2 < r by linarith))))
+      (inter_mem (Ioo_mem_nhdsLT hb) (Ioo_mem_nhdsLT (show a - 1 < a by linarith))))
+  have hc : c < a := hc
+  have p (x : ℝ) (hx : x ∈ Ioo c a) : 0 < a - x ∧ a - x < 1 ∧ R x < 2 * r ∧ r / 2 < R x := by
+    obtain ⟨⟨h1, h2⟩, h3, h4⟩ := hsub hx
+    exact ⟨by linarith [hx.2], by linarith [h4.1], h1, h2⟩
+  have hyc (x : ℝ) (hx : x ∈ Ioo c a) := hy x (hsub hx).2.1
+  constructor
+  · intro hn
+    refine infinite_of_le (Y := fun x ↦ -(1 / (2 * r)) * log (a - x))
+      (F := fun x ↦ 1 / (2 * r) * (1 / (a - x))) hc hyc (fun x hx ↦
+        ((hasDerivAt_log_sub hx.2).const_mul _).congr_deriv (by ring)) (fun x hx ↦ ?_)
+      ((log_sub a).const_mul_atBot_of_neg (by rw [neg_neg_iff_pos]; positivity))
+    obtain ⟨h1, h2, h3, h4⟩ := p x hx
+    have h5 : (a - x) ^ n ≤ a - x := by
+      simpa using rpow_le_rpow_of_exponent_ge h1 h2.le hn
+    rw [div_mul_div_comm, one_mul, mul_comm (2 * r)]
+    exact one_div_le_one_div_of_le (mul_pos (rpow_pos_of_pos h1 n) (by linarith))
+      (mul_le_mul h5 h3.le (by linarith) h1.le)
+  · intro hn
+    have hn1 : 0 < 1 - n := by linarith
+    obtain ⟨Y, hY⟩ : ∃ Y : ℝ → ℝ, Y = fun x ↦ -(2 / r / (1 - n)) * (a - x) ^ (1 - n) := ⟨_, rfl⟩
+    have dY (x : ℝ) (hx : x ∈ Ioo c a) : HasDerivAt Y (2 / r * (a - x) ^ (-n)) x := by
+      rw [hY]
+      have h1 := (((hasDerivAt_id' x).const_sub a).rpow_const (p := 1 - n)
+        (.inl (p x hx).1.ne')).const_mul (-(2 / r / (1 - n)))
+      refine h1.congr_deriv ?_
+      rw [show 1 - n - 1 = -n by ring]
+      field_simp
+    have m1 : MonotoneOn y (Ioo c a) := by
+      refine monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
+        (fun x hx ↦ (hyc x hx).continuousAt.continuousWithinAt) ?_ ?_ <;> rw [interior_Ioo]
+      · exact fun x hx ↦ (hyc x hx).differentiableAt.differentiableWithinAt
+      · intro x hx
+        obtain ⟨h1, h2, h3, h4⟩ := p x hx
+        rw [(hyc x hx).deriv]
+        have := rpow_pos_of_pos h1 n
+        have : 0 < R x := by linarith
+        positivity
+    have m2 : MonotoneOn (fun x ↦ Y x - y x) (Ioo c a) := by
+      have d (x : ℝ) (hx : x ∈ Ioo c a) := (dY x hx).fun_sub (hyc x hx)
+      refine monotoneOn_of_deriv_nonneg (convex_Ioo _ _)
+        (fun x hx ↦ (d x hx).continuousAt.continuousWithinAt) ?_ ?_ <;> rw [interior_Ioo]
+      · exact fun x hx ↦ (d x hx).differentiableAt.differentiableWithinAt
+      · intro x hx
+        obtain ⟨h1, h2, h3, h4⟩ := p x hx
+        rw [(d x hx).deriv, rpow_neg h1.le, sub_nonneg]
+        have h5 := rpow_pos_of_pos h1 n
+        have h6 : 0 < R x := by linarith
+        rw [div_mul_eq_mul_div, div_le_div_iff₀ (by positivity) hr]
+        field_simp
+        linarith
+    obtain ⟨m, hm⟩ := nonempty_Ioo.2 hc
+    refine ⟨_, m1.tendsto_nhdsWithin_Ioo_left ⟨m, hm⟩ ⟨max (y m) (y m - Y m), ?_⟩⟩
+    rintro _ ⟨x, hx, rfl⟩
+    rcases le_total x m with h | h
+    · exact (m1 hx hm h).trans (le_max_left _ _)
+    · refine le_trans ?_ (le_max_right _ _)
+      have h1 := m2 hm hx h
+      have h2 : Y x ≤ 0 := by
+        rw [hY]
+        have := rpow_pos_of_pos (p x hx).1 (1 - n)
+        have : 0 < 2 / r / (1 - n) := by positivity
+        simp only
+        nlinarith
+      simp only at h1
+      linarith
 
 end Euler.E342

@@ -26,7 +26,11 @@ relation of § 41 on which the method rests (`moments`), and the quotient is the
 for every real `n > 3/2` and `2aa < 1` (`section_41`). As printed the result is false, for `n = 2`
 and `a = 1/2` (`printed`).
 
-**Limits.** The algebraic value of § 42 is not proved.
+**The algebraic value (§ 42).** For the whole numbers `n = 2, 3, 4, …` the sum of the series is
+`1/√(1 − 2aa) · ((1 − √(1 − 2aa))/aa)^(n−2)`, as Euler says (`section_42`); so this is also the value
+of the quotient of the integrals, the exponent put right (`algebraic_value`).
+
+**Limits.** § 42 is proved for whole `n` only; Euler does not limit it.
 -/
 
 namespace Euler.E432
@@ -206,14 +210,17 @@ theorem M_le {n : ℝ} (hn : 3 / 2 < n) (k : ℕ) :
       _ ≤ 2 * (2 ^ k * M (n - 5 / 2) 0) := by linarith
       _ = _ := by ring
 
+/-- The binomial series. -/
+theorem hasSum_binomial (r : ℝ) {x : ℝ} (hx : |x| < 1) :
+    HasSum (fun k ↦ Ring.choose r k * x ^ k) ((1 + x) ^ r) := by
+  have h := (one_add_rpow_hasFPowerSeriesOnBall_zero (a := r)).hasSum (y := x)
+    (by simpa [← ofReal_norm] using hx)
+  simpa [binomialSeries, mul_comm] using h
+
 /-- The binomial series for the half sum of `(1 + x)^r` and `(1 − x)^r`. -/
 theorem even_binomial (r : ℝ) {x : ℝ} (hx : |x| < 1) :
     HasSum (fun k ↦ 2 * (Ring.choose r (2 * k) * x ^ (2 * k))) ((1 + x) ^ r + (1 - x) ^ r) := by
-  have b {x : ℝ} (hx : |x| < 1) : HasSum (fun k ↦ Ring.choose r k * x ^ k) ((1 + x) ^ r) := by
-    have h := (one_add_rpow_hasFPowerSeriesOnBall_zero (a := r)).hasSum (y := x)
-      (by simpa [← ofReal_norm] using hx)
-    simpa [binomialSeries, mul_comm] using h
-  have h := (b hx).add (b (x := -x) (by rwa [abs_neg]))
+  have h := (hasSum_binomial r hx).add (hasSum_binomial r (x := -x) (by rwa [abs_neg]))
   rw [← sub_eq_add_neg] at h
   refine (((mul_right_injective₀ (two_ne_zero (α := ℕ))).hasSum_iff fun k hk ↦ ?_).2 h).congr_fun ?_
   · have : Odd k := by
@@ -349,5 +356,128 @@ theorem printed : ¬ HasSum (fun k ↦ coeff 2 k * (1 / 2 : ℝ) ^ (2 * k))
     norm_num at h4 hM
     linarith
   linarith
+
+/-! ### The algebraic value -/
+
+/-- The relation of the coefficients of three series that follow each other. -/
+theorem coeff_three (n : ℝ) (k : ℕ) :
+    coeff (n + 1) (k + 1) = coeff n (k + 1) + coeff (n + 2) k / 2 := by
+  obtain ⟨C, hC⟩ : ∃ C : ℝ, C = ∏ i ∈ range k, (n + k + 1 + i) := ⟨_, rfl⟩
+  have h1 : ∏ i ∈ range (k + 1), (n + 1 + (k + 1 : ℕ) - 1 + i) = C * (n + 2 * k + 1) := by
+    rw [prod_range_succ, hC]
+    congr 1
+    · exact prod_congr rfl fun i _ ↦ by push_cast; ring
+    · push_cast; ring
+  have h2 : ∏ i ∈ range (k + 1), (n + (k + 1 : ℕ) - 1 + i) = C * (n + k) := by
+    rw [prod_range_succ', hC]
+    congr 1
+    · exact prod_congr rfl fun i _ ↦ by push_cast; ring
+    · push_cast; ring
+  have h3 : ∏ i ∈ range k, (n + 2 + k - 1 + i) = C := by
+    rw [hC]
+    exact prod_congr rfl fun i _ ↦ by ring
+  have h4 : ∏ i ∈ range k, (2 * (i : ℝ) + 2) ≠ 0 := (prod_pos fun i _ ↦ by positivity).ne'
+  rw [coeff, coeff, coeff, h1, h2, h3, prod_range_succ]
+  field_simp
+  ring
+
+/-- For `n = 2` the coefficients are those of the binomial with the exponent `−1/2`. -/
+theorem coeff_two (k : ℕ) : coeff 2 k = Ring.choose (-1 / 2 : ℝ) k * (-2) ^ k := by
+  induction k with
+  | zero => simp [coeff]
+  | succ k ih =>
+    have h1 := coeff_succ 2 k
+    have h2 := choose_succ (-1 / 2) k
+    have h3 : (2 * (k : ℝ) + 2) * (2 + k - 1) ≠ 0 := by
+      rw [show 2 + (k : ℝ) - 1 = k + 1 by ring]
+      positivity
+    refine mul_right_cancel₀ h3 ?_
+    rw [h1, ih, pow_succ]
+    linear_combination 4 * (k + 1) * (-2) ^ k * h2
+
+theorem coeff_three_eq (k : ℕ) : coeff 3 k = coeff 2 (k + 1) := by
+  induction k with
+  | zero => norm_num [coeff]
+  | succ k ih =>
+    have h1 := coeff_succ 3 k
+    have h2 := coeff_succ 2 (k + 1)
+    have h3 : (2 * (k : ℝ) + 2) * (3 + k - 1) * (2 * k + 4) ≠ 0 := by
+      rw [show 3 + (k : ℝ) - 1 = k + 2 by ring]
+      positivity
+    refine mul_right_cancel₀ h3 ?_
+    push_cast at h2
+    rw [← ih] at h2
+    linear_combination (2 * (k : ℝ) + 4) * h1 - (2 * (k : ℝ) + 2) * h2
+
+theorem hasSum_two {a : ℝ} (ha : 2 * a ^ 2 < 1) :
+    HasSum (fun k ↦ coeff 2 k * a ^ (2 * k)) (1 / √(1 - 2 * a ^ 2)) := by
+  have hx : |-2 * a ^ 2| < 1 := by rw [abs_lt]; constructor <;> nlinarith [sq_nonneg a]
+  have h := hasSum_binomial (-1 / 2) hx
+  have e : (1 + -2 * a ^ 2) ^ (-1 / 2 : ℝ) = 1 / √(1 - 2 * a ^ 2) := by
+    rw [show (-1 / 2 : ℝ) = -(1 / 2) by norm_num, rpow_neg (by linarith), ← sqrt_eq_rpow, one_div]
+    congr 2
+    ring
+  rw [e] at h
+  refine h.congr_fun fun k ↦ ?_
+  rw [coeff_two, pow_mul, mul_pow]
+  ring
+
+/-- **§ 42**: the algebraic value of the series, for the whole numbers from `2`. -/
+@[euler "E432, 204"]
+theorem section_42 (n : ℕ) {a : ℝ} (h0 : a ≠ 0) (ha : 2 * a ^ 2 < 1) :
+    HasSum (fun k ↦ coeff ((n + 2 : ℕ) : ℝ) k * a ^ (2 * k))
+      (1 / √(1 - 2 * a ^ 2) * ((1 - √(1 - 2 * a ^ 2)) / a ^ 2) ^ n) := by
+  obtain ⟨s, hs⟩ : ∃ s, s = √(1 - 2 * a ^ 2) := ⟨_, rfl⟩
+  have s0 : 0 < s := by rw [hs]; exact sqrt_pos.2 (by linarith)
+  have s2 : s ^ 2 = 1 - 2 * a ^ 2 := by rw [hs]; exact sq_sqrt (by linarith)
+  have b := hasSum_two ha
+  rw [← hs] at b ⊢
+  have a0 : coeff 2 0 = 1 := by simp [coeff]
+  have both : HasSum (fun k ↦ coeff ((n + 2 : ℕ) : ℝ) k * a ^ (2 * k))
+        (1 / s * ((1 - s) / a ^ 2) ^ n) ∧
+      HasSum (fun k ↦ coeff ((n + 3 : ℕ) : ℝ) k * a ^ (2 * k))
+        (1 / s * ((1 - s) / a ^ 2) ^ (n + 1)) := by
+    induction n with
+    | zero =>
+      refine ⟨by simpa using b, ?_⟩
+      have h := ((hasSum_nat_add_iff' 1).2 b).mul_left (1 / a ^ 2)
+      simp only [sum_range_one, a0, mul_zero, pow_zero, mul_one] at h
+      convert! h using 1
+      · ext k
+        rw [show ((0 + 3 : ℕ) : ℝ) = 3 by norm_num, coeff_three_eq, show 2 * (k + 1) = 2 * k + 2 by ring, pow_add]
+        field_simp
+      · rw [zero_add, pow_one]
+        field_simp
+    | succ n ih =>
+      refine ⟨ih.2, ?_⟩
+      have h := ((hasSum_nat_add_iff' 1).2 (ih.2.sub ih.1)).mul_left (2 / a ^ 2)
+      have c0 (x : ℝ) : coeff x 0 = 1 := by simp [coeff]
+      simp only [sum_range_one, c0, mul_zero, pow_zero, mul_one, sub_self, sub_zero] at h
+      convert! h using 1
+      · ext k
+        have h1 := coeff_three ((n + 2 : ℕ) : ℝ) k
+        have e1 : (((n + 2 : ℕ) : ℝ) + 1) = ((n + 3 : ℕ) : ℝ) := by push_cast; ring
+        have e2 : (((n + 2 : ℕ) : ℝ) + 2) = ((n + 1 + 3 : ℕ) : ℝ) := by push_cast; ring
+        rw [e1, e2] at h1
+        rw [h1, show 2 * (k + 1) = 2 * k + 2 by ring, pow_add]
+        field_simp
+        ring
+      · have e : ((1 - s) / a ^ 2) ^ 2 * a ^ 2 = 2 * ((1 - s) / a ^ 2) - 2 := by
+          field_simp
+          linear_combination s2
+        have h2 : a ^ 2 ≠ 0 := pow_ne_zero 2 h0
+        generalize (1 - s) / a ^ 2 = T at e
+        have h3 : 2 / a ^ 2 * a ^ 2 = 2 := div_mul_cancel₀ _ h2
+        refine mul_right_cancel₀ h2 ?_
+        linear_combination 1 / s * T ^ n * e - (1 / s * T ^ (n + 1) - 1 / s * T ^ n) * h3
+  exact both.1
+
+/-- **§§ 41 and 42**: the quotient of the integrals has the algebraic value. -/
+@[euler "E432, 203, 204"]
+theorem algebraic_value (n : ℕ) {a : ℝ} (h0 : a ≠ 0) (ha : 2 * a ^ 2 < 1) :
+    quot (((n + 2 : ℕ) : ℝ) - 5 / 2) ((n + 2 : ℕ) : ℝ) a =
+      1 / √(1 - 2 * a ^ 2) * ((1 - √(1 - 2 * a ^ 2)) / a ^ 2) ^ n :=
+  (section_41 (by push_cast; linarith [(Nat.cast_nonneg n : (0 : ℝ) ≤ n)]) ha).unique
+    (section_42 n h0 ha)
 
 end Euler.E432
