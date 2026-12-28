@@ -273,6 +273,7 @@ public import Euler.NumberTheory.E428
 public import Euler.NumberTheory.E445
 public import Euler.NumberTheory.E449
 public import Euler.NumberTheory.E454
+public import Euler.NumberTheory.E466
 public import Euler.NumberTheory.E467
 public import Euler.NumberTheory.E498
 public import Euler.NumberTheory.E515
