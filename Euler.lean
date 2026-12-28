@@ -156,6 +156,7 @@ public import Euler.Analysis.E553
 public import Euler.Analysis.E555
 public import Euler.Analysis.E565
 public import Euler.Analysis.E579
+public import Euler.Analysis.E583
 public import Euler.Analysis.E585
 public import Euler.Analysis.E587
 public import Euler.Analysis.E588
