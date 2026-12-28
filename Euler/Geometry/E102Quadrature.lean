@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+import LeanPool.IsTranscendentalPi.Main
 import Euler.Attr
 
 @[expose] public section
@@ -22,11 +23,11 @@ be constructed from the radius.
 
 **What this file proves.** The numbers that ruler and compass give from the unit are those obtained
 from `1` by the four operations and square roots (`Constructible`). They are algebraic
-(`Constructible.isAlgebraic`). So if `π` is transcendental, neither `π` nor the side `√π` of the
+(`Constructible.isAlgebraic`). Since `π` is transcendental, neither `π` nor the side `√π` of the
 square equal to the circle of radius `1` is among them (`no_quadrature`).
 
-**Limits.** That `π` is transcendental (Lindemann, 1882) is a hypothesis here, not proved; it is not
-in Mathlib. That the constructions of geometry give these numbers and no others is taken as the
+**Limits.** That `π` is transcendental (Lindemann, 1882) is not in Mathlib; it is imported from
+Lean Pool (`IsTranscendentalPiReal`, by Niven's proof). That the constructions of geometry give these numbers and no others is taken as the
 definition.
 -/
 
@@ -49,11 +50,10 @@ theorem Constructible.isAlgebraic {x : ℝ} (h : Constructible x) : IsAlgebraic 
   | inv _ hx => exact hx.inv
   | sqrt h0 _ hx => exact IsAlgebraic.of_pow two_pos (by rwa [Real.sq_sqrt h0])
 
-/-- **§ 540**: the quadrature of the circle is impossible with ruler and compass, `π` being
-transcendental. -/
+/-- **§ 540**: the quadrature of the circle is impossible with ruler and compass. -/
 @[euler "E102, 320"]
-theorem no_quadrature (hpi : Transcendental ℚ Real.pi) :
-    ¬ Constructible Real.pi ∧ ¬ Constructible √Real.pi := by
+theorem no_quadrature : ¬ Constructible Real.pi ∧ ¬ Constructible √Real.pi := by
+  have hpi := IsTranscendentalPiReal
   refine ⟨fun h ↦ hpi h.isAlgebraic, fun h ↦ hpi ?_⟩
   rw [← Real.sq_sqrt Real.pi_pos.le]
   exact h.isAlgebraic.pow 2

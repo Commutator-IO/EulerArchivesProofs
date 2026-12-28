@@ -10,3 +10,6 @@ It also requires google-deepmind/formal-papers, https://github.com/google-deepmi
 (Apache-2.0), release v4.36.0, through the fork https://github.com/mycaule/formal-papers, commit
 1e8e0e995ebd2a0683d7202795ad27c490d9824d (reduced to the 12 files used, with
 one linter option added); not copied.
+
+It also requires LeanPool/lean-pool, https://github.com/LeanPool/lean-pool (Apache-2.0), at commit
+3d690f6d04fca130b884169ded9f36fa24134aec; not copied.
