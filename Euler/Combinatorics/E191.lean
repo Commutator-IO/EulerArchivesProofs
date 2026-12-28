@@ -37,6 +37,12 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
 - The whole table of pp. 165–169, all 1260 numbers, against `n^(m)` (`table`, `table_infinity`):
   it is right but for ten misprints, which are the cells the transcription marks
   (`printed_ne`); hence `section_44`.
+- § 46: the partitions into unequal parts are `(n − 1)^(1) + (n − 3)^(2) + (n − 6)^(3) + ⋯`
+  (`section_46`), and the same sum with alternate signs is `0`, or `±1` when `n` is `(3zz ± z)/2`
+  (`section_46_alternating`, `section_46_zero`, `section_46_pentagonal`), from Mathlib's
+  pentagonal theorem; hence § 45: the series of `(1 + x)(1 + xx)⋯` as printed to `x²²`
+  (`section_45`), and its odd coefficients are those of the exponents `(3nn ± n)/2`
+  (`section_45_odd`).
 - § 47 is Mathlib's `Nat.Partition.card_odds_eq_card_distincts`, restated (`section_47`).
 - § 49 as the finite identity `(1 − x)(1 + x)⋯(1 + x^(2^(K−1))) = 1 − x^(2^K)` (`section_49`).
 - The rule of § 50 on the binary partitions themselves (`section_50_odd`, `section_50_even`),
@@ -51,8 +57,8 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
 in Mathlib (`Nat.Partition.card_odds_eq_card_distincts`, `Pentagonal`); the uniqueness of the
 binary expansion (§ 48) is Mathlib's `Nat.bitIndices`.
 
-**Limits.** The series of § 45, the formula of § 46 for the partitions into unequal parts and
-the formulas of §§ 42–43 are not proved here.
+**Limits.** The formulas of §§ 42–43, which give `n^(∞)` from `n^(20)`, and the quotient of § 45
+are not proved here.
 -/
 
 open Finset Nat.Partition
@@ -558,6 +564,159 @@ theorem section_2_3 :
     upTo_eq_tab _ (by norm_num : (6 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (43 : ℕ) < 60),
     upTo_eq_tab _ (by norm_num : (22 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (47 : ℕ) < 60)]
   decide +kernel
+
+section Distinct
+
+open PowerSeries
+open scoped PowerSeries.WithPiTopology
+
+theorem card_parts_le_self {n : ℕ} (p : n.Partition) : Multiset.card p.parts ≤ n := by
+  have h := Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) fun x hx => p.parts_pos hx
+  rw [p.parts_sum, smul_eq_mul, mul_one] at h
+  exact h
+
+/-- A sum over the partitions of `n`, taken by their number of parts. -/
+theorem sum_by_card {M : Type*} [AddCommMonoid M] (n : ℕ) (g : n.Partition → M) :
+    ∑ p : n.Partition, g p =
+      ∑ m ∈ range (n + 1), ∑ p ∈ univ.filter (fun p : n.Partition => Multiset.card p.parts = m),
+        g p :=
+  (sum_fiberwise_of_maps_to
+    (fun p _ => mem_range.2 (Nat.lt_succ_of_le (card_parts_le_self p))) g).symm
+
+theorem cuts_true_eq (n m : ℕ) :
+    cuts true n m =
+      univ.filter fun p : n.Partition => Multiset.card p.parts = m ∧ p.parts.Nodup := by
+  ext; simp [cuts]
+
+/-- **§ 46, p. 159**: the number of partitions of `n` into unequal parts is
+`(n − 1)^(1) + (n − 3)^(2) + (n − 6)^(3) + ⋯`. -/
+@[euler "E191, 159"]
+theorem section_46 (n : ℕ) :
+    #(distincts n) = ∑ m ∈ range (n + 1), if tri m ≤ n then upTo (n - tri m) m else 0 := by
+  rw [← sum_congr rfl fun m _ => section_19 n m, card_eq_sum_card_fiberwise
+    (f := fun p : n.Partition => Multiset.card p.parts) (t := range (n + 1))
+    fun p _ => mem_range.2 (Nat.lt_succ_of_le (card_parts_le_self p))]
+  refine sum_congr rfl fun m _ => congrArg card ?_
+  ext p
+  simp [cuts, distincts, and_comm]
+
+/-- The weight of a part: `−1` if it occurs once, `0` if more often. -/
+def signWeight : ℕ → ℕ → ℤ := fun _ c => if c = 1 then -1 else 0
+
+theorem genFun_signWeight : genFun signWeight = pentagonalSeries ℤ := by
+  have h1 : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (i + 1)) (genFun signWeight) := by
+    convert hasProd_genFun signWeight using 2 with i
+    rw [tsum_eq_single 0 fun j hj => by simp [signWeight, hj, smul_eq_C_mul]]
+    simp [signWeight, sub_eq_add_neg, smul_eq_C_mul]
+  exact h1.unique (WithPiTopology.hasProd_one_sub_X_pow ℤ)
+
+theorem prod_signWeight {n : ℕ} (p : n.Partition) :
+    p.parts.toFinsupp.prod signWeight =
+      if p.parts.Nodup then (-1) ^ Multiset.card p.parts else 0 := by
+  rw [Finsupp.prod, Multiset.toFinsupp_support]
+  split_ifs with h
+  · rw [prod_congr rfl fun a ha => show signWeight a (p.parts.toFinsupp a) = -1 by
+      rw [Multiset.toFinsupp_apply, signWeight,
+        Multiset.count_eq_one_of_mem h (Multiset.mem_toFinset.1 ha)]
+      rfl,
+      prod_const, Multiset.toFinset_card_of_nodup h]
+  · obtain ⟨a, ha⟩ : ∃ a, 1 < p.parts.count a := by
+      by_contra hc
+      push Not at hc
+      exact h (Multiset.nodup_iff_count_le_one.2 hc)
+    refine prod_eq_zero (i := a) (Multiset.mem_toFinset.2 (Multiset.count_pos.1 (by omega))) ?_
+    rw [Multiset.toFinsupp_apply, signWeight]
+    simp only [show p.parts.count a ≠ 1 by omega, ↓reduceIte]
+
+/-- **§ 46, p. 159**: `(n − 1)^(1) − (n − 3)^(2) + (n − 6)^(3) − ⋯` is minus the coefficient of
+`xⁿ` in `(1 − x)(1 − xx)(1 − x³)⋯`. -/
+@[euler "E191, 159"]
+theorem section_46_alternating (n : ℕ) :
+    ∑ m ∈ range (n + 1), (-1) ^ (m + 1) * (if tri m ≤ n then (upTo (n - tri m) m : ℤ) else 0) =
+      -(pentagonalSeries ℤ).coeff n := by
+  rw [← genFun_signWeight, coeff_genFun, sum_by_card, ← sum_neg_distrib]
+  refine sum_congr rfl fun m _ => ?_
+  have hc : (if tri m ≤ n then (upTo (n - tri m) m : ℤ) else 0) = #(cuts true n m) := by
+    rw [section_19]
+    split_ifs <;> simp
+  rw [hc, cuts_true_eq, card_filter, Nat.cast_sum, sum_filter, ← sum_neg_distrib, mul_sum]
+  refine sum_congr rfl fun p _ => ?_
+  rw [prod_signWeight]
+  by_cases h1 : Multiset.card p.parts = m <;> by_cases h2 : p.parts.Nodup <;>
+    simp [h1, h2, pow_succ]
+
+/-- **§ 46, p. 159**: the expression is `0` unless `n` is `(3zz ± z)/2`. -/
+@[euler "E191, 159"]
+theorem section_46_zero {n : ℕ} (h : n ∉ Set.range pentagonal) :
+    ∑ m ∈ range (n + 1), (-1) ^ (m + 1) * (if tri m ≤ n then (upTo (n - tri m) m : ℤ) else 0) =
+      0 := by
+  rw [section_46_alternating, coeff_pentagonalSeries_eq_zero _ h, neg_zero]
+
+/-- **§ 46, p. 159**: for `n = (3zz ± z)/2` it is `+1` if `z` is odd and `−1` if `z` is even. -/
+@[euler "E191, 159"]
+theorem section_46_pentagonal (k : ℤ) :
+    ∑ m ∈ range (pentagonal k + 1), (-1) ^ (m + 1) *
+        (if tri m ≤ pentagonal k then (upTo (pentagonal k - tri m) m : ℤ) else 0) =
+      if Odd k then 1 else -1 := by
+  rw [section_46_alternating, coeff_pentagonalSeries_pentagonal]
+  rcases Int.even_or_odd k with hk | hk
+  · simp only [Int.negOnePow_even k hk, Int.not_odd_iff_even.2 hk, ↓reduceIte]
+    rfl
+  · simp only [Int.negOnePow_odd k hk, hk, ↓reduceIte]
+    rfl
+
+/-- **§ 45, p. 158**: the series of `(1 + x)(1 + xx)(1 + x³)⋯` as printed, to `x²²`. -/
+def printedDistinct : List ℕ :=
+  [1, 1, 1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 15, 18, 22, 27, 32, 38, 46, 54, 64, 76, 89]
+
+/-- **§ 45, p. 158**: the printed coefficients are the numbers of partitions into unequal parts. -/
+@[euler "E191, 158"]
+theorem section_45 : ∀ n < 23, #(distincts n) = printedDistinct.getD n 0 := by
+  intro n hn
+  rw [section_46, sum_congr rfl fun m _ => show
+      (if tri m ≤ n then upTo (n - tri m) m else 0) =
+        if tri m ≤ n then (tab m).getD (n - tri m) 0 else 0 by
+    split_ifs
+    · exact upTo_eq_tab m (by omega)
+    · rfl]
+  revert n
+  decide +kernel
+
+/-- **§ 45, p. 158**: a coefficient is odd exactly when its exponent is `(3nn ± n)/2`. -/
+@[euler "E191, 158"]
+theorem section_45_odd (n : ℕ) : Odd #(distincts n) ↔ n ∈ Set.range pentagonal := by
+  set a : ℕ → ℤ := fun m => if tri m ≤ n then (upTo (n - tri m) m : ℤ) else 0
+  have hd : (#(distincts n) : ℤ) = ∑ m ∈ range (n + 1), a m := by
+    rw [section_46]
+    push_cast
+    rfl
+  have he : Even ((#(distincts n) : ℤ) - ∑ m ∈ range (n + 1), (-1) ^ (m + 1) * a m) := by
+    rw [hd, ← sum_sub_distrib]
+    refine Finset.even_sum _ fun m _ => ?_
+    rcases Nat.even_or_odd m with hm | hm
+    · rw [(hm.add_one).neg_one_pow]
+      exact ⟨a m, by ring⟩
+    · rw [(hm.add_one).neg_one_pow]
+      exact ⟨0, by ring⟩
+  rw [section_46_alternating] at he
+  rw [← Int.odd_natCast]
+  constructor
+  · intro ho
+    by_contra hp
+    rw [coeff_pentagonalSeries_eq_zero _ hp, neg_zero, sub_zero] at he
+    exact (Int.not_even_iff_odd.2 ho) he
+  · rintro ⟨k, rfl⟩
+    have h1 : Odd (-(pentagonalSeries ℤ).coeff (pentagonal k)) := by
+      rw [coeff_pentagonalSeries_pentagonal]
+      rcases Int.even_or_odd k with hk | hk
+      · simp only [Int.negOnePow_even k hk]
+        decide
+      · simp only [Int.negOnePow_odd k hk]
+        decide
+    have := he.add_odd h1
+    rwa [sub_add_cancel] at this
+
+end Distinct
 
 /-- **§ 47, p. 160**: as many partitions into odd parts as into unequal parts. -/
 @[euler "E191, 160"]
