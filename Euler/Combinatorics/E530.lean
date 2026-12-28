@@ -6,7 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
-public import PaperLib.Combinatorics.LatinSquare.EulerConjecture
+public import LeanPool.EulerOfficers.Officers
 import Euler.Attr
 
 @[expose] public section
@@ -45,8 +45,8 @@ different.
 Bose, Shrikhande and Parker (1959–1960).
 
 **Limits.** The last three theorems are not proved in this library: they are translations, into
-Euler's terms, of `LatinSquare.exists_orthogonal_fin_iff` of google-deepmind/formal-papers
-(`PaperLib.Combinatorics.LatinSquare.EulerConjecture`).
+Euler's terms, of `EulerOfficers.LatinSquare.exists_orthogonal_fin_iff` of Lean Pool, whose proofs
+are Google DeepMind's (google-deepmind/formal-papers).
 -/
 
 open Finset Function
@@ -179,26 +179,11 @@ theorem order_ten : IsComplete ranks regiments := by
 
 /-! ### All orders -/
 
-/-- A « quarré complet » is a pair of orthogonal Latin squares, in the sense of formal-papers. -/
-theorem exists_complete_iff_orthogonal (n : ℕ) : (∃ L M : Fin n → Fin n → Fin n, IsComplete L M) ↔
-    ∃ L M : LatinSquare (Fin n), L.Orthogonal M := by
-  have hb {f : Fin n → Fin n} (hf : Injective f) : Bijective f :=
-    Finite.injective_iff_bijective.1 hf
-  constructor
-  · rintro ⟨L, M, hL, hM, hLM⟩
-    let A : LatinSquare (Fin n) := ⟨L, fun i => hb (hL.1 i), fun j => hb (hL.2 j)⟩
-    let B : LatinSquare (Fin n) := ⟨M, fun i => hb (hM.1 i), fun j => hb (hM.2 j)⟩
-    exact ⟨A, B, LatinSquare.orthogonal_iff_injective.2 hLM⟩
-  · rintro ⟨L, M, h⟩
-    exact ⟨L, M, ⟨fun i => (L.row_bijective i).injective, fun j => (L.col_bijective j).injective⟩,
-      ⟨fun i => (M.row_bijective i).injective, fun j => (M.col_bijective j).injective⟩,
-      LatinSquare.orthogonal_iff_injective.1 h⟩
-
 /-- **§ 144, corrected**: there are complete squares of every order but `2` and `6`. -/
 @[euler "E530, 226"]
 theorem exists_complete_iff (n : ℕ) :
     (∃ L M : Fin n → Fin n → Fin n, IsComplete L M) ↔ n ≠ 2 ∧ n ≠ 6 :=
-  (exists_complete_iff_orthogonal n).trans (LatinSquare.exists_orthogonal_fin_iff n)
+  EulerOfficers.exists_isOfficerSquare_iff n
 
 /-- **§ 144**, the thirty-six officers: Euler is right, they cannot be arranged. -/
 @[euler "E530, 226"]
