@@ -24,13 +24,18 @@ recognises it, and finds `N = 1,78106` (§ 2, p. 47).
 `1/(2n)`, `1/(12n²)` and `1/(120n⁴)`: from `n = 4` on, `Hₙ − log n − 1/(2n) + 1/(12n²)` decreases
 and the same less `1/(120n⁴)` increases, both to `C` (`le_upper`, `lower_le`). At `n = 64`, with
 the bound of `log 2` that Mathlib gives, `0,5772156643 < C < 0,5772156661` (`bounds`). So Euler's
-value agrees with `C` to within `2·10⁻⁹` (`section_1`), and `1,78107 < N < 1,78108`: the last figure
-of his `N` is wrong (`section_2`).
+value agrees with `C` to within `2·10⁻⁹` (`section_1`), and the first eight decimals of `C`,
+`0,57721566`, are certain; the interval does not fix the ninth, `4` or `5` or `6`. Also
+`1,78107 < N < 1,78108`: the last figure of his `N` is wrong (`section_2`).
 
 **Already known.** J. C. Lagarias, « Euler's constant: Euler's work and modern developments »,
-Bull. Amer. Math. Soc. 50 (2013), § 2.2, marks the last figure of Euler's `N` as wrong.
+Bull. Amer. Math. Soc. 50 (2013), § 2.2, marks the last figure of Euler's `N` as wrong. The
+two-sided bounds, for every `n ≥ 1`, follow from Tau Ceti's
+`TauCeti.exists_mem_Icc_sum_Ico_inv_eq` (DLMF 2.10.8) at `m = 2`, in a later version of Tau Ceti
+than the one this repository uses.
 
-**Limits.** The figures of `C` beyond the ninth are not reached: the bound of `log 2` stops there.
+**Limits.** The decimals of `C` beyond the eighth are not determined: the bound of `log 2`
+stops there.
 So the sixteenth figure of Euler's `C`, a `5` where `C = 0,57721566490153286…`, is not checked
 here, although § 8 calls all sixteen certain. That `C` is irrational, or the logarithm of a notable
 number, is not known.
@@ -188,7 +193,7 @@ theorem log_64 : log ((64 : ℕ) : ℝ) = 6 * log 2 := by
   rw [show ((64 : ℕ) : ℝ) = 2 ^ 6 by norm_num, log_pow]
   norm_num
 
-/-- **Euler's constant to nine figures**: `0,5772156643 < C < 0,5772156661`. -/
+/-- **Euler's constant to eight decimals**: `0,5772156643 < C < 0,5772156661`. -/
 theorem bounds :
     0.5772156643 < eulerMascheroniConstant ∧ eulerMascheroniConstant < 0.5772156661 := by
   have h2 := abs_le.1 log_two_near_10
