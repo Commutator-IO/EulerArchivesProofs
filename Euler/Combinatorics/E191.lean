@@ -20,9 +20,11 @@ Petropolitanae 3 (1750/51), printed 1753, pp. 125–169.
 `1, 2, …, m` (§ 27), finds from the series `1/((1 − x)(1 − xx)⋯(1 − x^m))` the rule
 `n^(m) = n^(m−1) + (n − m)^(m)` (§§ 30–33), and builds by it the table of pp. 165–169, `n` from `0`
 to `59`, `m` from `1` to `20` and `m = ∞`; so `10` is a sum in `42` ways and `59` in `831820`
-(§ 44). Odd parts and unequal parts give the same count (§ 47). Each number is one sum of
-distinct terms of `1, 2, 4, 8, …`, because `(1 − x)(1 + x)(1 + xx)(1 + x⁴)⋯ = 1` (§§ 48–49). With
-repetitions allowed (§ 50) the counts obey `α = 1`, `β = α + α`, `γ = β`, `δ = γ + β`, …, which
+(§ 44). The number of ways `N` is cut into `m` unequal parts is `(N − m(m + 1)/2)^(m)`
+(§§ 18–19), into `m` parts equal or not `(N − m)^(m)` (§ 27); §§ 2–3 give examples. Odd
+parts and unequal parts give the same count (§ 47). Each number is one sum of distinct terms of
+`1, 2, 4, 8, …`, because `(1 − x)(1 + x)(1 + xx)(1 + x⁴)⋯ = 1` (§§ 48–49). With repetitions
+allowed (§ 50) the counts obey `α = 1`, `β = α + α`, `γ = β`, `δ = γ + β`, …, which
 gives the series of § 51 to `x³⁷`. The coefficients of `(1 − x)(1 − xx)(1 − x⁴)⋯` are all `±1`,
 the sign of `x^(2n+1)` opposite to that of `x^(2n)`, and that one the sign of `x^n`; so the sign
 of `x¹⁷⁴⁵` is `+` (§§ 51–52).
@@ -30,6 +32,8 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
 **What this file proves.**
 - `upTo n m`, Euler's `n^(m)`, is the number of partitions of `n` into parts at most `m`, and
   satisfies Euler's rule (`section_33`), proved on the partitions themselves.
+- §§ 18–19 and § 27 (`section_19`, `section_27`), by the same recurrence: a part `1` is taken
+  away, or one is taken from each part; and the examples of §§ 2–3 (`section_2_3`).
 - The whole table of pp. 165–169, all 1260 numbers, against `n^(m)` (`table`, `table_infinity`):
   it is right but for ten misprints, which are the cells the transcription marks
   (`printed_ne`); hence `section_44`.
@@ -47,9 +51,8 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
 in Mathlib (`Nat.Partition.card_odds_eq_card_distincts`, `Pentagonal`); the uniqueness of the
 binary expansion (§ 48) is Mathlib's `Nat.bitIndices`.
 
-**Limits.** That `n` has as many partitions into `m` parts as `n − m` has into parts at most `m`
-(§§ 19–20, which needs the conjugate partition), the series of § 45, the formula of § 46 for the
-partitions into unequal parts and the formulas of §§ 42–43 are not proved here.
+**Limits.** The series of § 45, the formula of § 46 for the partitions into unequal parts and
+the formulas of §§ 42–43 are not proved here.
 -/
 
 open Finset Nat.Partition
@@ -353,6 +356,207 @@ theorem table_infinity {n : ℕ} (hn : n < 60) :
 theorem section_44 :
     Fintype.card (Nat.Partition 10) = 42 ∧ Fintype.card (Nat.Partition 59) = 831820 := by
   rw [← table_infinity (by norm_num), ← table_infinity (by norm_num)]
+  decide +kernel
+
+/-- The partitions of `n` into `m` parts, unequal if `b`. -/
+def cuts (b : Bool) (n m : ℕ) : Finset n.Partition :=
+  univ.filter fun p => Multiset.card p.parts = m ∧ (b = true → p.parts.Nodup)
+
+theorem card_le_of_mem {n : ℕ} (p : n.Partition) : Multiset.card p.parts ≤ n := by
+  have h := Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) fun x hx => p.parts_pos hx
+  rw [p.parts_sum, smul_eq_mul, mul_one] at h
+  exact h
+
+theorem cuts_eq_zero {b : Bool} {n m : ℕ} (h : n < m) : #(cuts b n m) = 0 := by
+  rw [card_eq_zero, cuts, filter_eq_empty_iff]
+  intro p _ hp
+  have := card_le_of_mem p
+  omega
+
+theorem cuts_zero_right (b : Bool) (n : ℕ) : #(cuts b n 0) = if n = 0 then 1 else 0 := by
+  split_ifs with h
+  · subst h
+    rw [card_eq_one]
+    refine ⟨default, ?_⟩
+    ext p
+    simp only [cuts, mem_filter, mem_univ, true_and, mem_singleton]
+    constructor
+    · intro _; exact Subsingleton.elim _ _
+    · rintro rfl
+      simp
+  · rw [card_eq_zero, cuts, filter_eq_empty_iff]
+    intro p _ hp
+    have h0 := Multiset.card_eq_zero.1 hp.1
+    have := p.parts_sum
+    rw [h0, Multiset.sum_zero] at this
+    omega
+
+/-- Take one from each part: the partitions of `n` into `m` parts none of which is `1` are those
+of `n − m` into `m` parts. -/
+theorem card_shift (b : Bool) {n m : ℕ} (hm : m ≤ n) :
+    #((cuts b n m).filter (1 ∉ ·.parts)) = #(cuts b (n - m) m) := by
+  have key : ∀ (p : n.Partition), p ∈ (cuts b n m).filter (1 ∉ ·.parts) →
+      ∀ i ∈ p.parts, 2 ≤ i := by
+    intro p hp i hi
+    have := p.parts_pos hi
+    have : i ≠ 1 := fun e => (mem_filter.1 hp).2 (e ▸ hi)
+    omega
+  refine card_bij'
+    (fun p hp => ⟨p.parts.map (· - 1), ?_, ?_⟩)
+    (fun q hq => ⟨q.parts.map (· + 1), ?_, ?_⟩) ?_ ?_ ?_ ?_
+  · intro i hi
+    obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.1 hi
+    have := key p hp j hj
+    omega
+  · have hm' : p.parts.map (fun i => i - 1 + 1) = p.parts := by
+      conv_rhs => rw [← Multiset.map_id p.parts]
+      exact Multiset.map_congr rfl fun i hi => by have := p.parts_pos hi; simp; omega
+    have h2 := congrArg Multiset.sum hm'
+    rw [Multiset.sum_map_add, p.parts_sum] at h2
+    simp only [Multiset.map_const', Multiset.sum_replicate, smul_eq_mul, mul_one] at h2
+    have hc := (mem_filter.1 (mem_filter.1 hp).1).2.1
+    omega
+  · intro i hi
+    obtain ⟨j, _, rfl⟩ := Multiset.mem_map.1 hi
+    omega
+  · rw [Multiset.sum_map_add]
+    simp only [Multiset.map_id', Multiset.map_const', Multiset.sum_replicate, smul_eq_mul,
+      mul_one, q.parts_sum]
+    have hc := (mem_filter.1 hq).2.1
+    omega
+  · intro p hp
+    have hp' := mem_filter.1 (mem_filter.1 hp).1
+    simp only [cuts, mem_filter, mem_univ, true_and, Multiset.card_map]
+    refine ⟨hp'.2.1, fun hb => (hp'.2.2 hb).map_on fun x hx y hy hxy => ?_⟩
+    have := key p hp x hx
+    have := key p hp y hy
+    omega
+  · intro q hq
+    have hq' := mem_filter.1 hq
+    simp only [cuts, mem_filter, mem_univ, true_and, Multiset.card_map]
+    refine ⟨⟨hq'.2.1, fun hb => (hq'.2.2 hb).map (add_left_injective 1)⟩, fun h => ?_⟩
+    obtain ⟨j, hj, hj1⟩ := Multiset.mem_map.1 h
+    have := q.parts_pos hj
+    omega
+  · intro p hp
+    apply Nat.Partition.ext
+    simp only [Multiset.map_map, Function.comp_def]
+    conv_rhs => rw [← Multiset.map_id p.parts]
+    exact Multiset.map_congr rfl fun i hi => by have := p.parts_pos hi; simp; omega
+  · intro q hq
+    apply Nat.Partition.ext
+    simp [Multiset.map_map]
+
+/-- Take away a part `1`: what is left is a partition of `n − 1` into `m − 1` parts, without a
+part `1` if the parts are unequal. -/
+theorem card_remove_one (b : Bool) {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
+    #((cuts b n m).filter (1 ∈ ·.parts)) =
+      #((cuts b (n - 1) (m - 1)).filter fun q => b = true → 1 ∉ q.parts) := by
+  refine card_bij' (fun p hp => partitionWithPartEquiv le_rfl hn ⟨p, (mem_filter.1 hp).2⟩)
+    (fun q _ => ((partitionWithPartEquiv le_rfl hn).symm q).1) ?_ ?_ ?_ ?_
+  · intro p hp
+    have h1 := (mem_filter.1 hp).2
+    have hp' := mem_filter.1 (mem_filter.1 hp).1
+    simp only [cuts, mem_filter, mem_univ, true_and, partitionWithPartEquiv_apply_parts]
+    refine ⟨⟨by rw [Multiset.card_erase_of_mem h1, hp'.2.1]; rfl,
+      fun hb => (hp'.2.2 hb).erase 1⟩, fun hb => (hp'.2.2 hb).notMem_erase⟩
+  · intro q hq
+    have hq' := mem_filter.1 hq
+    have hq'' := mem_filter.1 hq'.1
+    simp only [cuts, mem_filter, mem_univ, true_and, partitionWithPartEquiv_symm_apply_parts]
+    refine ⟨⟨by rw [Multiset.card_cons, hq''.2.1]; omega,
+      fun hb => Multiset.nodup_cons.2 ⟨hq'.2 hb, hq''.2.2 hb⟩⟩, Multiset.mem_cons_self _ _⟩
+  · intro p hp
+    simp
+  · intro q hq
+    simp
+
+theorem card_split (b : Bool) (n m : ℕ) :
+    #(cuts b n m) = #((cuts b n m).filter (1 ∈ ·.parts)) +
+      #((cuts b n m).filter (1 ∉ ·.parts)) :=
+  (card_filter_add_card_filter_not _).symm
+
+/-- **§ 27, p. 145**: `N` is cut into `m` parts, equal or not, in `(N − m)^(m)` ways. -/
+@[euler "E191, 145"]
+theorem section_27 (n m : ℕ) : #(cuts false n m) = if m ≤ n then upTo (n - m) m else 0 := by
+  induction n using Nat.strong_induction_on generalizing m with
+  | _ n ih =>
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · rw [cuts_zero_right, upTo_zero]
+      simp
+    rcases lt_or_ge n m with h | h
+    · rw [cuts_eq_zero h]
+      simp only [show ¬ m ≤ n by omega, ↓reduceIte]
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+    rw [card_split, card_remove_one false (by omega) hm,
+      filter_true_of_mem (fun _ _ h => absurd h (by simp)), card_shift false h,
+      ih _ (by omega), ih _ (by omega), Nat.add_sub_cancel]
+    simp only [h, show k ≤ n - 1 by omega, ↓reduceIte]
+    conv_rhs => rw [section_33]
+    rw [show n - 1 - k = n - (k + 1) by omega]
+
+/-- The triangular number `m(m + 1)/2`. -/
+def tri (m : ℕ) : ℕ := m * (m + 1) / 2
+
+theorem tri_succ (k : ℕ) : tri (k + 1) = tri k + (k + 1) := by
+  unfold tri
+  rw [show (k + 1) * (k + 1 + 1) = k * (k + 1) + (k + 1) * 2 by ring,
+    Nat.add_mul_div_right _ _ two_pos]
+
+theorem le_tri (m : ℕ) : m ≤ tri m := by
+  induction m with
+  | zero => exact Nat.zero_le _
+  | succ k _ => rw [tri_succ]; omega
+
+/-- **§§ 18–19, p. 139**: `N` is cut into `m` unequal parts in `(N − m(m + 1)/2)^(m)` ways. -/
+@[euler "E191, 139"]
+theorem section_19 (n m : ℕ) :
+    #(cuts true n m) = if tri m ≤ n then upTo (n - tri m) m else 0 := by
+  induction n using Nat.strong_induction_on generalizing m with
+  | _ n ih =>
+    rcases Nat.eq_zero_or_pos m with rfl | hm
+    · rw [cuts_zero_right, upTo_zero]
+      simp [tri]
+    rcases lt_or_ge n m with h | h
+    · rw [cuts_eq_zero h]
+      simp only [show ¬ tri m ≤ n by have := le_tri m; omega, ↓reduceIte]
+    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+    have hf : ((cuts true (n - 1) (k + 1 - 1)).filter fun q => true = true → 1 ∉ q.parts) =
+        (cuts true (n - 1) k).filter (1 ∉ ·.parts) := by
+      simp
+    rw [card_split, card_remove_one true (by omega) hm, hf, card_shift true (by omega),
+      card_shift true h, ih _ (by omega), ih _ (by omega), tri_succ]
+    by_cases ht : tri k + (k + 1) ≤ n
+    · simp only [ht, show tri k ≤ n - 1 - k by omega, ↓reduceIte]
+      conv_rhs => rw [section_33]
+      rw [show n - 1 - k - tri k = n - (tri k + (k + 1)) by omega]
+      congr 1
+      by_cases h2 : tri k + (k + 1) ≤ n - (k + 1)
+      · simp only [h2, show k + 1 ≤ n - (tri k + (k + 1)) by omega, ↓reduceIte]
+        congr 1
+        omega
+      · simp only [h2, show ¬ k + 1 ≤ n - (tri k + (k + 1)) by omega, ↓reduceIte]
+    · simp only [ht, show ¬ tri k ≤ n - 1 - k by omega,
+        show ¬ tri k + (k + 1) ≤ n - (k + 1) by omega, ↓reduceIte]
+
+theorem upTo_eq_tab {n : ℕ} (m : ℕ) (hn : n < 60) : upTo n m = (tab m).getD n 0 :=
+  ((tab_spec m).2 n hn).symm
+
+/-- **§§ 2–3, pp. 126–127**: `6` in two parts in `3` ways, `2` of them unequal; `9` in four;
+`12` in three parts in `12` ways, `7` unequal; `50` in seven parts in `8946` ways, `522`
+unequal; `42` in twenty parts in `1000` ways; `125` in twelve unequal parts in `64707` ways. -/
+@[euler "E191, 126"]
+theorem section_2_3 :
+    #(cuts false 6 2) = 3 ∧ #(cuts true 6 2) = 2 ∧ #(cuts false 9 2) = 4 ∧
+      #(cuts true 9 2) = 4 ∧ #(cuts false 12 3) = 12 ∧ #(cuts true 12 3) = 7 ∧
+      #(cuts false 50 7) = 8946 ∧ #(cuts true 50 7) = 522 ∧ #(cuts false 42 20) = 1000 ∧
+      #(cuts true 125 12) = 64707 := by
+  simp only [section_27, section_19, tri]
+  norm_num
+  simp only [upTo_eq_tab _ (by norm_num : (4 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (3 : ℕ) < 60),
+    upTo_eq_tab _ (by norm_num : (7 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (9 : ℕ) < 60),
+    upTo_eq_tab _ (by norm_num : (6 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (43 : ℕ) < 60),
+    upTo_eq_tab _ (by norm_num : (22 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (47 : ℕ) < 60)]
   decide +kernel
 
 /-- **§ 47, p. 160**: as many partitions into odd parts as into unequal parts. -/
