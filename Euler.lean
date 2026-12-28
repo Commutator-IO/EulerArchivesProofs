@@ -83,6 +83,7 @@ public import Euler.Analysis.E258
 public import Euler.Analysis.E263
 public import Euler.Analysis.E269
 public import Euler.Analysis.E275
+public import Euler.Analysis.E280
 public import Euler.Analysis.E285
 public import Euler.Analysis.E286
 public import Euler.Analysis.E287
@@ -192,6 +193,7 @@ public import Euler.Analysis.E767
 public import Euler.Analysis.E783
 public import Euler.Analysis.E788Minimum
 public import Euler.Analysis.E788Sums
+public import Euler.Analysis.E794
 public import Euler.Analysis.E814
 public import Euler.Analysis.E818
 public import Euler.Analysis.E833
@@ -223,6 +225,7 @@ public import Euler.Geometry.E325
 public import Euler.Geometry.E325Guinand
 public import Euler.Geometry.E333
 public import Euler.Geometry.E346
+public import Euler.Geometry.E407
 public import Euler.Geometry.E419
 public import Euler.Geometry.E423
 public import Euler.Geometry.E548
@@ -250,6 +253,7 @@ public import Euler.NumberTheory.E255
 public import Euler.NumberTheory.E256
 public import Euler.NumberTheory.E256Theorems
 public import Euler.NumberTheory.E262
+public import Euler.NumberTheory.E270
 public import Euler.NumberTheory.E271
 public import Euler.NumberTheory.E279
 public import Euler.NumberTheory.E282
@@ -262,6 +266,7 @@ public import Euler.NumberTheory.E388Cubes
 public import Euler.NumberTheory.E388Slips
 public import Euler.NumberTheory.E394
 public import Euler.NumberTheory.E395
+public import Euler.NumberTheory.E405
 public import Euler.NumberTheory.E427
 public import Euler.NumberTheory.E428
 public import Euler.NumberTheory.E445
@@ -292,13 +297,16 @@ public import Euler.NumberTheory.E718
 public import Euler.NumberTheory.E732
 public import Euler.NumberTheory.E748
 public import Euler.NumberTheory.E754
+public import Euler.NumberTheory.E763
 public import Euler.NumberTheory.E769
 public import Euler.NumberTheory.E773
+public import Euler.NumberTheory.E774
 public import Euler.NumberTheory.E775
 public import Euler.NumberTheory.E776
 public import Euler.NumberTheory.E788
 public import Euler.NumberTheory.E788Letters
 public import Euler.NumberTheory.E792
+public import Euler.NumberTheory.E796
 public import Euler.NumberTheory.E798
 public import Euler.NumberTheory.E806
 public import Euler.NumberTheory.E806Fermat
@@ -306,3 +314,4 @@ public import Euler.NumberTheory.E806Notes
 public import Euler.NumberTheory.E819
 public import Euler.NumberTheory.E822
 public import Euler.NumberTheory.E866
+public import Euler.Root
