@@ -9,16 +9,18 @@ warningAsError = true
 # LeanPool/lean-pool (Apache-2.0), imported module by module, at lean-pool's paths:
 # NumberTheoryToolkit, general lemmas first proved here for E026, E036, E041, E072 and E798;
 # RamanujanNagell for E683; EulerOfficers for E530 (Google DeepMind's proofs of the theorems of
-# Tarry and of Bose, Shrikhande and Parker); Polytopes for E230; IsTranscendentalPi for E102.
-# Pinned to lean-pool's main after PRs 1714 and 1726, whose named projections let these modules
-# pass Mathlib 6c9a0a0's numericProjections linter.
+# Tarry and of Bose, Shrikhande and Parker); Polytopes for E230; IsTranscendentalPi for E102;
+# LinearAlgebraCombinatoricsAndAnalysis.EulerPartitionCounts for E191.
+# Pinned to lean-pool's main after PRs 1731 and 1733, which add EulerPartitionCounts; PRs 1714,
+# 1726 and 1733 gave the named projections that let these modules pass Mathlib 6c9a0a0's
+# numericProjections linter.
 # lean-pool is on Lean v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below,
 # and only the modules imported here are compiled, with lean-pool's own options
 # (PrimesBelowProduct builds one Tau Ceti module).
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "665f7344c24b9bd14b1f0e403ee93a9a8cb955db"
+rev = "f0702aaad32569604fed5a0d01b9d3343e456b9e"
 
 # TauCeti (Apache-2.0, https://github.com/TauCetiProject/TauCeti): the theorem of Gelfond and
 # Schneider, for E101 and E423, and the one module that lean-pool's PrimesBelowProduct takes.

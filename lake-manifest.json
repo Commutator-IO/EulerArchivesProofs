@@ -31,10 +31,10 @@
    "type": "git",
    "subDir": null,
    "scope": "",
-   "rev": "665f7344c24b9bd14b1f0e403ee93a9a8cb955db",
+   "rev": "f0702aaad32569604fed5a0d01b9d3343e456b9e",
    "name": "«lean-pool»",
    "manifestFile": "lake-manifest.json",
-   "inputRev": "665f7344c24b9bd14b1f0e403ee93a9a8cb955db",
+   "inputRev": "f0702aaad32569604fed5a0d01b9d3343e456b9e",
    "inherited": false,
    "configFile": "lakefile.toml"
   },

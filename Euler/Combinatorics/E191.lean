@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+public import LeanPool.LinearAlgebraCombinatoricsAndAnalysis.EulerPartitionCounts
 import Euler.Attr
 
 @[expose] public section
@@ -34,6 +35,9 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
   satisfies Euler's rule (`section_33`), proved on the partitions themselves.
 - §§ 18–19 and § 27 (`section_19`, `section_27`), by the same recurrence: a part `1` is taken
   away, or one is taken from each part; and the examples of §§ 2–3 (`section_2_3`).
+  The rule, §§ 18–19, § 27, § 50 and § 52 are lean-pool's general theorems, which this file
+  proved first (`LeanPool.LinearAlgebraCombinatoricsAndAnalysis.EulerPartitionCounts`, PR 1731),
+  read in Euler's notation.
 - The whole table of pp. 165–169, all 1260 numbers, against `n^(m)` (`table`, `table_infinity`):
   it is right but for ten misprints, which are the cells the transcription marks
   (`printed_ne`); hence `section_44`.
@@ -64,30 +68,6 @@ are not proved here.
 open Finset Nat.Partition
 
 namespace Euler.E191
-
-/-- The partitions of `n` with parts in `P` and one part `a`, less that part, are those of
-`n − a`. -/
-theorem card_filter_mem {P : ℕ → Prop} [DecidablePred P] {n a : ℕ} (hP : P a) (h1 : 1 ≤ a)
-    (ha : a ≤ n) :
-    #((restricted n P).filter (a ∈ ·.parts)) = #(restricted (n - a) P) := by
-  refine card_bij' (fun p hp => partitionWithPartEquiv h1 ha ⟨p, (mem_filter.1 hp).2⟩)
-    (fun q _ => ((partitionWithPartEquiv h1 ha).symm q).1) ?_ ?_ ?_ ?_
-  · intro p hp
-    simp only [restricted, mem_filter, mem_univ, true_and] at hp ⊢
-    intro i hi
-    rw [partitionWithPartEquiv_apply_parts] at hi
-    exact hp.1 i (Multiset.mem_of_mem_erase hi)
-  · intro q hq
-    simp only [restricted, mem_filter, mem_univ, true_and] at hq ⊢
-    rw [partitionWithPartEquiv_symm_apply_parts]
-    refine ⟨fun i hi => ?_, Multiset.mem_cons_self _ _⟩
-    rcases Multiset.mem_cons.1 hi with h | h
-    · exact h ▸ hP
-    · exact hq i h
-  · intro p hp
-    simp
-  · intro q hq
-    simp
 
 /-- Euler's `n^(m)`: in how many ways `n` is a sum of the numbers `1, 2, …, m`. -/
 def upTo (n m : ℕ) : ℕ := #(restricted n (· ≤ m))
@@ -120,27 +100,8 @@ theorem upTo_zero (n : ℕ) : upTo n 0 = if n = 0 then 1 else 0 := by
 /-- **§§ 30–33, p. 148**: `n^(m+1) = n^(m) + (n − m − 1)^(m+1)`, the « Lemma » of § 38. -/
 @[euler "E191, 148"]
 theorem section_33 (n m : ℕ) :
-    upTo n (m + 1) = upTo n m + if m + 1 ≤ n then upTo (n - (m + 1)) (m + 1) else 0 := by
-  unfold upTo
-  rw [← card_filter_add_card_filter_not (s := restricted n (· ≤ m + 1))
-    (fun p : n.Partition => m + 1 ∈ p.parts), add_comm]
-  congr 1
-  · congr 1
-    ext p
-    simp only [restricted, mem_filter, mem_univ, true_and]
-    constructor
-    · rintro ⟨h, h'⟩ i hi
-      have := h i hi
-      have : i ≠ m + 1 := fun e => h' (e ▸ hi)
-      omega
-    · intro h
-      exact ⟨fun i hi => by have := h i hi; omega, fun hm => by have := h _ hm; omega⟩
-  · split_ifs with hn
-    · exact card_filter_mem (P := (· ≤ m + 1)) le_rfl (by omega) hn
-    · rw [card_eq_zero, filter_eq_empty_iff]
-      intro p _ hp
-      have := Nat.Partition.le_of_mem_parts hp
-      omega
+    upTo n (m + 1) = upTo n m + if m + 1 ≤ n then upTo (n - (m + 1)) (m + 1) else 0 :=
+  Nat.Partition.card_restricted_le_add_one n m
 
 /-- One cell of a new row, put in front of the row so far (read backwards). -/
 def push (m k : ℕ) (prev r : List ℕ) : List ℕ :=
@@ -368,182 +329,24 @@ theorem section_44 :
 def cuts (b : Bool) (n m : ℕ) : Finset n.Partition :=
   univ.filter fun p => Multiset.card p.parts = m ∧ (b = true → p.parts.Nodup)
 
-theorem card_le_of_mem {n : ℕ} (p : n.Partition) : Multiset.card p.parts ≤ n := by
-  have h := Multiset.card_nsmul_le_sum (s := p.parts) (a := 1) fun x hx => p.parts_pos hx
-  rw [p.parts_sum, smul_eq_mul, mul_one] at h
-  exact h
-
-theorem cuts_eq_zero {b : Bool} {n m : ℕ} (h : n < m) : #(cuts b n m) = 0 := by
-  rw [card_eq_zero, cuts, filter_eq_empty_iff]
-  intro p _ hp
-  have := card_le_of_mem p
-  omega
-
-theorem cuts_zero_right (b : Bool) (n : ℕ) : #(cuts b n 0) = if n = 0 then 1 else 0 := by
-  split_ifs with h
-  · subst h
-    rw [card_eq_one]
-    refine ⟨default, ?_⟩
-    ext p
-    simp only [cuts, mem_filter, mem_univ, true_and, mem_singleton]
-    constructor
-    · intro _; exact Subsingleton.elim _ _
-    · rintro rfl
-      simp
-  · rw [card_eq_zero, cuts, filter_eq_empty_iff]
-    intro p _ hp
-    have h0 := Multiset.card_eq_zero.1 hp.1
-    have := p.parts_sum
-    rw [h0, Multiset.sum_zero] at this
-    omega
-
-/-- Take one from each part: the partitions of `n` into `m` parts none of which is `1` are those
-of `n − m` into `m` parts. -/
-theorem card_shift (b : Bool) {n m : ℕ} (hm : m ≤ n) :
-    #((cuts b n m).filter (1 ∉ ·.parts)) = #(cuts b (n - m) m) := by
-  have key : ∀ (p : n.Partition), p ∈ (cuts b n m).filter (1 ∉ ·.parts) →
-      ∀ i ∈ p.parts, 2 ≤ i := by
-    intro p hp i hi
-    have := p.parts_pos hi
-    have : i ≠ 1 := fun e => (mem_filter.1 hp).2 (e ▸ hi)
-    omega
-  refine card_bij'
-    (fun p hp => ⟨p.parts.map (· - 1), ?_, ?_⟩)
-    (fun q hq => ⟨q.parts.map (· + 1), ?_, ?_⟩) ?_ ?_ ?_ ?_
-  · intro i hi
-    obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.1 hi
-    have := key p hp j hj
-    omega
-  · have hm' : p.parts.map (fun i => i - 1 + 1) = p.parts := by
-      conv_rhs => rw [← Multiset.map_id p.parts]
-      exact Multiset.map_congr rfl fun i hi => by have := p.parts_pos hi; simp; omega
-    have h2 := congrArg Multiset.sum hm'
-    rw [Multiset.sum_map_add, p.parts_sum] at h2
-    simp only [Multiset.map_const', Multiset.sum_replicate, smul_eq_mul, mul_one] at h2
-    have hc := (mem_filter.1 (mem_filter.1 hp).1).2.1
-    omega
-  · intro i hi
-    obtain ⟨j, _, rfl⟩ := Multiset.mem_map.1 hi
-    omega
-  · rw [Multiset.sum_map_add]
-    simp only [Multiset.map_id', Multiset.map_const', Multiset.sum_replicate, smul_eq_mul,
-      mul_one, q.parts_sum]
-    have hc := (mem_filter.1 hq).2.1
-    omega
-  · intro p hp
-    have hp' := mem_filter.1 (mem_filter.1 hp).1
-    simp only [cuts, mem_filter, mem_univ, true_and, Multiset.card_map]
-    refine ⟨hp'.2.1, fun hb => (hp'.2.2 hb).map_on fun x hx y hy hxy => ?_⟩
-    have := key p hp x hx
-    have := key p hp y hy
-    omega
-  · intro q hq
-    have hq' := mem_filter.1 hq
-    simp only [cuts, mem_filter, mem_univ, true_and, Multiset.card_map]
-    refine ⟨⟨hq'.2.1, fun hb => (hq'.2.2 hb).map (add_left_injective 1)⟩, fun h => ?_⟩
-    obtain ⟨j, hj, hj1⟩ := Multiset.mem_map.1 h
-    have := q.parts_pos hj
-    omega
-  · intro p hp
-    apply Nat.Partition.ext
-    simp only [Multiset.map_map, Function.comp_def]
-    conv_rhs => rw [← Multiset.map_id p.parts]
-    exact Multiset.map_congr rfl fun i hi => by have := p.parts_pos hi; simp; omega
-  · intro q hq
-    apply Nat.Partition.ext
-    simp [Multiset.map_map]
-
-/-- Take away a part `1`: what is left is a partition of `n − 1` into `m − 1` parts, without a
-part `1` if the parts are unequal. -/
-theorem card_remove_one (b : Bool) {n m : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) :
-    #((cuts b n m).filter (1 ∈ ·.parts)) =
-      #((cuts b (n - 1) (m - 1)).filter fun q => b = true → 1 ∉ q.parts) := by
-  refine card_bij' (fun p hp => partitionWithPartEquiv le_rfl hn ⟨p, (mem_filter.1 hp).2⟩)
-    (fun q _ => ((partitionWithPartEquiv le_rfl hn).symm q).1) ?_ ?_ ?_ ?_
-  · intro p hp
-    have h1 := (mem_filter.1 hp).2
-    have hp' := mem_filter.1 (mem_filter.1 hp).1
-    simp only [cuts, mem_filter, mem_univ, true_and, partitionWithPartEquiv_apply_parts]
-    refine ⟨⟨by rw [Multiset.card_erase_of_mem h1, hp'.2.1]; rfl,
-      fun hb => (hp'.2.2 hb).erase 1⟩, fun hb => (hp'.2.2 hb).notMem_erase⟩
-  · intro q hq
-    have hq' := mem_filter.1 hq
-    have hq'' := mem_filter.1 hq'.1
-    simp only [cuts, mem_filter, mem_univ, true_and, partitionWithPartEquiv_symm_apply_parts]
-    refine ⟨⟨by rw [Multiset.card_cons, hq''.2.1]; omega,
-      fun hb => Multiset.nodup_cons.2 ⟨hq'.2 hb, hq''.2.2 hb⟩⟩, Multiset.mem_cons_self _ _⟩
-  · intro p hp
-    simp
-  · intro q hq
-    simp
-
-theorem card_split (b : Bool) (n m : ℕ) :
-    #(cuts b n m) = #((cuts b n m).filter (1 ∈ ·.parts)) +
-      #((cuts b n m).filter (1 ∉ ·.parts)) :=
-  (card_filter_add_card_filter_not _).symm
-
 /-- **§ 27, p. 145**: `N` is cut into `m` parts, equal or not, in `(N − m)^(m)` ways. -/
 @[euler "E191, 145"]
 theorem section_27 (n m : ℕ) : #(cuts false n m) = if m ≤ n then upTo (n - m) m else 0 := by
-  induction n using Nat.strong_induction_on generalizing m with
-  | _ n ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm
-    · rw [cuts_zero_right, upTo_zero]
-      simp
-    rcases lt_or_ge n m with h | h
-    · rw [cuts_eq_zero h]
-      simp only [show ¬ m ≤ n by omega, ↓reduceIte]
-    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-    rw [card_split, card_remove_one false (by omega) hm,
-      filter_true_of_mem (fun _ _ h => absurd h (by simp)), card_shift false h,
-      ih _ (by omega), ih _ (by omega), Nat.add_sub_cancel]
-    simp only [h, show k ≤ n - 1 by omega, ↓reduceIte]
-    conv_rhs => rw [section_33]
-    rw [show n - 1 - k = n - (k + 1) by omega]
+  rw [show cuts false n m = univ.filter fun p : n.Partition => Multiset.card p.parts = m by
+    ext; simp [cuts]]
+  exact Nat.Partition.card_filter_card_parts_eq n m
 
 /-- The triangular number `m(m + 1)/2`. -/
 def tri (m : ℕ) : ℕ := m * (m + 1) / 2
-
-theorem tri_succ (k : ℕ) : tri (k + 1) = tri k + (k + 1) := by
-  unfold tri
-  rw [show (k + 1) * (k + 1 + 1) = k * (k + 1) + (k + 1) * 2 by ring,
-    Nat.add_mul_div_right _ _ two_pos]
-
-theorem le_tri (m : ℕ) : m ≤ tri m := by
-  induction m with
-  | zero => exact Nat.zero_le _
-  | succ k _ => rw [tri_succ]; omega
 
 /-- **§§ 18–19, p. 139**: `N` is cut into `m` unequal parts in `(N − m(m + 1)/2)^(m)` ways. -/
 @[euler "E191, 139"]
 theorem section_19 (n m : ℕ) :
     #(cuts true n m) = if tri m ≤ n then upTo (n - tri m) m else 0 := by
-  induction n using Nat.strong_induction_on generalizing m with
-  | _ n ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm
-    · rw [cuts_zero_right, upTo_zero]
-      simp [tri]
-    rcases lt_or_ge n m with h | h
-    · rw [cuts_eq_zero h]
-      simp only [show ¬ tri m ≤ n by have := le_tri m; omega, ↓reduceIte]
-    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-    have hf : ((cuts true (n - 1) (k + 1 - 1)).filter fun q => true = true → 1 ∉ q.parts) =
-        (cuts true (n - 1) k).filter (1 ∉ ·.parts) := by
-      simp
-    rw [card_split, card_remove_one true (by omega) hm, hf, card_shift true (by omega),
-      card_shift true h, ih _ (by omega), ih _ (by omega), tri_succ]
-    by_cases ht : tri k + (k + 1) ≤ n
-    · simp only [ht, show tri k ≤ n - 1 - k by omega, ↓reduceIte]
-      conv_rhs => rw [section_33]
-      rw [show n - 1 - k - tri k = n - (tri k + (k + 1)) by omega]
-      congr 1
-      by_cases h2 : tri k + (k + 1) ≤ n - (k + 1)
-      · simp only [h2, show k + 1 ≤ n - (tri k + (k + 1)) by omega, ↓reduceIte]
-        congr 1
-        omega
-      · simp only [h2, show ¬ k + 1 ≤ n - (tri k + (k + 1)) by omega, ↓reduceIte]
-    · simp only [ht, show ¬ tri k ≤ n - 1 - k by omega,
-        show ¬ tri k + (k + 1) ≤ n - (k + 1) by omega, ↓reduceIte]
+  rw [show cuts true n m =
+      univ.filter fun p : n.Partition => Multiset.card p.parts = m ∧ p.parts.Nodup by
+    ext; simp [cuts]]
+  exact Nat.Partition.card_filter_card_parts_eq_and_nodup n m
 
 theorem upTo_eq_tab {n : ℕ} (m : ℕ) (hn : n < 60) : upTo n m = (tab m).getD n 0 :=
   ((tab_spec m).2 n hn).symm
@@ -737,89 +540,8 @@ def IsPow2 (i : ℕ) : Prop := 2 ^ Nat.log 2 i = i
 
 instance : DecidablePred IsPow2 := fun i => inferInstanceAs (Decidable (2 ^ Nat.log 2 i = i))
 
-theorem isPow2_iff {i : ℕ} : IsPow2 i ↔ ∃ e, i = 2 ^ e := by
-  constructor
-  · intro h
-    exact ⟨_, h.symm⟩
-  · rintro ⟨e, rfl⟩
-    unfold IsPow2
-    rw [Nat.log_pow (by norm_num)]
-
 /-- **§ 50**: in how many ways `n` is a sum of the numbers `1, 2, 4, 8, …`. -/
 def bin (n : ℕ) : ℕ := #(restricted n IsPow2)
-
-theorem even_of_mem {n : ℕ} {p : n.Partition} (hp : p ∈ restricted n IsPow2)
-    (h1 : 1 ∉ p.parts) {i : ℕ} (hi : i ∈ p.parts) : ∃ j, i = 2 * j ∧ IsPow2 j := by
-  simp only [restricted, mem_filter, mem_univ, true_and] at hp
-  obtain ⟨e, he⟩ := isPow2_iff.1 (hp i hi)
-  rcases e with _ | e
-  · exact absurd (he ▸ hi) (by simpa using h1)
-  · exact ⟨2 ^ e, by rw [he, pow_succ, mul_comm], isPow2_iff.2 ⟨e, rfl⟩⟩
-
-/-- The binary partitions of `2k` without a part `1`, halved, are those of `k`. -/
-theorem card_halve (k : ℕ) :
-    #((restricted (2 * k) IsPow2).filter (1 ∉ ·.parts)) = #(restricted k IsPow2) := by
-  refine card_bij'
-    (fun p hp => ⟨p.parts.map (· / 2), ?_, ?_⟩)
-    (fun q _ => ⟨q.parts.map (2 * ·), ?_, ?_⟩) ?_ ?_ ?_ ?_
-  · intro i hi
-    obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.1 hi
-    obtain ⟨l, rfl, hl⟩ := even_of_mem (mem_filter.1 hp).1 (mem_filter.1 hp).2 hj
-    have := p.parts_pos hj
-    omega
-  · have hm : p.parts.map (fun i => 2 * (i / 2)) = p.parts := by
-      conv_rhs => rw [← Multiset.map_id p.parts]
-      refine Multiset.map_congr rfl fun i hi => ?_
-      obtain ⟨l, rfl, _⟩ := even_of_mem (mem_filter.1 hp).1 (mem_filter.1 hp).2 hi
-      simp
-    have h2 := congrArg Multiset.sum hm
-    rw [Multiset.sum_map_mul_left, p.parts_sum] at h2
-    omega
-  · intro i hi
-    obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.1 hi
-    have := q.parts_pos hj
-    omega
-  · rw [Multiset.sum_map_mul_left, Multiset.map_id', q.parts_sum]
-  · intro p hp
-    simp only [restricted, mem_filter, mem_univ, true_and]
-    intro i hi
-    obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.1 hi
-    obtain ⟨l, rfl, hl⟩ := even_of_mem (mem_filter.1 hp).1 (mem_filter.1 hp).2 hj
-    simpa using hl
-  · intro q hq
-    simp only [restricted, mem_filter, mem_univ, true_and] at hq ⊢
-    refine ⟨fun i hi => ?_, fun h => ?_⟩
-    · obtain ⟨j, hj, rfl⟩ := Multiset.mem_map.1 hi
-      obtain ⟨e, rfl⟩ := isPow2_iff.1 (hq j hj)
-      exact isPow2_iff.2 ⟨e + 1, by rw [pow_succ, mul_comm]⟩
-    · obtain ⟨j, _, hj⟩ := Multiset.mem_map.1 h
-      omega
-  · intro p hp
-    apply Nat.Partition.ext
-    simp only [Multiset.map_map, Function.comp_def]
-    conv_rhs => rw [← Multiset.map_id p.parts]
-    refine Multiset.map_congr rfl fun i hi => ?_
-    obtain ⟨l, rfl, _⟩ := even_of_mem (mem_filter.1 hp).1 (mem_filter.1 hp).2 hi
-    simp
-  · intro q hq
-    apply Nat.Partition.ext
-    simp [Multiset.map_map]
-
-
-theorem bin_split {N : ℕ} (hN : 1 ≤ N) :
-    bin N = bin (N - 1) + #((restricted N IsPow2).filter (1 ∉ ·.parts)) := by
-  unfold bin
-  rw [← card_filter_add_card_filter_not (s := restricted N IsPow2) (fun p => 1 ∈ p.parts),
-    card_filter_mem (by decide) le_rfl hN]
-
-theorem no_one_odd (n : ℕ) : #((restricted (2 * n + 1) IsPow2).filter (1 ∉ ·.parts)) = 0 := by
-  rw [card_eq_zero, filter_eq_empty_iff]
-  intro p hp h1
-  have : 2 ∣ p.parts.sum := Multiset.dvd_sum fun i hi => by
-    obtain ⟨j, rfl, _⟩ := even_of_mem hp h1 hi
-    exact dvd_mul_right 2 j
-  rw [p.parts_sum] at this
-  omega
 
 theorem bin_zero : bin 0 = 1 := by
   unfold bin
@@ -836,14 +558,13 @@ theorem bin_zero : bin 0 = 1 := by
 
 /-- **§ 50, p. 163**: an odd number has as many binary partitions as the even number before it. -/
 @[euler "E191, 163"]
-theorem section_50_odd (n : ℕ) : bin (2 * n + 1) = bin (2 * n) := by
-  rw [bin_split (by omega), no_one_odd, Nat.add_sub_cancel, add_zero]
+theorem section_50_odd (n : ℕ) : bin (2 * n + 1) = bin (2 * n) :=
+  Nat.Partition.card_binaryPartitions_two_mul_add_one n
 
 /-- **§ 50, p. 163**: `bin (2n + 2) = bin (2n + 1) + bin (n + 1)`. -/
 @[euler "E191, 163"]
-theorem section_50_even (n : ℕ) : bin (2 * n + 2) = bin (2 * n + 1) + bin (n + 1) := by
-  rw [bin_split (by omega), show 2 * n + 2 = 2 * (n + 1) by ring, card_halve]
-  rfl
+theorem section_50_even (n : ℕ) : bin (2 * n + 2) = bin (2 * n + 1) + bin (n + 1) :=
+  Nat.Partition.card_binaryPartitions_two_mul_add_two n
 
 theorem bin_succ (k : ℕ) :
     bin (k + 1) = bin k + if (k + 1) % 2 = 0 then bin ((k + 1) / 2) else 0 := by
@@ -928,29 +649,13 @@ theorem sgn_two_mul_add_one (n : ℕ) : sgn (2 * n + 1) = -sgn (2 * n) := by
   rw [h1, h2, List.sum_cons, pow_add]
   ring
 
-theorem sum_range_two_mul {M : Type*} [AddCommMonoid M] (f : ℕ → M) (N : ℕ) :
-    ∑ m ∈ range (2 * N), f m = ∑ n ∈ range N, (f (2 * n) + f (2 * n + 1)) := by
-  induction N with
-  | zero => simp
-  | succ N ih =>
-    rw [show 2 * (N + 1) = 2 * N + 1 + 1 by ring, sum_range_succ, sum_range_succ, ih,
-      sum_range_succ, add_assoc]
-
 /-- **§§ 51–52, p. 163**: `(1 − x)(1 − xx)(1 − x⁴)⋯(1 − x^(2^(K−1))) = ∑ sgn m · xᵐ`, `m < 2^K`. -/
 @[euler "E191, 163"]
 theorem section_52 {R : Type*} [CommRing R] (K : ℕ) (x : R) :
     ∏ k ∈ range K, (1 - x ^ 2 ^ k) = ∑ m ∈ range (2 ^ K), (sgn m : R) * x ^ m := by
-  induction K generalizing x with
-  | zero => simp [sgn]
-  | succ K ih =>
-    have e : ∏ k ∈ range K, (1 - x ^ 2 ^ (k + 1)) = ∏ k ∈ range K, (1 - (x ^ 2) ^ 2 ^ k) :=
-      prod_congr rfl fun k _ => by rw [pow_succ, mul_comm, pow_mul]
-    rw [prod_range_succ', e, ih, Nat.pow_succ, Nat.mul_comm (2 ^ K) 2, sum_range_two_mul,
-      sum_mul]
-    refine sum_congr rfl fun n _ => ?_
-    rw [sgn_two_mul_add_one, sgn_two_mul]
-    push_cast
-    ring
+  rw [Finset.prod_range_one_sub_pow_two_pow]
+  refine sum_congr rfl fun m _ => ?_
+  simp [sgn]
 
 /-- **§ 52, p. 164**: the signs printed, from `x⁰` to `x⁴⁴`. -/
 @[euler "E191, 164"]
