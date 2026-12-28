@@ -207,6 +207,7 @@ public import Euler.Analysis.E861
 public import Euler.Analysis.E863
 public import Euler.Attr
 public import Euler.Combinatorics.E053
+public import Euler.Combinatorics.E191
 public import Euler.Combinatorics.E230
 public import Euler.Combinatorics.E309
 public import Euler.Combinatorics.E338
