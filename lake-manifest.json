@@ -15,6 +15,18 @@
    "configFile": "lakefile.lean"
   },
   {
+   "url": "https://github.com/mycaule/TauCeti",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "b65ca01f2f86b1fd284b84912e922af9118b61cf",
+   "name": "TauCeti",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "b65ca01f2f86b1fd284b84912e922af9118b61cf",
+   "inherited": false,
+   "configFile": "lakefile.toml"
+  },
+  {
    "url": "https://github.com/LeanPool/lean-pool",
    "type": "git",
    "subDir": null,
@@ -119,18 +131,6 @@
    "name": "batteries",
    "manifestFile": "lake-manifest.json",
    "inputRev": "main",
-   "inherited": true,
-   "configFile": "lakefile.toml"
-  },
-  {
-   "url": "https://github.com/TauCetiProject/TauCeti",
-   "type": "git",
-   "subDir": null,
-   "scope": "",
-   "rev": "aa3cfad1274c06cff25f2b58848498b3c3f68d0f",
-   "name": "TauCeti",
-   "manifestFile": "lake-manifest.json",
-   "inputRev": "aa3cfad1274c06cff25f2b58848498b3c3f68d0f",
    "inherited": true,
    "configFile": "lakefile.toml"
   },

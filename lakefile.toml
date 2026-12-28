@@ -32,6 +32,16 @@ name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
 rev = "3d690f6d04fca130b884169ded9f36fa24134aec"
 
+# TauCeti (Apache-2.0, https://github.com/TauCetiProject/TauCeti): the theorem of Gelfond and
+# Schneider, for E101 and E423, and the one module that lean-pool's PrimesBelowProduct takes.
+# lean-pool requires Tau Ceti aa3cfad; this requirement replaces it, for the whole workspace, by the
+# branch v4.36-linter-fixes of the fork mycaule/TauCeti, which follows the names of Mathlib 6c9a0a0
+# and turns off its numericProjections linter. Only the modules imported are compiled.
+[[require]]
+name = "TauCeti"
+git = "https://github.com/mycaule/TauCeti"
+rev = "b65ca01f2f86b1fd284b84912e922af9118b61cf"
+
 # Mathlib at the commit of QuillenArchivesProofs and GrothendieckArchivesProofs (Lean v4.36.0).
 # Declared last, so that this pin is the workspace's.
 [[require]]

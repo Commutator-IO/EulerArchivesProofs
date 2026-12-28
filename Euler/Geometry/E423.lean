@@ -6,6 +6,7 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+import TauCeti.NumberTheory.Transcendental.GelfondSchneider.Gelfond.Theorem
 import Euler.Attr
 
 @[expose] public section
@@ -28,10 +29,9 @@ two angles must be commensurable (§ 13), nor known whether two such angles can 
 printed (`case_1` to `case_5`): the angles lie between `0` and `π`, fulfil the condition, and have
 sines that are had from the rational numbers by the four operations and square roots
 (`Constructible`). If the condition is fulfilled, the lune is equal to a difference of triangles
-(`area`). The two questions are answered on the assumption of the theorem of Gelfond and Schneider,
-which stands as a hypothesis: two angles whose sines are algebraic have no ratio that is algebraic
-and irrational (`section_14`), and the angles of a lune squared in this way are commensurable
-(`section_13`).
+(`area`). The two questions are answered by the theorem of Gelfond and Schneider: two angles whose
+sines are algebraic have no ratio that is algebraic and irrational (`section_14`), and the angles of
+a lune squared in this way are commensurable (`section_13`).
 
 **What is misprinted.** In § 17, cases III and VI, the sign stands before the whole fraction,
 `−(1 + √33)/8` and `−(1 + √(5 + 4√5))/4`, where `(−1 + √33)/8` and `(−1 + √(5 + 4√5))/4` are meant; § 18
@@ -41,8 +41,10 @@ has them right.
 (1934). That there are no other lunes with commensurable angles is due to N. Chebotarëv and
 A. V. Dorodnov.
 
-**Limits.** That the five are the only ones is not proved. The area of a segment of a circle is taken
-from its formula. Only lunes whose two sectors are equal are treated, as in Euler.
+**Limits.** The theorem of Gelfond and Schneider is not in Mathlib; it is imported from Tau Ceti
+(`TauCeti.transcendental_exp_mul`). That the five are the only ones is not proved. The area of a
+segment of a circle is taken from its formula. Only lunes whose two sectors are equal are treated,
+as in Euler.
 -/
 
 open Real
@@ -308,11 +310,6 @@ theorem case_5 : ∃ w, cos w = (√15 - 3 + √(60 + 6 * √15)) / 12 ∧
 
 /-! ### The two questions -/
 
-/-- The theorem of Gelfond and Schneider: `aᵇ`, for any value `l` of the logarithm of `a` but `0`, is
-transcendental if `a` is algebraic and `b` algebraic and irrational. -/
-def GelfondSchneider : Prop := ∀ l b : ℂ, l ≠ 0 → IsAlgebraic ℚ (Complex.exp l) → IsAlgebraic ℚ b →
-  (∀ q : ℚ, b ≠ q) → Transcendental ℚ (Complex.exp (b * l))
-
 /-- With the sine of an angle the number `e^{iθ}` is algebraic. -/
 theorem isAlgebraic_exp {x : ℝ} (h : IsAlgebraic ℚ (sin x)) :
     IsAlgebraic ℚ (Complex.exp (x * Complex.I)) := by
@@ -327,10 +324,11 @@ theorem isAlgebraic_exp {x : ℝ} (h : IsAlgebraic ℚ (sin x)) :
 /-- **§ 14, p. 165**: two angles whose sines are algebraic, such as those had by ruler and compass,
 do not have an algebraic ratio that is irrational. -/
 @[euler "E423, 165"]
-theorem section_14 (gs : GelfondSchneider) {m b : ℝ} (hm : m ≠ 0) (hb : IsAlgebraic ℚ b)
+theorem section_14 {m b : ℝ} (hm : m ≠ 0) (hb : IsAlgebraic ℚ b)
     (hi : Irrational b) (h1 : IsAlgebraic ℚ (sin m)) : ¬ IsAlgebraic ℚ (sin (b * m)) := by
   intro h2
-  refine gs (m * Complex.I) b (by simp [hm]) (isAlgebraic_exp h1) hb.algebraMap ?_ ?_
+  refine TauCeti.transcendental_exp_mul (l := m * Complex.I) (β := b) (by simp [hm])
+    (isAlgebraic_exp h1) hb.algebraMap ?_ ?_
   · exact fun q hq ↦ hi ⟨q, by exact_mod_cast hq.symm⟩
   · have := isAlgebraic_exp h2
     push_cast at this
@@ -338,14 +336,14 @@ theorem section_14 (gs : GelfondSchneider) {m b : ℝ} (hm : m ≠ 0) (hb : IsAl
 
 /-- **§ 14, p. 165**: angles as `1 : √2` cannot both be had by ruler and compass. -/
 @[euler "E423, 165"]
-theorem ratio_sqrt_two (gs : GelfondSchneider) {m : ℝ} (hm : m ≠ 0) (h : Constructible (sin m)) :
+theorem ratio_sqrt_two {m : ℝ} (hm : m ≠ 0) (h : Constructible (sin m)) :
     ¬ Constructible (sin (√2 * m)) := fun h' ↦
-  section_14 gs hm (Constructible.ofNat 2).sqrt.isAlgebraic irrational_sqrt_two h.isAlgebraic
+  section_14 hm (Constructible.ofNat 2).sqrt.isAlgebraic irrational_sqrt_two h.isAlgebraic
     h'.isAlgebraic
 
 /-- **§ 13, p. 164**: the angles of a lune squared in this way are commensurable. -/
 @[euler "E423, 164"]
-theorem section_13 (gs : GelfondSchneider) {m n : ℝ} (h : Squared m n) : ∃ q : ℚ, n = q * m := by
+theorem section_13 {m n : ℝ} (h : Squared m n) : ∃ q : ℚ, n = q * m := by
   have h1 : sin m ≠ 0 := (sin_pos_of_pos_of_lt_pi h.pos (h.lt.trans h.lt_pi)).ne'
   have h2 : sin n ≠ 0 := (sin_pos_of_pos_of_lt_pi (h.pos.trans h.lt) h.lt_pi).ne'
   have e : n = (sin n / sin m) ^ 2 * m := by
@@ -353,7 +351,7 @@ theorem section_13 (gs : GelfondSchneider) {m n : ℝ} (h : Squared m n) : ∃ q
     field_simp
     linear_combination -h3
   by_contra! hq
-  refine section_14 gs h.pos.ne' ((h.sin_right.div h.sin_left).isAlgebraic.pow 2) ?_
+  refine section_14 h.pos.ne' ((h.sin_right.div h.sin_left).isAlgebraic.pow 2) ?_
     h.sin_left.isAlgebraic (e ▸ h.sin_right.isAlgebraic)
   rintro ⟨q, hq'⟩
   exact hq q (by rw [hq', ← e])
