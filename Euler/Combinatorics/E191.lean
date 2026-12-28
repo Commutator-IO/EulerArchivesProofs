@@ -41,6 +41,11 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
 - The whole table of pp. 165–169, all 1260 numbers, against `n^(m)` (`table`, `table_infinity`):
   it is right but for ten misprints, which are the cells the transcription marks
   (`printed_ne`); hence `section_44`.
+- §§ 42–43 for every `m`: `n^(m) = ∑ cⱼ (n − j)^(∞)`, `cⱼ` the coefficients of
+  `(1 − x^(m+1))(1 − x^(m+2))⋯`, which are Euler's rows `∑ (−1)^r (j − r m − r(r+1)/2)^(r)`
+  (`section_42_general`, `coeff_prod_eq_rows`), and the same regrouped by the partial sums
+  `∫p^(∞)` (`section_43_general`); for `m = 20` the beginnings and coefficients of the rows as
+  printed, where `x⁶⁹` stands for `x⁹⁶` (`section_42_43_printed`).
 - § 46: the partitions into unequal parts are `(n − 1)^(1) + (n − 3)^(2) + (n − 6)^(3) + ⋯`
   (`section_46`), and the same sum with alternate signs is `0`, or `±1` when `n` is `(3zz ± z)/2`
   (`section_46_alternating`, `section_46_zero`, `section_46_pentagonal`), from Mathlib's
@@ -61,8 +66,7 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
 in Mathlib (`Nat.Partition.card_odds_eq_card_distincts`, `Pentagonal`); the uniqueness of the
 binary expansion (§ 48) is Mathlib's `Nat.bitIndices`.
 
-**Limits.** The formulas of §§ 42–43, which give `n^(∞)` from `n^(20)`, and the quotient of § 45
-are not proved here.
+**Limits.** The quotient of § 45 is not proved here.
 -/
 
 open Finset Nat.Partition
@@ -367,6 +371,236 @@ theorem section_2_3 :
     upTo_eq_tab _ (by norm_num : (6 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (43 : ℕ) < 60),
     upTo_eq_tab _ (by norm_num : (22 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (47 : ℕ) < 60)]
   decide +kernel
+
+/-! ### §§ 42–43: `n^(m)` from `n^(∞)` -/
+
+section Rows
+
+open PowerSeries
+
+/-- The series `∑ n^(m) xⁿ`. -/
+noncomputable def upToSeries (m : ℕ) : ℤ⟦X⟧ := PowerSeries.mk fun n => (upTo n m : ℤ)
+
+/-- Euler's rule as series: `∑ n^(m) xⁿ = (1 − x^(m+1)) ∑ n^(m+1) xⁿ`. -/
+theorem upToSeries_eq (m : ℕ) :
+    upToSeries m = (1 - X ^ (m + 1)) * upToSeries (m + 1) := by
+  ext n
+  rw [sub_mul, one_mul, map_sub, coeff_X_pow_mul', upToSeries, upToSeries, coeff_mk, coeff_mk,
+    section_33]
+  split_ifs <;> simp
+
+/-- `∑ n^(m) xⁿ = (1 − x^(m+1))⋯(1 − x^M) ∑ n^(M) xⁿ` for `m ≤ M`. -/
+theorem upToSeries_eq_prod (m d : ℕ) :
+    upToSeries m = (∏ k ∈ Ioc m (m + d), (1 - X ^ k)) * upToSeries (m + d) := by
+  induction d with
+  | zero => simp
+  | succ d ih =>
+    rw [ih, upToSeries_eq (m + d), ← mul_assoc, ← add_assoc, prod_Ioc_succ_top (by omega)]
+
+/-- **§ 42, p. 157**, for every `m`: `n^(m)` is `∑ cⱼ (n − j)^(∞)`, where `cⱼ` is the coefficient of
+`xʲ` in `(1 − x^(m+1))(1 − x^(m+2))⋯`; the factors past `xⁿ` do not change it. -/
+theorem upTo_eq_sum (n m : ℕ) :
+    (upTo n m : ℤ) = ∑ p ∈ antidiagonal n,
+      coeff p.1 (∏ k ∈ Ioc m (m + n), (1 - X ^ k : ℤ⟦X⟧)) * Fintype.card p.2.Partition := by
+  have h := congrArg (coeff n) (upToSeries_eq_prod m n)
+  rw [upToSeries, coeff_mk, coeff_mul] at h
+  rw [h]
+  refine sum_congr rfl fun p hp => ?_
+  have := mem_antidiagonal.1 hp
+  rw [upToSeries, coeff_mk, upTo_self (by omega)]
+
+/-- `x^(r)` for an integer `x`, `0` when `x < 0`. -/
+def upToZ (x : ℤ) (r : ℕ) : ℤ := if 0 ≤ x then (upTo x.toNat r : ℤ) else 0
+
+theorem upToZ_neg {x : ℤ} (hx : x < 0) (r : ℕ) : upToZ x r = 0 := by
+  simp [upToZ, not_le.2 hx]
+
+theorem upToZ_succ (x : ℤ) (r : ℕ) :
+    upToZ x (r + 1) = upToZ x r + upToZ (x - (r + 1)) (r + 1) := by
+  unfold upToZ
+  by_cases hx : 0 ≤ x
+  · simp only [hx, ↓reduceIte]
+    rw [section_33]
+    by_cases h : r + 1 ≤ x.toNat
+    · simp only [h, show 0 ≤ x - (r + 1) by omega, ↓reduceIte]
+      rw [show (x - (r + 1)).toNat = x.toNat - (r + 1) by omega]
+      push_cast
+      rfl
+    · simp only [h, show ¬ 0 ≤ x - (r + 1) by omega, ↓reduceIte]
+      simp
+  · simp only [hx, show ¬ 0 ≤ x - (r + 1) by omega, ↓reduceIte]
+    simp
+
+theorem sum_range_extend (f : ℕ → ℤ) {L K : ℕ} (h : L ≤ K)
+    (hf : ∀ r, L ≤ r → r < K → f r = 0) : ∑ r ∈ range K, f r = ∑ r ∈ range L, f r := by
+  rw [← sum_range_add_sum_Ico f h,
+    sum_eq_zero fun r hr => hf r (mem_Ico.1 hr).1 (mem_Ico.1 hr).2, add_zero]
+
+/-- Euler's rows: `∑ (−1)^r (N − r m − r(r+1)/2)^(r)`. -/
+theorem tri_zero : tri 0 = 0 := rfl
+
+def rows (m N : ℕ) : ℤ :=
+  ∑ r ∈ range (N + 1), (-1) ^ r * upToZ ((N : ℤ) - r * m - tri r) r
+
+theorem tri_succ' (s : ℕ) : (tri (s + 1) : ℤ) = tri s + s + 1 := by
+  have : tri (s + 1) = tri s + (s + 1) := by
+    unfold tri
+    rw [show (s + 1) * (s + 1 + 1) = s * (s + 1) + (s + 1) * 2 by ring,
+      Nat.add_mul_div_right _ _ two_pos]
+  rw [this]
+  push_cast
+  ring
+
+theorem le_tri' (s : ℕ) : (s : ℤ) ≤ tri s := by
+  induction s with
+  | zero => simp [tri]
+  | succ s ih => rw [tri_succ']; push_cast; omega
+
+/-- The rows obey the rule of the product: `(1 − x^(m+1))` times the rows for `m + 1`. -/
+theorem rows_succ (m N : ℕ) :
+    rows m N = rows (m + 1) N - if m + 1 ≤ N then rows (m + 1) (N - (m + 1)) else 0 := by
+  unfold rows
+  rw [sum_range_succ', sum_range_succ']
+  simp only [pow_zero, one_mul, Nat.cast_zero, zero_mul, sub_zero, tri_zero]
+  have key : ∀ s : ℕ, (-1) ^ (s + 1) * upToZ ((N : ℤ) - ((s + 1 : ℕ) : ℤ) * m - tri (s + 1))
+      (s + 1) = (-1) ^ (s + 1) * upToZ ((N : ℤ) - ((s + 1 : ℕ) : ℤ) * (m + 1 : ℕ) - tri (s + 1))
+        (s + 1) - (-1) ^ s * upToZ (((N : ℤ) - (m + 1)) - (s : ℤ) * (m + 1 : ℕ) - tri s) s := by
+    intro s
+    rw [upToZ_succ, tri_succ', pow_succ]
+    push_cast
+    ring_nf
+  rw [sum_congr rfl fun s _ => key s, sum_sub_distrib]
+  have hlast : ∑ s ∈ range N,
+      (-1) ^ s * upToZ (((N : ℤ) - (m + 1)) - (s : ℤ) * (m + 1 : ℕ) - tri s) s =
+      if m + 1 ≤ N then ∑ s ∈ range (N - (m + 1) + 1),
+        (-1) ^ s * upToZ (((N - (m + 1) : ℕ) : ℤ) - (s : ℤ) * (m + 1 : ℕ) - tri s) s else 0 := by
+    split_ifs with h
+    · rw [sum_range_extend _ (show N - (m + 1) + 1 ≤ N by omega)]
+      · refine sum_congr rfl fun s _ => ?_
+        rw [Nat.cast_sub h]
+        push_cast
+        ring_nf
+      · intro r hr _
+        rw [upToZ_neg, mul_zero]
+        have := le_tri' r
+        have hr' : (N : ℤ) - (m + 1) + 1 ≤ r := by omega
+        have : (0 : ℤ) ≤ r * m := by positivity
+        push_cast
+        nlinarith
+    · refine sum_eq_zero fun r _ => ?_
+      rw [upToZ_neg, mul_zero]
+      have := le_tri' r
+      push_cast
+      nlinarith
+  rw [hlast]
+  split_ifs <;> ring
+
+theorem upTo_zero_right_int (N : ℕ) : upToZ (N : ℤ) 0 = if N = 0 then 1 else 0 := by
+  simp only [upToZ, Nat.cast_nonneg, ↓reduceIte, Int.toNat_natCast, upTo_zero]
+  split_ifs <;> simp
+
+theorem rows_self {T N : ℕ} (hN : N ≤ T) : rows T N = if N = 0 then 1 else 0 := by
+  unfold rows
+  rw [sum_range_succ', sum_eq_zero fun r _ => ?_]
+  · simp [tri_zero, upTo_zero_right_int]
+  · rw [upToZ_neg, mul_zero]
+    have := le_tri' (r + 1)
+    have : (0 : ℤ) ≤ r * T := by positivity
+    have : (N : ℤ) ≤ T := by exact_mod_cast hN
+    push_cast at *
+    nlinarith
+
+/-- The coefficient of `x^N` in `(1 − x^(m+1))⋯(1 − x^T)`, for `N ≤ T`, is Euler's sum of rows. -/
+theorem coeff_prod_eq_rows (d : ℕ) : ∀ m T, m + d = T → ∀ N ≤ T,
+    coeff N (∏ k ∈ Ioc m T, (1 - X ^ k : ℤ⟦X⟧)) = rows m N := by
+  induction d with
+  | zero =>
+    intro m T h N hN
+    obtain rfl : T = m := by omega
+    rw [Ioc_self, prod_empty, coeff_one, rows_self hN]
+  | succ d ih =>
+    intro m T h N hN
+    rw [← prod_Ioc_consecutive _ (show m ≤ m + 1 by omega) (show m + 1 ≤ T by omega),
+      Nat.Ioc_succ_singleton, prod_singleton, sub_mul, one_mul, map_sub, coeff_X_pow_mul',
+      ih (m + 1) T (by omega) N hN, rows_succ m N]
+    split_ifs with h1
+    · rw [ih (m + 1) T (by omega) (N - (m + 1)) (by omega)]
+    · rfl
+
+/-- **§ 42, p. 157**: `n^(m) = n^(∞) − (n − m − 1)^(∞) − ⋯`, the coefficients being those of
+`(1 − x^(m+1))(1 − x^(m+2))⋯`, which Euler reads off the partitions into `1, 2, 3, …` parts: the
+coefficient of `x^N` is `∑ (−1)^r (N − r m − r(r+1)/2)^(r)`. -/
+theorem section_42_general (n m : ℕ) :
+    (upTo n m : ℤ) = ∑ p ∈ antidiagonal n, rows m p.1 * Fintype.card p.2.Partition := by
+  rw [upTo_eq_sum]
+  refine sum_congr rfl fun p hp => ?_
+  have := mem_antidiagonal.1 hp
+  rw [coeff_prod_eq_rows n m (m + n) rfl p.1 (by omega)]
+
+/-- Euler's `∫ k^(∞)`: `0^(∞) + 1^(∞) + ⋯ + k^(∞)`. -/
+def partialSum (k : ℕ) : ℤ := ∑ l ∈ range (k + 1), (Fintype.card l.Partition : ℤ)
+
+/-- The coefficients of § 43: those of § 42 less those one place before. -/
+def rowsDiff (m j : ℕ) : ℤ := rows m j - if j = 0 then 0 else rows m (j - 1)
+
+/-- **§ 43, p. 157**: `n^(m) = n^(∞) − ∫(n − m − 1)^(∞) + ∫(n − 2m − 3)^(∞) + ⋯`: the sum of § 42
+regrouped by partial sums. The coefficients `1` and `−1` of `∫n^(∞)` and `∫(n − 1)^(∞)` give
+`n^(∞)`, the others Euler's rows of `∫`: in the `r`-th, the coefficient of
+`∫(n − r m − r(r+1)/2 − s)^(∞)` is `(−1)^r (s^(r) − (s − 1)^(r))`. -/
+theorem section_43_general (n m : ℕ) :
+    (upTo n m : ℤ) = ∑ p ∈ antidiagonal n, rowsDiff m p.1 * partialSum p.2 := by
+  have hP : (PowerSeries.mk fun l => (Fintype.card l.Partition : ℤ)) =
+      (1 - X) * PowerSeries.mk partialSum := by
+    ext l
+    rw [sub_mul, one_mul, map_sub, coeff_mk, coeff_mk]
+    rcases l with _ | l
+    · simp [partialSum]
+    · rw [show (X : ℤ⟦X⟧) = X ^ 1 by rw [pow_one], coeff_X_pow_mul', ite_eq_left (by omega),
+        coeff_mk, partialSum, partialSum, Nat.add_sub_cancel, sum_range_succ _ (l + 1)]
+      ring
+  have hC : (1 - X) * PowerSeries.mk (rows m) = PowerSeries.mk (rowsDiff m) := by
+    ext j
+    rw [sub_mul, one_mul, map_sub, coeff_mk, coeff_mk, rowsDiff]
+    rcases j with _ | j
+    · simp
+    · rw [show (X : ℤ⟦X⟧) = X ^ 1 by rw [pow_one], coeff_X_pow_mul', ite_eq_left (by omega),
+        coeff_mk]
+      simp
+  have h1 := section_42_general n m
+  have e1 : ∑ p ∈ antidiagonal n, rows m p.1 * Fintype.card p.2.Partition =
+      coeff n (PowerSeries.mk (rows m) *
+        PowerSeries.mk fun l => (Fintype.card l.Partition : ℤ)) := by
+    rw [coeff_mul]
+    simp
+  rw [h1, e1, hP, ← mul_assoc, mul_comm (PowerSeries.mk (rows m)), hC, coeff_mul]
+  simp
+
+/-- **§§ 42–43, p. 157**: Euler's rows for `m = 20`. They begin at `x²¹`, `x⁴³`, `x⁶⁶`, `x⁹⁰`,
+`x¹¹⁵`, and their coefficients are the partitions into parts at most `1, 2, 3, 4, 5`, as printed
+in § 42 (where `x⁶⁹` in the fourth row is a misprint for `x⁹⁶`); in § 43 they become
+`1, 0, 1, 0, 1`, `1, 0, 1, 1, 1` and `1, 0, 1, 1, 2`. -/
+theorem section_42_43_printed :
+    (List.range 6).map (fun r => 20 * r + tri r) = [0, 21, 43, 66, 90, 115] ∧
+    (List.range 8).map (fun s => upTo s 2) = [1, 1, 2, 2, 3, 3, 4, 4] ∧
+    (List.range 9).map (fun s => upTo s 3) = [1, 1, 2, 3, 4, 5, 7, 8, 10] ∧
+    (List.range 9).map (fun s => upTo s 4) = [1, 1, 2, 3, 5, 6, 9, 11, 15] ∧
+    (List.range 9).map (fun s => upTo s 5) = [1, 1, 2, 3, 5, 7, 10, 13, 18] ∧
+    (List.range 5).map (fun s => (upTo s 2 : ℤ) - if s = 0 then 0 else upTo (s - 1) 2) =
+      [1, 0, 1, 0, 1] ∧
+    (List.range 5).map (fun s => (upTo s 3 : ℤ) - if s = 0 then 0 else upTo (s - 1) 3) =
+      [1, 0, 1, 1, 1] ∧
+    (List.range 5).map (fun s => (upTo s 4 : ℤ) - if s = 0 then 0 else upTo (s - 1) 4) =
+      [1, 0, 1, 1, 2] := by
+  simp only [List.range_succ, List.range_zero, List.nil_append, List.map_cons, List.map_nil,
+    List.cons_append]
+  simp only [upTo_eq_tab _ (by norm_num : (0 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (1 : ℕ) < 60),
+    upTo_eq_tab _ (by norm_num : (2 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (3 : ℕ) < 60),
+    upTo_eq_tab _ (by norm_num : (4 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (5 : ℕ) < 60),
+    upTo_eq_tab _ (by norm_num : (6 : ℕ) < 60), upTo_eq_tab _ (by norm_num : (7 : ℕ) < 60),
+    upTo_eq_tab _ (by norm_num : (8 : ℕ) < 60)]
+  decide +kernel
+
+end Rows
 
 section Distinct
 
