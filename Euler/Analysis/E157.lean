@@ -19,8 +19,9 @@ scientiarum Petropolitanae 13 (1751), pp. 16–60.
 **What the pages state.** § 42 (p. 54) splits `x⁶ + ⋯ + x + 1` into three factors `x² + ux + 1`,
 where `u` is a root of `u³ − u² − 2u + 1 = 0`. § 44 (p. 56) puts `v = √(u² − 4)` and finds
 `v⁶ + 7v⁴ + 14v² + 7 = 0`, with the factors `v³ ± v²√−7 ± √−7`. On p. 59 six expressions are
-given, in square and cube roots, whose seventh powers are said to be `1`. With `w = √−3`, `v = √−7` and the cube roots `r`, `s` of
-`7 · (−(1 + 3w)/2)` and `7 · (−(1 − 3w)/2)`, the pair II, III is
+given, in square and cube roots, whose seventh powers are said to be `1`. With `w = √−3`, `v =
+√−7` and the cube roots `r`, `s` of `7 · (−(1 + 3w)/2)` and `7 · (−(1 − 3w)/2)`, the pair II, III
+is
 `−(1 ± v)/6 − (v ± (−2 + w)) r/(6v) − (v ± (−2 − w)) s/(6v)` (the minus before the last term is
 wanting in the print). The pairs IV, V and VI, VII have `r (−1 ± w)/2` and `s (−1 ∓ w)/2` in the
 place of `r` and `s`.
