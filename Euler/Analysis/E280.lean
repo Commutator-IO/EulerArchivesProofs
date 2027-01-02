@@ -28,8 +28,13 @@ progression. P. 46: the arcs with the tangents `1/(Lxx + Mx + N)` have the sum
 `page_50`), some of the series of pp. 43–45 (`page_44`, `page_45`), and the misprint of p. 44: the
 page has `1/174` where the general term `1/(5xx − x − 1)` gives `1/173` (`misprint_44`).
 
-**Limits.** The general theorem on continued fractions (§§ 15–18), the series for `√3` (§ 20) and
-the last sections are not formalised.
+From the fractions of `√3` (§ 20, pp. 50–51): the series of arcs with the tangents
+`1/(2·1²)`, `1/(2·3²)`, `1/(2·11²)`, … for `π/6` (`page_51_doubled`) and `1/4`, `1/64`, `1/900`, …
+for `π/12` (`page_51_twelfth`), and the numbers of the page, which confirm the two doubtful
+readings `659` and `900` (`page_51_numbers`).
+
+**Limits.** The general theorem on continued fractions (§§ 15–18), the alternating series of § 20
+for `π/6` (only its denominators are checked) and the last sections are not formalised.
 -/
 
 namespace Euler.E280
@@ -227,5 +232,155 @@ theorem page_50 : Tendsto (fun n ↦ ∑ i ∈ range n,
     exact div_le_self (norm_nonneg _) h1
   rw [← arctan_eq]
   exact ((continuous_arctan.tendsto _).comp hlim).congr fun n ↦ (hsum n).symm
+
+/-- The numbers `a + b√3` multiplied by `2 + √3`, as pairs: from `(1, 0)` the fractions
+`2/1, 7/4, 26/15, 97/56, …` of § 20, and from `(1, 1)` the others, `5/3, 19/11, 71/41, …`. -/
+def step3 (x : ℕ × ℕ) : ℕ × ℕ := (2 * x.fst + 3 * x.snd, x.fst + 2 * x.snd)
+
+/-- One step of the arcs: with `a² − 3b² = k`, the arc of the next fraction, taken as
+`A tang (b/a)`, exceeds that of `b/a` by `A tang (k/(2(a + b)²))`. -/
+theorem arctan_step {a b k : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hk : a ^ 2 - 3 * b ^ 2 = k)
+    (h : b / a * (k / (2 * (a + b) ^ 2)) < 1) :
+    arctan ((a + 2 * b) / (2 * a + 3 * b)) = arctan (b / a) + arctan (k / (2 * (a + b) ^ 2)) := by
+  rw [arctan_add h]
+  congr 1
+  have hs : 0 < a + b := by linarith
+  have hd : 1 - b / a * (k / (2 * (a + b) ^ 2)) ≠ 0 := by linarith
+  rw [div_eq_div_iff (by positivity) hd]
+  field_simp
+  rw [← hk]
+  ring
+
+theorem step3_iterate_fst_pos (x : ℕ × ℕ) (hx : 0 < x.fst) (n : ℕ) : 0 < (step3^[n] x).fst := by
+  induction n with
+  | zero => exact hx
+  | succ n ih => rw [Function.iterate_succ_apply']; simp only [step3]; lia
+
+theorem step3_iterate_fst_ge (x : ℕ × ℕ) (hx : 0 < x.fst) (n : ℕ) : n + 1 ≤ (step3^[n] x).fst := by
+  induction n with
+  | zero => exact hx
+  | succ n ih => rw [Function.iterate_succ_apply']; simp only [step3]; lia
+
+/-- `a² − 3b²` does not change from one fraction to the next. -/
+theorem step3_norm (x : ℕ × ℕ) (n : ℕ) :
+    ((step3^[n] x).fst : ℝ) ^ 2 - 3 * (step3^[n] x).snd ^ 2 = (x.fst : ℝ) ^ 2 - 3 * x.snd ^ 2 := by
+  induction n with
+  | zero => rfl
+  | succ n ih => rw [Function.iterate_succ_apply', ← ih]; simp only [step3]; push_cast; ring
+
+/-- `b/a` goes to `1/√3` along the fractions. -/
+theorem tendsto_step3 (x : ℕ × ℕ) (hx : 0 < x.fst) :
+    Tendsto (fun n ↦ ((step3^[n] x).snd : ℝ) / (step3^[n] x).fst) atTop (𝓝 (√(1 / 3))) := by
+  set k : ℝ := (x.fst : ℝ) ^ 2 - 3 * x.snd ^ 2
+  have hA : Tendsto (fun n ↦ ((step3^[n] x).fst : ℝ)) atTop atTop := by
+    refine tendsto_atTop_mono (fun n ↦ ?_) (tendsto_natCast_atTop_atTop.comp
+      (tendsto_add_atTop_nat 1))
+    simp only [Function.comp]
+    exact_mod_cast step3_iterate_fst_ge x hx n
+  have hsq : Tendsto (fun n ↦ 1 / 3 - k / 3 * (((step3^[n] x).fst : ℝ) ^ 2)⁻¹) atTop
+      (𝓝 (1 / 3 - k / 3 * 0)) :=
+    tendsto_const_nhds.sub ((tendsto_inv_atTop_zero.comp
+      ((tendsto_pow_atTop (by norm_num : (2 : ℕ) ≠ 0)).comp hA)).const_mul _)
+  rw [mul_zero, sub_zero] at hsq
+  refine ((continuous_sqrt.tendsto _).comp hsq).congr fun n ↦ ?_
+  simp only [Function.comp]
+  have ha : (0 : ℝ) < (step3^[n] x).fst := by exact_mod_cast step3_iterate_fst_pos x hx n
+  have hn := step3_norm x n
+  rw [← sqrt_sq (div_nonneg (Nat.cast_nonneg _) ha.le)]
+  congr 1
+  field_simp
+  linear_combination hn
+
+/-- **§ 20, p. 51**: `A tang. 1/√3 = π/6` is the sum of the arcs with the tangents
+`1/(2·1²)`, `1/(2·3²)`, `1/(2·11²)`, `1/(2·41²)`, `1/(2·153²)`, …, the roots being the sums
+`a + b` of the fractions `1/0, 2/1, 7/4, 26/15, …` written `a/b`. -/
+@[euler "E280, 51"]
+theorem page_51_doubled : Tendsto (fun n ↦ ∑ i ∈ range n,
+    arctan (1 / (2 * (((step3^[i] (1, 0)).fst + (step3^[i] (1, 0)).snd : ℕ) : ℝ) ^ 2)))
+      atTop (𝓝 (π / 6)) := by
+  have hsum (n : ℕ) : ∑ i ∈ range n,
+      arctan (1 / (2 * (((step3^[i] (1, 0)).fst + (step3^[i] (1, 0)).snd : ℕ) : ℝ) ^ 2)) =
+        arctan (((step3^[n] (1, 0)).snd : ℝ) / (step3^[n] (1, 0)).fst) := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      rw [sum_range_succ, ih, Function.iterate_succ_apply']
+      have ha : (0 : ℝ) < (step3^[n] (1, 0)).fst := by
+        exact_mod_cast step3_iterate_fst_pos _ (by norm_num) n
+      have hb : (0 : ℝ) ≤ (step3^[n] (1, 0)).snd := Nat.cast_nonneg _
+      have hk := step3_norm (1, 0) n
+      norm_num at hk
+      have hba : ((step3^[n] (1, 0)).snd : ℝ) / (step3^[n] (1, 0)).fst ≤ 1 := by
+        rw [div_le_one ha]; nlinarith
+      have hs : (1 : ℝ) ≤ (step3^[n] (1, 0)).fst + (step3^[n] (1, 0)).snd := by
+        have h1 : ((n : ℝ) + 1) ≤ (step3^[n] (1, 0)).fst := by
+          exact_mod_cast step3_iterate_fst_ge (1, 0) (by norm_num) n
+        linarith [(n.cast_nonneg : (0 : ℝ) ≤ n)]
+      have h := arctan_step ha hb hk (by
+        have : 1 / (2 * (((step3^[n] (1, 0)).fst : ℝ) + (step3^[n] (1, 0)).snd) ^ 2) ≤ 1 / 2 := by
+          rw [div_le_div_iff₀ (by positivity) (by norm_num)]; nlinarith
+        nlinarith [div_nonneg hb ha.le])
+      simp only [step3]
+      push_cast at h ⊢
+      rw [h]
+  have h6 : arctan (√(1 / 3)) = π / 6 := by
+    rw [show √(1 / 3) = 1 / √3 by rw [sqrt_div zero_le_one, sqrt_one], ← tan_pi_div_six]
+    exact arctan_tan (by linarith [pi_pos]) (by linarith [pi_pos])
+  rw [← h6]
+  exact ((continuous_arctan.tendsto _).comp (tendsto_step3 (1, 0) (by norm_num))).congr
+    fun n ↦ (hsum n).symm
+
+/-- **§ 20, p. 51**: `π/12` is the sum of the arcs with the tangents `1/4`, `1/64`, `1/900`,
+`1/12544`, …, the roots `2, 8, 30, 112, …` being the sums `a + b` of the fractions
+`1/1, 5/3, 19/11, 71/41, …`. -/
+@[euler "E280, 51"]
+theorem page_51_twelfth : Tendsto (fun n ↦ ∑ i ∈ range n,
+    arctan (1 / (((step3^[i] (1, 1)).fst + (step3^[i] (1, 1)).snd : ℕ) : ℝ) ^ 2))
+      atTop (𝓝 (π / 12)) := by
+  have hsum (n : ℕ) : ∑ i ∈ range n,
+      arctan (1 / (((step3^[i] (1, 1)).fst + (step3^[i] (1, 1)).snd : ℕ) : ℝ) ^ 2) =
+        π / 4 - arctan (((step3^[n] (1, 1)).snd : ℝ) / (step3^[n] (1, 1)).fst) := by
+    induction n with
+    | zero => simp [arctan_one]
+    | succ n ih =>
+      rw [sum_range_succ, ih, Function.iterate_succ_apply']
+      have ha : (0 : ℝ) < (step3^[n] (1, 1)).fst := by
+        exact_mod_cast step3_iterate_fst_pos _ (by norm_num) n
+      have hb : (0 : ℝ) ≤ (step3^[n] (1, 1)).snd := Nat.cast_nonneg _
+      have hk := step3_norm (1, 1) n
+      norm_num at hk
+      have h := arctan_step ha hb hk (by
+        have : ((step3^[n] (1, 1)).snd : ℝ) / (step3^[n] (1, 1)).fst *
+            (-2 / (2 * (((step3^[n] (1, 1)).fst : ℝ) + (step3^[n] (1, 1)).snd) ^ 2)) ≤ 0 :=
+          mul_nonpos_of_nonneg_of_nonpos (div_nonneg hb ha.le)
+            (div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity))
+        linarith)
+      simp only [step3]
+      push_cast at h ⊢
+      rw [h, show (-2 : ℝ) / (2 * (((step3^[n] (1, 1)).fst : ℝ) + (step3^[n] (1, 1)).snd) ^ 2) =
+        -(1 / (((step3^[n] (1, 1)).fst : ℝ) + (step3^[n] (1, 1)).snd) ^ 2) by
+          rw [div_mul_eq_div_div, show (-2 : ℝ) / 2 = -1 by norm_num, neg_div], arctan_neg]
+      ring
+  have h6 : arctan (√(1 / 3)) = π / 6 := by
+    rw [show √(1 / 3) = 1 / √3 by rw [sqrt_div zero_le_one, sqrt_one], ← tan_pi_div_six]
+    exact arctan_tan (by linarith [pi_pos]) (by linarith [pi_pos])
+  have hl := ((continuous_arctan.tendsto _).comp (tendsto_step3 (1, 1) (by norm_num))).const_sub
+    (π / 4)
+  rw [h6, show π / 4 - π / 6 = π / 12 by ring] at hl
+  exact hl.congr fun n ↦ (hsum n).symm
+
+/-- **§ 20, pp. 50–51**: the numbers of the page. The denominators `1, 3, 13, 47, 177, 659` of the
+first series, `αγ + ββ'` of two neighbouring fractions of `√3`, confirm the doubtful `659`; the
+roots `2, 8, 30, 112, 418` give the doubtful `900`; and the roots `1, 3, 11, 41, 153`. -/
+@[euler "E280, 50"]
+theorem page_51_numbers :
+    let f : List (ℕ × ℕ) := [(1, 0), (1, 1), (2, 1), (5, 3), (7, 4), (19, 11), (26, 15)]
+    (List.zipWith (fun x y ↦ x.fst * y.fst + x.snd * y.snd) f f.tail) = [1, 3, 13, 47, 177, 659] ∧
+    (List.range 5).map (fun i ↦ (step3^[i] (1, 1)).fst + (step3^[i] (1, 1)).snd) =
+      [2, 8, 30, 112, 418] ∧ (List.range 4).map (fun i ↦
+        ((step3^[i] (1, 1)).fst + (step3^[i] (1, 1)).snd) ^ 2) = [4, 64, 900, 12544] ∧
+    (List.range 5).map (fun i ↦ (step3^[i] (1, 0)).fst + (step3^[i] (1, 0)).snd) =
+      [1, 3, 11, 41, 153] := by
+  decide +kernel
 
 end Euler.E280
