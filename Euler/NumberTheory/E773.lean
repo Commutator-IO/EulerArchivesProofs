@@ -11,7 +11,7 @@ import Euler.Attr
 @[expose] public section
 
 /-!
-# Euler, E773: `a²x² + b²y²` and `a²y² + b²x²` both squares (§§ 2, 19, 20)
+# Euler, E773: `a²x² + b²y²` and `a²y² + b²x²` both squares (§§ 2–28)
 
 Leonhard Euler, « Solutio problematis difficillimi, quo hae duae formulae: aaxx + bbyy &
 aayy + bbxx quadrata reddi debent », Mémoires de l'académie des sciences de St.-Pétersbourg 11
@@ -37,10 +37,17 @@ tables, all of whose columns are right (`table_10`, `table_12`).
 The third particular solution (`section_13`) and its table, with `2969`, `386` and `5426` for the
 printed `2919`, `368` and `6426` (`table_13`). The general method: the equation between `v` and `z`
 (`section_16`), the two steps that give new values (`rel_nextZ`, `rel_nextV`), the five primitive
-cases (`section_17`) and the chains of Cases I and II (`section_18`, `section_19`).
+cases (`section_17`) and the chains of Cases I–V (`section_18`, `section_19`, `section_21`,
+`section_22`, `section_23`). The numbers `p`, `q`, `r` of Cases III–V (`sections_21_to_23_pqr`;
+those of Case IV satisfy the equation with `n` negative) and their solutions, for every `t` and
+`u` (`sections_21_to_23`); the table of § 23, all right (`table_23`).
 
-**Limits.** The chains of Cases III–V (§§ 21–23), the examples for given squares `n`
-(§§ 24–28) and the harder problem of §§ 29–35 are left out.
+The examples for given squares: the table for `n = 4`, all right (`section_25`); the solution
+drawn from it, with the squares of `7226` and `1913` and `v − z` for the printed `z − v`
+(`section_26`); the five columns for `n = 1/4`, with `187` for the printed `87` and the sign of
+the last value of column III (`section_27`); and the factor `v − 1` for `n = 1` (`section_28`).
+
+**Limits.** The harder problem of §§ 29–35 is left out.
 -/
 
 namespace Euler.E773
@@ -319,6 +326,172 @@ theorem section_19 [CharZero K] {n : K} (hn : n ≠ 0) (h2 : n - 2 ≠ 0) (h8 : 
     ring
   rw [e3]
   field_simp
+  ring
+
+/-- **§ 21, p. 22**, Case III, from `z = 0`, `v = 1`: `z = 2`, `v = 3n/(n + 4)`,
+`z = 4(n − 2)/(n + 4)`, `v = (5nn − 24n + 16)/(nn + 12n − 16)`. -/
+@[euler "E773, 22"]
+theorem section_21 [CharZero K] {n : K} (h4 : n + 4 ≠ 0) (h16 : n ^ 2 + 12 * n - 16 ≠ 0) :
+    2 * 1 - 0 = (2 : K) ∧
+    2 * (2 + 2 * n) / (2 * 2 + n) - 1 = 3 * n / (n + 4) ∧
+    2 * (3 * n / (n + 4)) - 2 = 4 * (n - 2) / (n + 4) ∧
+    4 * (n - 2) / (n + 4) * (4 * (n - 2) / (n + 4) + 2 * n) / (2 * (4 * (n - 2) / (n + 4)) + n) -
+        3 * n / (n + 4) = (5 * n ^ 2 - 24 * n + 16) / (n ^ 2 + 12 * n - 16) := by
+  have h4' : 2 * 2 + n ≠ 0 := by rwa [show (2 : K) * 2 + n = n + 4 by ring]
+  have e : 2 * (4 * (n - 2) / (n + 4)) + n = (n ^ 2 + 12 * n - 16) / (n + 4) := by
+    field_simp; ring
+  refine ⟨by ring, ?_, by field_simp; ring, ?_⟩
+  · rw [show (2 : K) * 2 + n = n + 4 by ring]; field_simp; ring
+  · rw [e, eq_div_iff h16]
+    generalize hw : n ^ 2 + 12 * n - 16 = w at h16 ⊢
+    field_simp
+    rw [← hw]
+    ring
+
+/-- **§ 22, p. 23**, Case IV, from `z = 0`, `v = −1`: `z = −2`, `v = −3n/(n − 4)`,
+`z = −4(n + 2)/(n − 4)`, `v = −(5nn + 24n + 16)/(nn − 12n − 16)`. -/
+@[euler "E773, 23"]
+theorem section_22 [CharZero K] {n : K} (h4 : n - 4 ≠ 0) (h16 : n ^ 2 - 12 * n - 16 ≠ 0) :
+    2 * -1 - 0 = (-2 : K) ∧
+    -2 * (-2 + 2 * n) / (2 * -2 + n) - -1 = -(3 * n) / (n - 4) ∧
+    2 * (-(3 * n) / (n - 4)) - -2 = -(4 * (n + 2)) / (n - 4) ∧
+    -(4 * (n + 2)) / (n - 4) * (-(4 * (n + 2)) / (n - 4) + 2 * n) /
+        (2 * (-(4 * (n + 2)) / (n - 4)) + n) - -(3 * n) / (n - 4) =
+      -(5 * n ^ 2 + 24 * n + 16) / (n ^ 2 - 12 * n - 16) := by
+  have e : 2 * (-(4 * (n + 2)) / (n - 4)) + n = (n ^ 2 - 12 * n - 16) / (n - 4) := by
+    field_simp; ring
+  refine ⟨by ring, ?_, by field_simp; ring, ?_⟩
+  · rw [show (2 : K) * -2 + n = n - 4 by ring]; field_simp; ring
+  · rw [e, eq_div_iff h16]
+    generalize hw : n ^ 2 - 12 * n - 16 = w at h16 ⊢
+    field_simp
+    rw [← hw]
+    ring
+
+/-- **§ 23, p. 23**, Case V, from `v = ∞`, `z = −n/2`: `v = (4 − nn)/(3n)`, `z = (16 − nn)/(6n)`,
+`v = n(64 − nn)/(8(nn + 8))`. -/
+@[euler "E773, 23"]
+theorem section_23 [CharZero K] {n : K} (hn : n ≠ 0) (h8 : n ^ 2 + 8 ≠ 0) :
+    2 * ((4 - n ^ 2) / (3 * n)) - -(n / 2) = (16 - n ^ 2) / (6 * n) ∧
+    (16 - n ^ 2) / (6 * n) * ((16 - n ^ 2) / (6 * n) + 2 * n) / (2 * ((16 - n ^ 2) / (6 * n)) + n) -
+        (4 - n ^ 2) / (3 * n) = n * (64 - n ^ 2) / (8 * (n ^ 2 + 8)) := by
+  have e : 2 * ((16 - n ^ 2) / (6 * n)) + n = 2 * (n ^ 2 + 8) / (3 * n) := by
+    field_simp; ring
+  refine ⟨by field_simp; ring, ?_⟩
+  rw [e]
+  field_simp
+  ring
+
+/-- **§§ 21–23**: the numbers `p`, `q = s`, `r` of Cases III and V satisfy the equation of § 4,
+`pq(pp − qq)uu = rs(rr − ss)tt`; those of Case IV, `p = 3tt`, `q = s = tt + 8uu`, `r = tt − 4uu`,
+satisfy it with `−tt` for `tt`, as Case IV is Case III with `n` negative. -/
+@[euler "E773, 22"]
+theorem sections_21_to_23_pqr {R : Type*} [CommRing R] (t u : R) :
+    3 * t ^ 2 * (t ^ 2 - 8 * u ^ 2) * ((3 * t ^ 2) ^ 2 - (t ^ 2 - 8 * u ^ 2) ^ 2) * u ^ 2 =
+      (t ^ 2 + 4 * u ^ 2) * (t ^ 2 - 8 * u ^ 2) *
+        ((t ^ 2 + 4 * u ^ 2) ^ 2 - (t ^ 2 - 8 * u ^ 2) ^ 2) * t ^ 2 ∧
+    3 * t ^ 2 * (t ^ 2 + 8 * u ^ 2) * ((3 * t ^ 2) ^ 2 - (t ^ 2 + 8 * u ^ 2) ^ 2) * u ^ 2 =
+      -(t ^ 2 - 4 * u ^ 2) * (t ^ 2 + 8 * u ^ 2) *
+        ((t ^ 2 - 4 * u ^ 2) ^ 2 - (t ^ 2 + 8 * u ^ 2) ^ 2) * t ^ 2 ∧
+    (8 * u ^ 4 - 2 * t ^ 4) * (8 * u ^ 4 + t ^ 4) *
+        ((8 * u ^ 4 - 2 * t ^ 4) ^ 2 - (8 * u ^ 4 + t ^ 4) ^ 2) * u ^ 2 =
+      6 * t ^ 2 * u ^ 2 * (8 * u ^ 4 + t ^ 4) *
+        ((6 * t ^ 2 * u ^ 2) ^ 2 - (8 * u ^ 4 + t ^ 4) ^ 2) * t ^ 2 := by
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- **§§ 21–23**: the solutions of Cases III, IV and V, for every `t` and `u`:
+`a = t(tt − 2uu)`, `b = u(2tt − uu)`, `x = 2(tt + uu)`, `y = 3tu`; the same with `−uu` for `uu`;
+and `a = 4u(8u⁴ + t⁴)`, `b = t(16u⁴ − t⁴)`, `x = 6t³u`, `y = 8u⁴ − 2t⁴`. -/
+@[euler "E773, 23"]
+theorem sections_21_to_23 {R : Type*} [CommRing R] (t u : R) :
+    Solves (t * (t ^ 2 - 2 * u ^ 2)) (u * (2 * t ^ 2 - u ^ 2)) (2 * (t ^ 2 + u ^ 2)) (3 * t * u) ∧
+    Solves (t * (t ^ 2 + 2 * u ^ 2)) (u * (2 * t ^ 2 + u ^ 2)) (2 * (t ^ 2 - u ^ 2)) (3 * t * u) ∧
+    Solves (4 * u * (8 * u ^ 4 + t ^ 4)) (t * (16 * u ^ 4 - t ^ 4)) (6 * t ^ 3 * u)
+      (8 * u ^ 4 - 2 * t ^ 4) := by
+  refine ⟨⟨⟨t * (2 * t ^ 4 - 2 * t ^ 2 * u ^ 2 + 5 * u ^ 4), by ring⟩,
+      ⟨u * (5 * t ^ 4 - 2 * t ^ 2 * u ^ 2 + 2 * u ^ 4), by ring⟩⟩,
+    ⟨⟨t * (2 * t ^ 4 + 2 * t ^ 2 * u ^ 2 + 5 * u ^ 4), by ring⟩,
+      ⟨u * (5 * t ^ 4 + 2 * t ^ 2 * u ^ 2 + 2 * u ^ 4), by ring⟩⟩,
+    ⟨⟨2 * t * (t ^ 8 + 52 * t ^ 4 * u ^ 4 + 64 * u ^ 8), by ring⟩,
+      ⟨2 * u * (5 * t ^ 8 - 16 * t ^ 4 * u ^ 4 + 128 * u ^ 8), by ring⟩⟩⟩
+
+/-- A column `t, u, a, b, x, y` of the table of § 23 agrees with Case V up to a factor and a sign:
+`a : b` and `x : y` are those of the formulas. -/
+def Column23 (c : List ℤ) : Bool :=
+  match c with
+  | [t, u, a, b, x, y] =>
+    (4 * u * (8 * u ^ 4 + t ^ 4) * b) ^ 2 == (t * (16 * u ^ 4 - t ^ 4) * a) ^ 2 &&
+      (6 * t ^ 3 * u * y) ^ 2 == ((8 * u ^ 4 - 2 * t ^ 4) * x) ^ 2
+  | _ => false
+
+/-- **§ 23, p. 24**: the seven columns of the table are right. -/
+@[euler "E773, 24"]
+theorem table_23 : [[1, 1, 12, 5, 1, 1], [2, 1, 1, 0, 2, 1], [3, 1, 4 * 89, 3 * 5 * 13, 81, 7 * 11],
+    [3, 2, 8 * 11 * 19, 3 * 7 * 25, 2 * 81, 17], [1, 3, 11 * 12 * 59, 5 * 7 * 37, 9, 17 * 19],
+    [1, 2, 8 * 43, 5 * 17, 2, 21], [2, 3, 3 * 83, 2 * 5 * 8, 3 * 6, 7 * 11]].all Column23 := by
+  decide +kernel
+
+/-! ### Examples for given squares `n` (§§ 24–28) -/
+
+/-- The chain of § 16 from `(v, z)`: `z′ = 2v − z`, then `v′ = z′(z′ + 2n)/(2z′ + n) − v`, and
+so on, `k` times. -/
+def steps (n : ℚ) : ℕ → ℚ → ℚ → List ℚ
+  | 0, _, _ => []
+  | k + 1, v, z =>
+    let z' := 2 * v - z
+    let v' := z' * (z' + 2 * n) / (2 * z' + n) - v
+    z' :: v' :: steps n k v' z'
+
+/-- The same, beginning with `v′`. -/
+def stepsV (n : ℚ) : ℕ → ℚ → ℚ → List ℚ
+  | 0, _, _ => []
+  | k + 1, v, z =>
+    let v' := z * (z + 2 * n) / (2 * z + n) - v
+    let z' := 2 * v' - z
+    v' :: z' :: stepsV n k v' z'
+
+/-- **§ 25, pp. 24–25**: for `n = 4`, from `v = ∞`, `z = −2` and `v = −1`, the table of values,
+all right. -/
+@[euler "E773, 25"]
+theorem section_25 : steps 4 12 (-1) (-2) = [0, 1, 2, 3 / 2, 1, 0, -1, -7 / 2, -6, 5, 16, 17 / 3,
+    -14 / 3, -11 / 4, -5 / 6, 4 / 21, 17 / 14, 31 / 20, 66 / 35, 101 / 119, -16 / 85, -69 / 55,
+    -434 / 187, 741 / 34] := by
+  decide +kernel
+
+/-- **§ 26, pp. 25–26**: from `v = 4/21`, `z = −5/6`, `v − z = 43/42` (printed `z − v`), so
+`p = 8`, `q = s = 43`, `r = 42`; then `a : b = 4rs : (pp − qq)` is `8·43 : 5·17` up to the sign,
+`x : y = 2rs : pq = 21 : 2`, and the two forms are the squares of `7226` and `1913`. -/
+@[euler "E773, 25"]
+theorem section_26 :
+    (4 / 21 : ℚ) - -5 / 6 = 43 / 42 ∧ (-5 / 6 : ℚ) - 4 / 21 ≠ 43 / 42 ∧
+    (4 * 42 * 43 : ℚ) / (8 ^ 2 - 43 ^ 2) = -(8 * 43) / (5 * 17) ∧
+    (2 * 42 * 43 : ℚ) / (8 * 43) = 21 / 2 ∧
+    (8 * 43 : ℤ) ^ 2 * 21 ^ 2 + (5 * 17) ^ 2 * 2 ^ 2 = 7226 ^ 2 ∧
+    (8 * 43 : ℤ) ^ 2 * 2 ^ 2 + (5 * 17) ^ 2 * 21 ^ 2 = 1913 ^ 2 ∧
+    (7226 : ℤ) = 2 * (43 ^ 2 + 42 ^ 2) := by
+  norm_num
+
+/-- **§ 27, p. 26**: for `n = 1/4`, the five columns. Column II ends with `187/(7·31)`, printed
+`87/(7·31)`; column III with `−6969/(16·43)`, printed without the sign. -/
+@[euler "E773, 26"]
+theorem section_27 :
+    stepsV (1 / 4) 2 0 1 = [2 / 3, 1 / 3, -4 / 11, -35 / 33] ∧
+    stepsV (1 / 4) 2 0 (-1) = [-2 / 7, 3 / 7, 20 / 31, 187 / (7 * 31)] ∧
+    (steps (1 / 4) 2 (21 / 4) (-1 / 8)).take 3 = [85 / 8, 341 / (32 * 43), -6969 / (16 * 43)] ∧
+    steps (1 / 4) 2 1 0 = [2, 3 / 17, -28 / 17, -55 / 69] ∧
+    steps (1 / 4) 2 (-1) 0 = [-2, 1 / 5, 12 / 5, 119 / 101] ∧
+    (4 - (1 / 4 : ℚ) ^ 2) / (3 * (1 / 4)) = 21 / 4 := by
+  refine ⟨by decide +kernel, by decide +kernel, by decide +kernel, by decide +kernel,
+    by decide +kernel, by norm_num⟩
+
+/-- **§ 28, pp. 26–27**: for `n = 1` the equation has the factor `v − 1`, so with `v = 1` any `z`
+will do. -/
+@[euler "E773, 27"]
+theorem section_28 (v z : K) :
+    (1 + 2 * z) * v ^ 2 - z * (2 + z) * v + z ^ 2 - 1 = (v - 1) * ((1 + 2 * z) * v - z ^ 2 + 1) ∧
+      Rel 1 1 z := by
+  refine ⟨by ring, ?_⟩
+  unfold Rel
   ring
 
 end General
