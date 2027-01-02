@@ -43,9 +43,10 @@ and of `aa − Nbb` for the eighteen `N` of Theorems 42–59 (`theorem_42` … `
 excluded forms of Theorems 30, 33 and 36. The converse halves of Theorems 41–59 are proved too:
 every number not `4m + 2` is a difference of two squares (`theorem_41`), every prime `8m ± 1` is
 `aa − 2bb` (`theorem_42_form`), every prime `12m ± 1` is `aa − 3bb` or `3aa − bb`
-(`theorem_43_form`), and every prime of the forms of Theorems 44–59 divides some `aa − N`
-(`converse_44` … `converse_59`). Every table is right, the `1` of Theorem 39 that the scan leaves
-doubtful included; the misprinted moduli `66`, `34` and `201` are read as `56`, `84` and `210`.
+(`theorem_43_form`), in infinitely many ways (`theorem_42_infinite`, `theorem_43_infinite`), and
+every prime of the forms of Theorems 44–59 divides some `aa − N` (`converse_44` … `converse_59`).
+Every table is right, the `1` of Theorem 39 that the scan leaves doubtful included; the misprinted
+moduli `66`, `34` and `201` are read as `56`, `84` and `210`.
 
 **The other converse theorems (17, 20, 23, 26, 29, 32, 35).** They follow from Lagrange's reduction:
 every value of a positive form of discriminant `D < 0` is a value of a reduced form `|b| ≤ a ≤ c`
@@ -70,9 +71,8 @@ or `4n + 2` (`consectarium_12`), for any `c`. As for `never_square`: here
 `m + n` (`first_column`).
 
 **Limits.** The Annotationes 2–16 themselves (the counts of Annotatio 6, the table of Annotatio 9)
-are not treated, nor that the primes of Theorems 42 and 43 have infinitely many such forms. The
-proof rests on the law of quadratic reciprocity, first proved by Gauss, in the form Mathlib gives it
-for Jacobi's symbol.
+are not treated. The proof rests on the law of quadratic reciprocity, first proved by Gauss, in the
+form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -1754,5 +1754,55 @@ theorem consectarium_12 {a b : ℕ} (ha : a % 2 = 1) (hb : b % 4 = 1 ∨ b % 4 =
   have := jacobi_of_sq hd hz
   rw [jacobi_12 ha hb] at this
   norm_num at this
+
+/-- **Theorem 42, p. 169**, « infinitis modis »: a prime `8m ± 1` is `aa − 2bb` with `a` as large as
+one likes, by `(a, b) ↦ (3a + 4b, 2a + 3b)`. -/
+@[euler "E164, 169"]
+theorem theorem_42_infinite {p : ℕ} (hp : p.Prime) (h : p % 8 = 1 ∨ p % 8 = 7) (n : ℕ) :
+    ∃ a b : ℤ, n ≤ a ∧ 0 ≤ b ∧ a ^ 2 - 2 * b ^ 2 = p := by
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  induction n with
+  | zero =>
+    obtain ⟨a, b, hab⟩ := theorem_42_form hp h
+    exact ⟨|a|, |b|, by simp, abs_nonneg b, by rw [sq_abs, sq_abs]; exact hab⟩
+  | succ n ih =>
+    obtain ⟨a, b, ha, hb, hab⟩ := ih
+    have ha1 : 1 ≤ a := by
+      by_contra hc; push Not at hc
+      have : a = 0 := by omega
+      subst this; nlinarith [sq_nonneg b]
+    exact ⟨3 * a + 4 * b, 2 * a + 3 * b, by push_cast; linarith, by linarith,
+      by linear_combination hab⟩
+
+/-- **Theorem 43, p. 169**, « infinitis modis »: a prime `12m ± 1` is `aa − 3bb` or `3aa − bb`
+with `a` as large as one likes, by `(a, b) ↦ (2a + 3b, a + 2b)` or `(2a + b, 3a + 2b)`. -/
+@[euler "E164, 169"]
+theorem theorem_43_infinite {p : ℕ} (hp : p.Prime) (h : p % 12 = 1 ∨ p % 12 = 11) (n : ℕ) :
+    (∃ a b : ℤ, n ≤ a ∧ 0 ≤ b ∧ a ^ 2 - 3 * b ^ 2 = p) ∨
+      ∃ a b : ℤ, n ≤ a ∧ 0 ≤ b ∧ 3 * a ^ 2 - b ^ 2 = p := by
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  rcases theorem_43_form hp h with ⟨a₀, b₀, h₀⟩ | ⟨a₀, b₀, h₀⟩
+  · left
+    induction n with
+    | zero => exact ⟨|a₀|, |b₀|, by simp, abs_nonneg _, by rw [sq_abs, sq_abs]; exact h₀⟩
+    | succ n ih =>
+      obtain ⟨a, b, ha, hb, hab⟩ := ih
+      have ha1 : 1 ≤ a := by
+        by_contra hc; push Not at hc
+        have : a = 0 := by omega
+        subst this; nlinarith [sq_nonneg b]
+      exact ⟨2 * a + 3 * b, a + 2 * b, by push_cast; linarith, by linarith,
+        by linear_combination hab⟩
+  · right
+    induction n with
+    | zero => exact ⟨|a₀|, |b₀|, by simp, abs_nonneg _, by rw [sq_abs, sq_abs]; exact h₀⟩
+    | succ n ih =>
+      obtain ⟨a, b, ha, hb, hab⟩ := ih
+      have ha1 : 1 ≤ a := by
+        by_contra hc; push Not at hc
+        have : a = 0 := by omega
+        subst this; nlinarith [sq_nonneg b]
+      exact ⟨2 * a + b, 3 * a + 2 * b, by push_cast; linarith, by linarith,
+        by linear_combination hab⟩
 
 end Euler.E164
