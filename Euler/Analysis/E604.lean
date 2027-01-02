@@ -55,15 +55,30 @@ and not only in some other variable, is Euler's own condition (§§ 21, 27, 32).
 * `change_algebraic`: so `change` sends algebraic solutions for `λ` to algebraic solutions for `μ`;
   and `third_algebraic_mem_first`: for every rational `λ ≠ 0`, an algebraic solution of § 35 comes
   from § 23 with an algebraic odd `V`, through `q = subst λ 1 u`, as E173 says (§ 7, p. 58: the
-  curves for a fractional exponent are « in fact contained » in the first form).
+  curves for a fractional exponent are « in fact contained » in the first form);
+* `IsAlgFun.of_hasDerivAt`: on an open set, the derivative of an algebraic function is algebraic.
+  A relation `Q(q, f) = 0` of least degree in `f` is squarefree over `ℝ(q)`, hence prime to
+  `∂Q/∂f`; clearing denominators in a Bézout relation gives `A Q + B ∂Q/∂f = d(q)` with `d ≠ 0`,
+  and the derivative of the relation then gives `d(q) f' = -B ∂Q/∂q`, which is algebraic
+  (`isAlgFun_evalAt`). No analyticity is needed;
+* `third_algebraic_iff`: for every rational `λ ≠ 0`, the algebraic solutions for the slope
+  `((1 + q)/(1 - q))^λ` are exactly the curves of § 35 with an algebraic odd `S`. One way, `S` is
+  the odd part of `(x - y ((1 - q)/(1 + q))^λ)/λ` (`third_odd_part_eq`), and the power is
+  algebraic (`isAlgFun_slopePow`); the other way, which is Euler's « hae formulae semper praebebunt
+  trajectoriam reciprocam algebraicam » once `S` is taken algebraic, uses that `dS/dq` and
+  `ddS/dq²` are algebraic;
+* `third_algebraic_mem_first_in_q`: the same containment as `third_algebraic_mem_first`, written
+  in `q` itself: `x(q)` and `y(q)` are the formulas of § 23 taken at `u = subst 1 λ q`, and `u`,
+  `V(u)`, `dV/du`, `ddV/du²` are all algebraic functions of `q`.
 
 **Limits.** Algebraic means here that a nonzero polynomial relation `P(q, f(q)) = 0` holds on the
 whole interval (`IsAlgFun`), and the change of variable is treated on `(-1, 1)`, where the powers
-are real. The function `V` of `third_algebraic_mem_first` is algebraic in the new variable `u`,
-which is tied to `q` by an algebraic, in general not rational, relation; only in the example of
-§ 30 is it made explicit. No algebraic form of `third_iff` itself (an algebraic `S` in § 35 for
-algebraic `x`, `y`) is stated. E173 (Opuscula 3, 1751), whose second general rule (§ 19,
-pp. 66–67) is the solution of § 35 doubled, asserts the containment without proof.
+are real. In `third_algebraic_mem_first_in_q` the function `V` is still a function of `u`: `x` and
+`y` are the formulas of § 23 in `u`, whose ingredients `u`, `V`, `dV/du`, `ddV/du²` are algebraic in
+`q`, but they are not the formulas of § 23 in `q` (the slope is `(1 + u)/(1 - u)`, not
+`(1 + q)/(1 - q)`); only in the example of § 30 is the relation between `u` and `q` rational. E173
+(Opuscula 3, 1751), whose second general rule (§ 19, pp. 66–67) is the solution of § 35 doubled,
+asserts the containment without proof.
 -/
 
 open Set Filter Topology Polynomial
@@ -862,5 +877,261 @@ theorem third_algebraic_mem_first {l : ℚ} (hl : l ≠ 0) {x y : ℝ → ℝ}
   obtain ⟨V, V₁, V₂, hV, hV3, hxV, hyV⟩ := first_algebraic isOpen_Ioo
     (fun q hq ↦ ⟨by linarith [hq.2], by linarith [hq.1]⟩) (by simp) h1 hx1 hy1
   exact ⟨V, V₁, V₂, hV, hV3, fun u hu ↦ ⟨hxV u hu, hyV u hu⟩⟩
+
+/-! ### Derivatives of algebraic functions are algebraic -/
+
+/-- The value at `q` of a polynomial in `q` and `f q`. -/
+noncomputable def evalAt (f : ℝ → ℝ) (q : ℝ) : ℝ[X][X] →+* ℝ :=
+  eval₂RingHom (evalRingHom q) (f q)
+
+theorem evalAt_eq (f : ℝ → ℝ) (q : ℝ) (P : ℝ[X][X]) :
+    (P.map (evalRingHom q)).eval (f q) = evalAt f q P := by
+  rw [eval_map]; rfl
+
+theorem IsAlgFun.congr {U : Set ℝ} {f g : ℝ → ℝ} (hf : IsAlgFun U f) (h : ∀ q ∈ U, f q = g q) :
+    IsAlgFun U g := by
+  obtain ⟨P, h0, hP⟩ := hf
+  exact ⟨P, h0, fun q hq ↦ by rw [← h q hq]; exact hP q hq⟩
+
+theorem IsAlgFun.mono {U V : Set ℝ} {f : ℝ → ℝ} (hf : IsAlgFun U f) (h : V ⊆ U) :
+    IsAlgFun V f := by
+  obtain ⟨P, h0, hP⟩ := hf
+  exact ⟨P, h0, fun q hq ↦ hP q (h hq)⟩
+
+theorem IsAlgFun.pow {U : Set ℝ} {f : ℝ → ℝ} (hf : IsAlgFun U f) (n : ℕ) :
+    IsAlgFun U fun q ↦ f q ^ n := by
+  induction n with
+  | zero => simpa using isAlgFun_poly U 1
+  | succ n ih => simpa [pow_succ] using ih.mul hf
+
+/-- A polynomial in `q` and an algebraic function of `q` is an algebraic function of `q`. -/
+theorem isAlgFun_evalAt {U : Set ℝ} {f : ℝ → ℝ} (hf : IsAlgFun U f) (G : ℝ[X][X]) :
+    IsAlgFun U fun q ↦ evalAt f q G := by
+  induction G using Polynomial.induction_on' with
+  | add p r hp hr => simpa using hp.add hr
+  | monomial n a =>
+    simpa [evalAt] using (isAlgFun_poly U a).mul (hf.pow n)
+
+theorem hasDerivAt_evalAt (G : ℝ[X][X]) : ∃ Gx : ℝ[X][X], ∀ (f : ℝ → ℝ) (f₁ q : ℝ),
+    HasDerivAt f f₁ q → HasDerivAt (fun t ↦ evalAt f t G)
+      (evalAt f q Gx + evalAt f q (derivative G) * f₁) q := by
+  induction G using Polynomial.induction_on' with
+  | add p r hp hr =>
+    obtain ⟨Px, hP⟩ := hp
+    obtain ⟨Rx, hR⟩ := hr
+    refine ⟨Px + Rx, fun f f₁ q h ↦ ?_⟩
+    have := (hP f f₁ q h).add (hR f f₁ q h)
+    simp only [map_add]
+    convert this using 1; ring
+  | monomial n a =>
+    refine ⟨monomial n (derivative a), fun f f₁ q h ↦ ?_⟩
+    have := (Polynomial.hasDerivAt a q).mul (h.pow n)
+    simp only [E604.evalAt, coe_eval₂RingHom, eval₂_monomial, coe_evalRingHom,
+      derivative_monomial, eval_mul, eval_natCast, Pi.pow_apply] at this ⊢
+    exact this.congr_deriv (by ring)
+
+/-- **Derivatives of algebraic functions are algebraic.** If `f` is an algebraic function of `q` on
+an open set `U`, with derivative `f₁` there, then `f₁` is an algebraic function of `q` on `U`.
+A relation `Q(q, f) = 0` of least degree in `f` is squarefree over `ℝ(q)`, hence prime to its
+derivative `∂Q/∂f`; a Bézout relation `A Q + B ∂Q/∂f = d(q)` and the derivative
+`∂Q/∂q + ∂Q/∂f f₁ = 0` of the relation give `d(q) f₁ = -B ∂Q/∂q`. -/
+theorem IsAlgFun.of_hasDerivAt {U : Set ℝ} (hU : IsOpen U) {f f₁ : ℝ → ℝ} (hf : IsAlgFun U f)
+    (hd : ∀ q ∈ U, HasDerivAt f (f₁ q) q) : IsAlgFun U f₁ := by
+  have hex : ∃ n, ∃ Q : ℝ[X][X], Q ≠ 0 ∧ Q.natDegree = n ∧ ∀ q ∈ U, evalAt f q Q = 0 := by
+    obtain ⟨P, h0, hP⟩ := hf
+    exact ⟨_, P, h0, rfl, fun q hq ↦ by rw [← evalAt_eq]; exact hP q hq⟩
+  classical
+  obtain ⟨Q, hQ0, hQn, hQ⟩ := Nat.find_spec hex
+  let K := FractionRing ℝ[X]
+  let ι := algebraMap ℝ[X] K
+  have hι : Function.Injective ι := IsFractionRing.injective ℝ[X] K
+  have hmi : Function.Injective (Polynomial.map (R := ℝ[X]) ι) := map_injective ι hι
+  -- clearing denominators
+  have clear (G : K[X]) : ∃ b : ℝ[X], b ≠ 0 ∧ ∃ G' : ℝ[X][X], G'.map ι = C (ι b) * G := by
+    obtain ⟨b, hb, e⟩ := IsLocalization.integerNormalization_spec (nonZeroDivisors ℝ[X]) G
+    exact ⟨b, nonZeroDivisors.ne_zero hb, _,
+      e.trans (by rw [Algebra.smul_def, Polynomial.algebraMap_apply])⟩
+  have hιne {b : ℝ[X]} (hb : b ≠ 0) : ι b ≠ 0 := (map_ne_zero_iff ι hι).2 hb
+  -- the relation of least degree is squarefree over `ℝ(q)`
+  have hsq : Squarefree (Q.map ι) := by
+    rintro G ⟨H, hGH⟩
+    have hg0 : Q.map ι ≠ 0 := (Polynomial.map_ne_zero_iff hι).2 hQ0
+    have hG0 : G ≠ 0 := by rintro rfl; simp at hGH; exact hg0 hGH
+    have hH0 : H ≠ 0 := by rintro rfl; simp at hGH; exact hg0 hGH
+    rw [Polynomial.isUnit_iff_degree_eq_zero]
+    by_contra hG
+    have hGd : 0 < G.natDegree := by
+      rw [Polynomial.natDegree_pos_iff_degree_pos]
+      exact lt_of_le_of_ne (zero_le_degree_iff.2 hG0) (Ne.symm hG)
+    obtain ⟨b, hb, G', hG'⟩ := clear G
+    obtain ⟨c, hc, H', hH'⟩ := clear H
+    have e1 : G' * G' * H' = C (b * b * c) * Q := hmi (by
+      simp only [Polynomial.map_mul, hG', hH', Polynomial.map_C, map_mul, hGH]; ring)
+    have e2 : (G' * H').map ι = C (ι b * ι c) * (G * H) := by
+      simp only [Polynomial.map_mul, hG', hH', C_mul]; ring
+    have h0 : G' * H' ≠ 0 := by
+      intro h
+      rw [h, Polynomial.map_zero] at e2
+      exact mul_ne_zero (C_ne_zero.2 (mul_ne_zero (hιne hb) (hιne hc))) (mul_ne_zero hG0 hH0)
+        e2.symm
+    have hdeg : (G' * H').natDegree = G.natDegree + H.natDegree := by
+      rw [← natDegree_map_eq_of_injective hι, e2, natDegree_C_mul
+        (mul_ne_zero (hιne hb) (hιne hc)), natDegree_mul hG0 hH0]
+    have hdegQ : Q.natDegree = G.natDegree + G.natDegree + H.natDegree := by
+      rw [← natDegree_map_eq_of_injective hι, hGH, natDegree_mul (mul_ne_zero hG0 hG0) hH0,
+        natDegree_mul hG0 hG0]
+    have hv : ∀ q ∈ U, evalAt f q (G' * H') = 0 := by
+      intro q hq
+      have := congrArg (evalAt f q) e1
+      rw [map_mul, map_mul (evalAt f q) (C _), hQ q hq, mul_zero, map_mul] at this
+      rw [map_mul]
+      rcases mul_eq_zero.1 this with h | h
+      · exact mul_eq_zero_of_left (mul_self_eq_zero.1 h) _
+      · exact mul_eq_zero_of_right _ h
+    have := Nat.find_min' hex ⟨_, h0, rfl, hv⟩
+    rw [hdeg, ← hQn, hdegQ] at this
+    omega
+  -- a Bézout relation with the derivative in `f`
+  obtain ⟨a, b, hab⟩ : IsCoprime (Q.map ι) (derivative (Q.map ι)) :=
+    PerfectField.separable_iff_squarefree.2 hsq
+  obtain ⟨α, hα, a', ha'⟩ := clear a
+  obtain ⟨β, hβ, b', hb'⟩ := clear b
+  rw [derivative_map] at hab
+  have hB : C β * a' * Q + C α * b' * derivative Q = C (α * β) := hmi (by
+    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, ha', hb',
+      map_mul]
+    linear_combination C (ι α) * C (ι β) * hab)
+  obtain ⟨Qx, hQx⟩ := hasDerivAt_evalAt Q
+  -- `d(q) f₁ = -B ∂Q/∂q`
+  have key : ∀ q ∈ U, (α * β).eval q * f₁ q = evalAt f q (-(C α * b' * Qx)) := by
+    intro q hq
+    have h1 : HasDerivAt (fun t ↦ evalAt f t Q) 0 q :=
+      (hasDerivAt_const q (0 : ℝ)).congr_of_eventuallyEq
+        (by filter_upwards [hU.mem_nhds hq] with t ht using hQ t ht)
+    have h2 := (hQx f (f₁ q) q (hd q hq)).unique h1
+    have h3 := congrArg (evalAt f q) hB
+    simp only [map_add, map_mul, hQ q hq, mul_zero, zero_add, map_neg] at h3 ⊢
+    have h5 (γ : ℝ[X]) : evalAt f q (C γ) = γ.eval q := by simp [evalAt]
+    rw [h5, h5] at h3
+    rw [eval_mul, ← h3, h5]
+    linear_combination α.eval q * evalAt f q b' * h2
+  obtain ⟨H, hH0, hH⟩ := isAlgFun_evalAt hf (-(C α * b' * Qx))
+  refine ⟨H.comp (C (α * β) * X), ?_, fun q hq ↦ ?_⟩
+  · rw [Ne, comp_eq_zero_iff]
+    rintro (h | ⟨-, h⟩)
+    · exact hH0 h
+    · have := congrArg (fun p : ℝ[X][X] ↦ p.coeff 1) h
+      simp [coeff_C] at this
+      exact this.elim (by simpa using hα) (by simpa using hβ)
+  · rw [Polynomial.map_comp, eval_comp]
+    simp only [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X, eval_mul, eval_C, eval_X,
+      coe_evalRingHom]
+    rw [← eval_mul, key q hq]
+    exact hH q hq
+
+/-! ### The algebraic form of § 35 -/
+
+/-- The slope `(1 + q)/(1 - q)` is an algebraic function of `q`. -/
+theorem isAlgFun_slope : IsAlgFun (Ioo (-1) 1) slope := by
+  refine ⟨C (1 - X) * X - C (1 + X), fun h ↦ ?_, fun q hq ↦ ?_⟩
+  · have := congrArg (fun p : ℝ[X][X] ↦ (p.coeff 0).coeff 0) h
+    simp at this
+  · have : 1 - q ≠ 0 := by linarith [hq.2]
+    simp [slope]
+    field_simp
+    ring
+
+/-- For a rational `λ`, the slope `((1 + q)/(1 - q))^λ` is an algebraic function of `q`. -/
+theorem isAlgFun_slopePow (r : ℚ) : IsAlgFun (Ioo (-1) 1) (slopePow r) :=
+  (subst_isAlgFun (l := 1) (m := r) ⟨r, by simp⟩ isAlgFun_slope).congr fun u hu ↦ by
+    rw [Function.comp_apply, slope_subst 1 r hu, div_one]
+
+/-- The function `S` of § 35 is determined by the coordinates: it is the odd part of the function
+`T = (x - y ((1 - q)/(1 + q))^λ)/λ` of § 33. -/
+theorem third_odd_part_eq {l : ℝ} (hl : l ≠ 0) {U : Set ℝ} (hU : IsOpen U) (hs : ∀ q ∈ U, -q ∈ U)
+    (hI : U ⊆ Ioo (-1) 1) {x y S S₁ S₂ : ℝ → ℝ} (hS : IsOdd3 U S S₁ S₂)
+    (hx : ∀ q ∈ U, x q = thirdX l S S₁ S₂ q) (hy : ∀ q ∈ U, y q = thirdY l S₁ S₂ q) :
+    ∀ q ∈ U, S q = (tt l x y q - tt l x y (-q)) / 2 := by
+  have ht : ∀ q ∈ U, tt l x y q = S q - S₁ q * (1 - q * q) / (2 * l) := by
+    intro q hq
+    have hp := (slopePow_pos l (hI hq)).ne'
+    rw [tt, hx q hq, hy q hq, thirdX, thirdY]
+    generalize slopePow l q = p at *
+    field_simp
+    ring
+  intro q hq
+  rw [ht q hq, ht _ (hs q hq), hS.1 q hq, hS.neg₁ hU hs hq]
+  ring
+
+/-- **§ 35, on algebraic curves.** For a rational `λ ≠ 0`, the algebraic solutions for the slope
+`((1 + q)/(1 - q))^λ` are exactly the curves of § 35 with an algebraic odd function `S`. Euler:
+« provided that for `S` an odd function of `q` be taken, these formulas will always give an
+algebraic reciprocal trajectory »; this needs `S` algebraic, and then holds, the derivatives of `S`
+being algebraic (`IsAlgFun.of_hasDerivAt`). Conversely the `S` of an algebraic solution is
+algebraic, being the odd part of `(x - y ((1 - q)/(1 + q))^λ)/λ` (`third_odd_part_eq`). -/
+@[euler "E604, 23-24"]
+theorem third_algebraic_iff {l : ℚ} (hl : l ≠ 0) {U : Set ℝ} (hU : IsOpen U)
+    (hs : ∀ q ∈ U, -q ∈ U) (hI : U ⊆ Ioo (-1) 1) {x y : ℝ → ℝ} :
+    IsSolution (slopePow l) U x y ∧ IsAlgFun U x ∧ IsAlgFun U y ↔
+      ∃ S S₁ S₂, IsAlgFun U S ∧ IsOdd3 U S S₁ S₂ ∧
+        (∀ q ∈ U, x q = thirdX l S S₁ S₂ q) ∧ ∀ q ∈ U, y q = thirdY l S₁ S₂ q := by
+  have hl' : (l : ℝ) ≠ 0 := by exact_mod_cast hl
+  have hc (p : ℝ[X]) := isAlgFun_poly U p
+  have hp := (isAlgFun_slopePow l).mono hI
+  constructor
+  · rintro ⟨h, hx, hy⟩
+    obtain ⟨S, S₁, S₂, hS, hxS, hyS⟩ := (third_iff hl' hU hs hI).1 h
+    refine ⟨S, S₁, S₂, ?_, hS, hxS, hyS⟩
+    have hT : IsAlgFun U (tt l x y) := by
+      refine ((hx.add ((hc (C (-1))).mul (hy.mul ((isAlgFun_slopePow (-l)).mono hI)))).mul
+        (hc (C (l : ℝ)⁻¹))).congr fun q hq ↦ ?_
+      have hq' := slope_pos (hI hq)
+      simp only [tt, slopePow, eval_C, Rat.cast_neg, Real.rpow_neg hq'.le]
+      ring
+    refine ((hT.add ((hc (C (-1))).mul (hT.comp_neg hs))).mul (hc (C (1 / 2)))).congr
+      fun q hq ↦ ?_
+    rw [third_odd_part_eq hl' hU hs hI hS hxS hyS q hq]
+    simp only [eval_C]
+    ring
+  · rintro ⟨S, S₁, S₂, hSa, hS, hxS, hyS⟩
+    have h1 := hSa.of_hasDerivAt hU hS.2.1
+    have h2 := h1.of_hasDerivAt hU hS.2.2.1
+    refine ⟨(third_iff hl' hU hs hI).2 ⟨S, S₁, S₂, hS, hxS, hyS⟩, ?_, ?_⟩
+    · refine (((h2.mul (hc (-(1 - X * X) ^ 2 * C (4 * (l : ℝ))⁻¹))).add
+        (h1.mul (hc (X * (1 - X * X) * C (2 * (l : ℝ))⁻¹)))).add
+        (hSa.mul (hc (C (l : ℝ))))).congr fun q hq ↦ ?_
+      rw [hxS q hq, thirdX]
+      simp only [eval_mul, eval_neg, eval_pow, eval_sub, eval_one, eval_X, eval_C]
+      ring
+    · refine (hp.mul (((h2.mul (hc (-(1 - X * X) ^ 2 * C (4 * (l : ℝ))⁻¹))).add
+        (h1.mul (hc ((X + C (l : ℝ)) * (1 - X * X) * C (2 * (l : ℝ))⁻¹)))))).congr
+        fun q hq ↦ ?_
+      rw [hyS q hq, thirdY]
+      simp only [eval_mul, eval_neg, eval_pow, eval_sub, eval_add, eval_one, eval_X, eval_C]
+      ring
+
+/-- **The first solution contains the algebraic curves of § 35, in the variable `q` itself.** For
+a rational `λ ≠ 0`, an algebraic solution for the slope `((1 + q)/(1 - q))^λ` is given by the
+formulas of § 23 taken at `u = subst 1 λ q`, the inverse of the change of variable of
+`third_algebraic_mem_first`, where `u`, and `V`, `dV/du`, `ddV/du²` at `u`, are algebraic
+functions of `q`. -/
+@[euler "E604, 17", euler "E604, 22"]
+theorem third_algebraic_mem_first_in_q {l : ℚ} (hl : l ≠ 0) {x y : ℝ → ℝ}
+    (h : IsSolution (slopePow l) (Ioo (-1) 1) x y) (hx : IsAlgFun (Ioo (-1) 1) x)
+    (hy : IsAlgFun (Ioo (-1) 1) y) :
+    ∃ V V₁ V₂, IsOdd3 (Ioo (-1) 1) V V₁ V₂ ∧ IsAlgFun (Ioo (-1) 1) (subst 1 l) ∧
+      IsAlgFun (Ioo (-1) 1) (V ∘ subst 1 l) ∧ IsAlgFun (Ioo (-1) 1) (V₁ ∘ subst 1 l) ∧
+      IsAlgFun (Ioo (-1) 1) (V₂ ∘ subst 1 l) ∧ ∀ q ∈ Ioo (-1 : ℝ) 1,
+        x q = firstX V V₁ V₂ (subst 1 l q) ∧ y q = firstY V V₁ V₂ (subst 1 l q) := by
+  have hl' : (l : ℝ) ≠ 0 := by exact_mod_cast hl
+  obtain ⟨V, V₁, V₂, hV, hV3, hxy⟩ := third_algebraic_mem_first hl h hx hy
+  have hr : ∃ r : ℚ, (r : ℝ) = l / 1 := ⟨l, by simp⟩
+  have h1 := hV.of_hasDerivAt isOpen_Ioo hV3.2.1
+  have h2 := h1.of_hasDerivAt isOpen_Ioo hV3.2.2.1
+  refine ⟨V, V₁, V₂, hV3, subst_isAlgFun hr (isAlgFun_poly _ X) |>.congr fun q _ ↦ by simp,
+    subst_isAlgFun hr hV, subst_isAlgFun hr h1, subst_isAlgFun hr h2, fun q hq ↦ ?_⟩
+  have e := subst_subst hl' one_ne_zero hq
+  have := hxy _ (subst_mem 1 l hq)
+  rwa [e] at this
 
 end Euler.E604
