@@ -33,13 +33,20 @@ exactly the list of the odd residues `r` prime to `q` with `J(−q | r) = 1`. Th
 checked with the modulus `38` that the print gives (`theorem_27`). Theorem 2, that every prime
 `4m + 1` is a sum of two squares, is Mathlib's (`theorem_2`).
 
+**Theorems 28–59 (pp. 159–174).** The same rule, for `N` different from zero (`rule_prime`), gives
+the prime divisors of `aa + Nbb` for `N = 6, 10, 14, 15, 21, 35, 30` (`theorem_28` … `theorem_40`)
+and of `aa − Nbb` for the eighteen `N` of Theorems 42–59 (`theorem_42` … `theorem_59`); with the
+excluded forms of Theorems 30, 33 and 36. Every table is right, the `1` of Theorem 39 that the scan
+leaves doubtful included; the misprinted moduli `66`, `34` and `201` are read as `56`, `84` and
+`210`.
+
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The other converse theorems (5, 8, 11, 14, 17, 20, 23, 26: which primes are, or have a
-multiple that is, of the form `aa + qbb`), and Theorems 28 onwards, for composite `q` and for
-`aa − qbb`, are not proved. The proof rests on the law of quadratic reciprocity, first proved by
-Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The converse theorems (5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, and the second halves
+of 42–46: which primes are, or have a multiple that is, of a given form), and the forms `paa + qbb`
+other than `aa + Nbb`, are not proved. The proof rests on the law of quadratic reciprocity, first
+proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -337,5 +344,244 @@ theorem theorem_27 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
   have : d % (4 * 19) = d % 38 ∨ d % (4 * 19) = d % 38 + 38 := by omega
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hm h
   omega
+
+/-- The rule for the prime divisors, for any `N` different from zero. -/
+theorem rule_prime {N : ℤ} (hN : N ≠ 0) {S : List ℕ} (hS : Admits N S) {a b : ℤ}
+    (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime) (hd : (p : ℤ) ∣ a ^ 2 + N * b ^ 2) :
+    p = 2 ∨ p ∣ N.natAbs ∨ p % (4 * N.natAbs) ∈ S := by
+  by_cases h2 : p = 2
+  · exact Or.inl h2
+  by_cases hpN : p ∣ N.natAbs
+  · exact Or.inr (Or.inl hpN)
+  exact Or.inr (Or.inr (prime_divisor hS hN hp h2 (fun h ↦ hpN (Int.natCast_dvd.1 h)) hab hd))
+
+/-- **Theorem 28, p. 159**: the prime divisors of `aa + 6bb` are `2`, the divisors of `6` and the
+numbers `24m + α` for the `α` listed. -/
+@[euler "E164, 159"]
+theorem theorem_28 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (6 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 6 ∨ p % 24 ∈ [1, 7, 5, 11] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 30, p. 159**: no divisor of `aa + 6bb` is `24m − α` for the `α` of Theorem 28. -/
+@[euler "E164, 159"]
+theorem theorem_30 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
+    (hd : (d : ℤ) ∣ a ^ 2 + (6 : ℤ) * b ^ 2) :
+    d % 24 ∉ [23, 17, 19, 13] :=
+  no_divisor (N := 6) (by norm_num [Excludes]) hab hd
+
+/-- **Theorem 33, p. 160**: no divisor of `aa + 10bb` is `40m − α` for the `α` of Theorem 31. -/
+@[euler "E164, 160"]
+theorem theorem_33 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
+    (hd : (d : ℤ) ∣ a ^ 2 + (10 : ℤ) * b ^ 2) :
+    d % 40 ∉ [39, 31, 29, 21, 33, 17, 3, 27] :=
+  no_divisor (N := 10) (by norm_num [Excludes]) hab hd
+
+/-- **Theorem 36, p. 161**: no divisor of `aa + 14bb` is `56m − α` for the `α` of Theorem 34. -/
+@[euler "E164, 161"]
+theorem theorem_36 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
+    (hd : (d : ℤ) ∣ a ^ 2 + (14 : ℤ) * b ^ 2) :
+    d % 56 ∉ [55, 47, 31, 41, 33, 17, 53, 29, 37, 51, 11, 43] :=
+  no_divisor (N := 14) (by norm_num [Excludes]) hab hd
+
+/-- **Theorem 31, p. 159**: the prime divisors of `aa + 10bb` are `2`, the divisors of `10` and the
+numbers `40m + α` for the `α` listed. -/
+@[euler "E164, 159"]
+theorem theorem_31 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (10 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 10 ∨ p % 40 ∈ [1, 9, 11, 19, 7, 23, 37, 13] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 34, p. 160**: the prime divisors of `aa + 14bb` are `2`, the divisors of `14` and the
+numbers `56m + α` for the `α` listed. -/
+@[euler "E164, 160"]
+theorem theorem_34 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (14 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 14 ∨ p % 56 ∈ [1, 9, 25, 15, 23, 39, 3, 27, 19, 5, 45, 13] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 37, p. 161**: the prime divisors of `aa + 15bb` are `2`, the divisors of `15` and the
+numbers `60m + α` for the `α` listed. -/
+@[euler "E164, 161"]
+theorem theorem_37 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (15 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 15 ∨ p % 60 ∈ [1, 17, 19, 23, 31, 47, 49, 53] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 38, p. 161**: the prime divisors of `aa + 21bb` are `2`, the divisors of `21` and the
+numbers `84m + α` for the `α` listed. -/
+@[euler "E164, 161"]
+theorem theorem_38 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (21 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 21 ∨ p % 84 ∈ [1, 25, 37, 55, 31, 19, 5, 41, 17, 11, 23, 71] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 39, p. 162**: the prime divisors of `aa + 35bb` are `2`, the divisors of `35` and the
+numbers `140m + α` for the `α` listed. -/
+@[euler "E164, 162"]
+theorem theorem_39 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (35 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 35 ∨ p % 140 ∈ [1, 9, 81, 29, 121, 109, 11, 99, 51, 39, 71, 79, 3, 27, 103, 87, 83,
+        47, 33, 17, 13, 117, 73, 97] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 40, p. 162**: the prime divisors of `aa + 30bb` are `2`, the divisors of `30` and the
+numbers `120m + α` for the `α` listed. -/
+@[euler "E164, 162"]
+theorem theorem_40 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (30 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 30 ∨ p % 120 ∈ [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43, 79] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 42, p. 169**: the prime divisors of `aa − 2bb` are `2`, the divisors of `2` and the
+numbers `8m ± α` for the `α` listed. -/
+@[euler "E164, 169"]
+theorem theorem_42 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-2 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 2 ∨ p % 8 ∈ [1, 7] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 43, p. 169**: the prime divisors of `aa − 3bb` are `2`, the divisors of `3` and the
+numbers `12m ± α` for the `α` listed. -/
+@[euler "E164, 169"]
+theorem theorem_43 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-3 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 3 ∨ p % 12 ∈ [1, 11] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 44, p. 170**: the prime divisors of `aa − 5bb` are `2`, the divisors of `5` and the
+numbers `20m ± α` for the `α` listed. -/
+@[euler "E164, 170"]
+theorem theorem_44 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-5 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 5 ∨ p % 20 ∈ [1, 9, 11, 19] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 45, p. 170**: the prime divisors of `aa − 7bb` are `2`, the divisors of `7` and the
+numbers `28m ± α` for the `α` listed. -/
+@[euler "E164, 170"]
+theorem theorem_45 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-7 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 7 ∨ p % 28 ∈ [1, 3, 9, 19, 25, 27] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 46, p. 170**: the prime divisors of `aa − 11bb` are `2`, the divisors of `11` and the
+numbers `44m ± α` for the `α` listed. -/
+@[euler "E164, 170"]
+theorem theorem_46 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-11 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 11 ∨ p % 44 ∈ [1, 5, 7, 9, 19, 25, 35, 37, 39, 43] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 47, p. 170**: the prime divisors of `aa − 13bb` are `2`, the divisors of `13` and the
+numbers `52m ± α` for the `α` listed. -/
+@[euler "E164, 170"]
+theorem theorem_47 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-13 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 13 ∨ p % 52 ∈ [1, 3, 9, 17, 23, 25, 27, 29, 35, 43, 49, 51] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 48, p. 171**: the prime divisors of `aa − 17bb` are `2`, the divisors of `17` and the
+numbers `68m ± α` for the `α` listed. -/
+@[euler "E164, 171"]
+theorem theorem_48 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-17 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 17 ∨ p % 68 ∈ [1, 9, 13, 15, 19, 21, 25, 33, 35, 43, 47, 49, 53, 55, 59, 67] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 49, p. 171**: the prime divisors of `aa − 19bb` are `2`, the divisors of `19` and the
+numbers `76m ± α` for the `α` listed. -/
+@[euler "E164, 171"]
+theorem theorem_49 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-19 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 19 ∨ p % 76 ∈ [1, 3, 5, 9, 15, 17, 25, 27, 31, 45, 49, 51, 59, 61, 67, 71, 73,
+        75] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 50, p. 171**: the prime divisors of `aa − 6bb` are `2`, the divisors of `6` and the
+numbers `24m ± α` for the `α` listed. -/
+@[euler "E164, 171"]
+theorem theorem_50 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-6 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 6 ∨ p % 24 ∈ [1, 5, 19, 23] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 51, p. 171**: the prime divisors of `aa − 10bb` are `2`, the divisors of `10` and the
+numbers `40m ± α` for the `α` listed. -/
+@[euler "E164, 171"]
+theorem theorem_51 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-10 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 10 ∨ p % 40 ∈ [1, 3, 9, 13, 27, 31, 37, 39] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 52, p. 172**: the prime divisors of `aa − 14bb` are `2`, the divisors of `14` and the
+numbers `56m ± α` for the `α` listed. -/
+@[euler "E164, 172"]
+theorem theorem_52 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-14 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 14 ∨ p % 56 ∈ [1, 5, 9, 11, 13, 25, 31, 43, 45, 47, 51, 55] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 53, p. 172**: the prime divisors of `aa − 22bb` are `2`, the divisors of `22` and the
+numbers `88m ± α` for the `α` listed. -/
+@[euler "E164, 172"]
+theorem theorem_53 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-22 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 22 ∨ p % 88 ∈ [1, 3, 7, 9, 13, 21, 25, 27, 29, 39, 49, 59, 61, 63, 67, 75, 79, 81,
+        85, 87] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 54, p. 172**: the prime divisors of `aa − 15bb` are `2`, the divisors of `15` and the
+numbers `60m ± α` for the `α` listed. -/
+@[euler "E164, 172"]
+theorem theorem_54 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-15 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 15 ∨ p % 60 ∈ [1, 7, 11, 17, 43, 49, 53, 59] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 55, p. 172**: the prime divisors of `aa − 21bb` are `2`, the divisors of `21` and the
+numbers `84m ± α` for the `α` listed. -/
+@[euler "E164, 172"]
+theorem theorem_55 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-21 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 21 ∨ p % 84 ∈ [1, 5, 17, 25, 37, 41, 43, 47, 59, 67, 79, 83] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 56, p. 173**: the prime divisors of `aa − 33bb` are `2`, the divisors of `33` and the
+numbers `132m ± α` for the `α` listed. -/
+@[euler "E164, 173"]
+theorem theorem_56 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-33 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 33 ∨ p % 132 ∈ [1, 17, 25, 29, 31, 35, 37, 41, 49, 65, 67, 83, 91, 95, 97, 101, 103,
+        107, 115, 131] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 57, p. 173**: the prime divisors of `aa − 35bb` are `2`, the divisors of `35` and the
+numbers `140m ± α` for the `α` listed. -/
+@[euler "E164, 173"]
+theorem theorem_57 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-35 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 35 ∨ p % 140 ∈ [1, 9, 13, 17, 19, 23, 29, 31, 33, 43, 59, 67, 73, 81, 97, 107, 109,
+        111, 117, 121, 123, 127, 131, 139] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 58, p. 173**: the prime divisors of `aa − 30bb` are `2`, the divisors of `30` and the
+numbers `120m ± α` for the `α` listed. -/
+@[euler "E164, 173"]
+theorem theorem_58 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-30 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 30 ∨ p % 120 ∈ [1, 7, 13, 17, 19, 29, 37, 49, 71, 83, 91, 101, 103, 107, 113,
+        119] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-- **Theorem 59, p. 173**: the prime divisors of `aa − 105bb` are `2`, the divisors of `105` and
+the numbers `420m ± α` for the `α` listed. -/
+@[euler "E164, 173"]
+theorem theorem_59 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
+    (hd : (p : ℤ) ∣ a ^ 2 + (-105 : ℤ) * b ^ 2) :
+    p = 2 ∨ p ∣ 105 ∨ p % 420 ∈ [1, 13, 23, 41, 53, 59, 73, 79, 89, 97, 101, 103, 107, 109, 113,
+        121, 131, 137, 151, 157, 169, 187, 197, 209, 211, 223, 233, 251, 263, 269, 283, 289, 299,
+        307, 311, 313, 317, 319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419] :=
+  rule_prime (by norm_num) (by admits) hab p hp hd
 
 end Euler.E164
