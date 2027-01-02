@@ -27,10 +27,15 @@ Euler sums this by the differences.
 for `x` from `0` to `1`, the end included, where the columns may not be interchanged without a proof
 (`section_23`). For `x = 1` the area is Euler's constant (`Euler.E613.area`), so that this is
 `½ζ(2) − ⅓ζ(3) + ¼ζ(4) − …` (`constant`); and the sum by the differences is the same
-(`constant_by_differences`). The first and the third of the numbers of the table, `0,822467` and
-`0,270581`, are right (`numbers`).
+(`constant_by_differences`). The nine numbers of the first column of the table, `0,822467` to
+`0,100099`, are right within a unit of the last figure (`numbers`, `numbers_rest`); the sums `1 + 1/2ᵏ + ⋯` are
+bounded by their first terms and a telescoping rest.
 
-**Limits.** The other numbers of the table are not treated.
+The differences of the table are right (`table`), and so is the arithmetic of § 24 but for one
+term, `0,000220` for `0,000240`, as the transcription notes (`section_24_terms`).
+
+**Limits.** How near the sum by the differences, cut where Euler cuts it, comes to the area is not
+proved: with the right term it gives `0,577210`, the area being Euler's constant `0,5772156…`.
 -/
 
 open Real MeasureTheory Filter Topology Finset
@@ -215,5 +220,151 @@ theorem numbers : |Z 2 / 2 - 0.822467| < 0.000001 ∧ |Z 4 / 4 - 0.270581| < 0.0
   have h3 : 9.8696 < π ^ 2 := by nlinarith
   have h4 : π ^ 2 < 9.86961 := by nlinarith
   constructor <;> rw [abs_lt] <;> constructor <;> nlinarith
+
+/-- The upper bound of a term of `1 + 1/8 + 1/27 + ⋯`, telescoping. -/
+theorem cube_le (j : ℕ) : 1 / ((j : ℝ) + 1) ^ 3 ≤
+    1 / (2 * ((j : ℝ) + 1 / 2) ^ 2) - 1 / (2 * (((j + 1 : ℕ) : ℝ) + 1 / 2) ^ 2) := by
+  have hj : (0 : ℝ) ≤ j := j.cast_nonneg
+  push_cast
+  rw [div_sub_div _ _ (by positivity) (by positivity), div_le_div_iff₀ (by positivity)
+    (by positivity)]
+  nlinarith [pow_nonneg hj 2, pow_nonneg hj 3, pow_nonneg hj 4, pow_nonneg hj 5, pow_nonneg hj 6,
+    pow_nonneg hj 7]
+
+/-- The lower bound of a term of `1 + 1/8 + 1/27 + ⋯`, telescoping. -/
+theorem le_cube (j : ℕ) : 1 / (2 * ((j : ℝ) + 1) ^ 2) - 1 / (2 * (((j + 1 : ℕ) : ℝ) + 1) ^ 2) ≤
+    1 / ((j : ℝ) + 1) ^ 3 := by
+  have hj : (0 : ℝ) ≤ j := j.cast_nonneg
+  push_cast
+  rw [div_sub_div _ _ (by positivity) (by positivity), div_le_div_iff₀ (by positivity)
+    (by positivity)]
+  nlinarith [pow_nonneg hj 2, pow_nonneg hj 3, pow_nonneg hj 4, pow_nonneg hj 5, pow_nonneg hj 6,
+    pow_nonneg hj 7]
+
+/-- The rest of `Z 3` after `M` terms is at most `1/(2(M + ½)²)`. -/
+theorem tail_three_le (M : ℕ) :
+    ∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ 3 ≤ 1 / (2 * ((M : ℝ) + 1 / 2) ^ 2) := by
+  set G : ℕ → ℝ := fun j ↦ 1 / (2 * ((j : ℝ) + 1 / 2) ^ 2)
+  refine Real.tsum_le_of_sum_range_le (fun n ↦ by positivity) fun N ↦ ?_
+  calc ∑ i ∈ range N, 1 / (((i + M : ℕ) : ℝ) + 1) ^ 3
+      ≤ ∑ i ∈ range N, (G (i + M) - G (i + M + 1)) :=
+        sum_le_sum fun i _ ↦ cube_le (i + M)
+    _ = G M - G (N + M) := by
+        have t := sum_range_sub' (fun i ↦ G (i + M)) N
+        simp only [Nat.add_right_comm _ 1 M, zero_add] at t
+        exact t
+    _ ≤ G M := by linarith [show 0 ≤ G (N + M) by positivity]
+
+/-- The rest of `Z 3` after `M` terms is at least `1/(2(M + 1)²)`. -/
+theorem le_tail_three (M : ℕ) :
+    1 / (2 * ((M : ℝ) + 1) ^ 2) ≤ ∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ 3 := by
+  set H : ℕ → ℝ := fun j ↦ 1 / (2 * ((j : ℝ) + 1) ^ 2)
+  have hs : Summable fun n : ℕ ↦ 1 / (((n + M : ℕ) : ℝ) + 1) ^ 3 :=
+    (summable_nat_add_iff M).2 (summable_Z (by norm_num))
+  have hN (N : ℕ) : H M - H (N + M) ≤ ∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ 3 := by
+    calc H M - H (N + M) = ∑ i ∈ range N, (H (i + M) - H (i + M + 1)) := by
+          have t := sum_range_sub' (fun i ↦ H (i + M)) N
+          simp only [Nat.add_right_comm _ 1 M, zero_add] at t
+          exact t.symm
+      _ ≤ ∑ i ∈ range N, 1 / (((i + M : ℕ) : ℝ) + 1) ^ 3 :=
+          sum_le_sum fun i _ ↦ le_cube (i + M)
+      _ ≤ _ := hs.sum_le_tsum _ fun n _ ↦ by positivity
+  have hlim : Tendsto (fun N : ℕ ↦ H M - H (N + M)) atTop (𝓝 (H M - 0)) := by
+    refine tendsto_const_nhds.sub ?_
+    have h := (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).comp (tendsto_add_atTop_nat M)
+    refine squeeze_zero (fun N ↦ by positivity) (fun N ↦ ?_) h
+    simp only [Function.comp, H]
+    have h1 : (1 : ℝ) ≤ ((N + M : ℕ) : ℝ) + 1 := by linarith [(N + M).cast_nonneg (α := ℝ)]
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    nlinarith
+  rw [sub_zero] at hlim
+  exact le_of_tendsto' hlim hN
+
+/-- `Z k`, for `k` from `3` on, between its first `M` terms and these with a bound of the rest. -/
+theorem Z_bounds {k : ℕ} (hk : 3 ≤ k) (M : ℕ) :
+    ∑ i ∈ range M, 1 / ((i : ℝ) + 1) ^ k ≤ Z k ∧
+      Z k ≤ ∑ i ∈ range M, 1 / ((i : ℝ) + 1) ^ k +
+        1 / (2 * ((M : ℝ) + 1 / 2) ^ 2) / ((M : ℝ) + 1) ^ (k - 3) := by
+  have hs := summable_Z (show 2 ≤ k by lia)
+  have hs3 : Summable fun n : ℕ ↦ 1 / (((n + M : ℕ) : ℝ) + 1) ^ 3 :=
+    (summable_nat_add_iff M).2 (summable_Z (by norm_num))
+  have hsk : Summable fun n : ℕ ↦ 1 / (((n + M : ℕ) : ℝ) + 1) ^ k :=
+    (summable_nat_add_iff M).2 hs
+  have e : Z k = ∑ i ∈ range M, 1 / ((i : ℝ) + 1) ^ k +
+      ∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ k := (hs.sum_add_tsum_nat_add M).symm
+  have h0 : 0 ≤ ∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ k := tsum_nonneg fun n ↦ by positivity
+  refine ⟨by rw [e]; linarith, ?_⟩
+  rw [e]
+  gcongr
+  have hM : (0 : ℝ) < (M : ℝ) + 1 := by positivity
+  calc ∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ k
+      ≤ ∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ 3 / ((M : ℝ) + 1) ^ (k - 3) := by
+        refine hsk.tsum_le_tsum (fun n ↦ ?_) (hs3.div_const _)
+        have hn : (M : ℝ) + 1 ≤ ((n + M : ℕ) : ℝ) + 1 := by
+          push_cast; linarith [n.cast_nonneg (α := ℝ)]
+        rw [div_div, one_div_le_one_div (by positivity) (by positivity)]
+        calc (((n + M : ℕ) : ℝ) + 1) ^ 3 * ((M : ℝ) + 1) ^ (k - 3)
+            ≤ (((n + M : ℕ) : ℝ) + 1) ^ 3 * (((n + M : ℕ) : ℝ) + 1) ^ (k - 3) := by gcongr
+          _ = (((n + M : ℕ) : ℝ) + 1) ^ k := by rw [← pow_add]; congr 1; lia
+    _ = (∑' n : ℕ, 1 / (((n + M : ℕ) : ℝ) + 1) ^ 3) / ((M : ℝ) + 1) ^ (k - 3) := tsum_div_const
+    _ ≤ _ := by gcongr; exact tail_three_le M
+
+/-- `Z 3` is at least its first `M` terms and `1/(2(M + 1)²)`. -/
+theorem Z_three_ge (M : ℕ) :
+    ∑ i ∈ range M, 1 / ((i : ℝ) + 1) ^ 3 + 1 / (2 * ((M : ℝ) + 1) ^ 2) ≤ Z 3 := by
+  rw [Z, ← (summable_Z (by norm_num : 2 ≤ 3)).sum_add_tsum_nat_add M]
+  gcongr
+  exact le_tail_three M
+
+/-- **§ 23**: the other numbers of the table, `0,400685`, `0,207385`, `0,169557`, `0,144050`,
+`0,125509`, `0,111334` and `0,100099`, are right. -/
+@[euler "E613, 103"]
+theorem numbers_rest : |Z 3 / 3 - 0.400685| < 0.000001 ∧ |Z 5 / 5 - 0.207385| < 0.000001 ∧
+    |Z 6 / 6 - 0.169557| < 0.000001 ∧ |Z 7 / 7 - 0.144050| < 0.000001 ∧
+    |Z 8 / 8 - 0.125509| < 0.000001 ∧ |Z 9 / 9 - 0.111334| < 0.000001 ∧
+    |Z 10 / 10 - 0.100099| < 0.000001 := by
+  have b (k : ℕ) (hk : 3 ≤ k) := Z_bounds hk 20
+  have h3 := Z_three_ge 50
+  have h3' := (Z_bounds (le_refl 3) 50).2
+  have h5 := b 5 (by norm_num)
+  have h6 := b 6 (by norm_num)
+  have h7 := b 7 (by norm_num)
+  have h8 := b 8 (by norm_num)
+  have h9 := b 9 (by norm_num)
+  have h10 := b 10 (by norm_num)
+  simp only [sum_range_succ, sum_range_zero] at h3 h3' h5 h6 h7 h8 h9 h10
+  norm_num at h3 h3' h5 h6 h7 h8 h9 h10
+  simp only [abs_lt]
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;>
+    linarith [h5.1, h5.2, h6.1, h6.2, h7.1, h7.2, h8.1, h8.2, h9.1, h9.2, h10.1, h10.2]
+
+/-- The differences of a list of numbers, each less the next, as in Euler's table. -/
+def diffs (l : List ℤ) : List ℤ := List.zipWith (· - ·) l l.tail
+
+/-- **§ 23, p. 103**: every difference of the table, in millionths, is right for the numbers of
+the first column as printed. -/
+@[euler "E613, 103"]
+theorem table :
+    let a : List ℤ := [822467, 400685, 270581, 207385, 169557, 144050, 125509, 111334, 100099]
+    diffs a = [421782, 130104, 63196, 37828, 25507, 18541, 14175, 11235] ∧
+    diffs (diffs a) = [291678, 66908, 25368, 12321, 6966, 4366, 2940] ∧
+    diffs^[3] a = [224770, 41540, 13047, 5355, 2600, 1426] ∧
+    diffs^[4] a = [183230, 28493, 7692, 2755, 1174] ∧
+    diffs^[5] a = [154737, 20801, 4937, 1581] ∧
+    diffs^[6] a = [133936, 15864, 3356] ∧
+    diffs^[7] a = [118072, 12508] ∧ diffs^[8] a = [105564] := by
+  decide
+
+/-- **§ 24, p. 104**: the terms of the sum by the differences, in millionths. All are right but
+`1/32 Δ⁴c`, printed `220` where `7692/32` is `240`; with the numbers as printed the sum is
+`155408` and the area `577190`, with the right one `155428` and `577210`. -/
+@[euler "E613, 104"]
+theorem section_24_terms :
+    (270581 : ℚ) / 2 - 135290 < 1 ∧ (63196 : ℚ) / 4 = 15799 ∧ (25368 : ℚ) / 8 = 3171 ∧
+    |(13047 : ℚ) / 16 - 815| < 1 ∧ |(7692 : ℚ) / 32 - 240| < 1 ∧ 20 < |(7692 : ℚ) / 32 - 220| ∧
+    |(4937 : ℚ) / 64 - 77| < 1 ∧ |(3356 : ℚ) / 128 - 26| < 1 ∧
+    135290 + 15799 + 3171 + 815 + 220 + 77 + 26 + 10 = 155408 ∧ 155408 + 421782 = 577190 ∧
+    135290 + 15799 + 3171 + 815 + 240 + 77 + 26 + 10 = 155428 ∧ 155428 + 421782 = 577210 := by
+  norm_num [abs_lt, lt_abs]
 
 end Euler.E613
