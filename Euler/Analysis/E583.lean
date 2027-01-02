@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 import Euler.Attr
+import TauCeti.Analysis.Asymptotics.Sum.Harmonic
 
 /-!
 # Euler, E583: the constant `C` and the number `N = e^C` (§§ 1–2, pp. 45–47)
@@ -28,17 +29,17 @@ value agrees with `C` to within `2·10⁻⁹` (`section_1`), and the first eight
 `0,57721566`, are certain; the interval does not fix the ninth, `4` or `5` or `6`. Also
 `1,78107 < N < 1,78108`: the last figure of his `N` is wrong (`section_2`).
 
+Then, from Tau Ceti's Euler–Maclaurin formula with its remainder enclosed
+(`TauCeti.exists_mem_Icc_sum_Ico_inv_eq`, DLMF 2.10.8) at `n = 128`, after the term in `n⁻⁶`, and
+`log 2` from its series to `2⁻⁷²`: `0,57721566490153286 < C < 0,57721566490153287`
+(`bounds_seventeen`). So of the sixteen decimals that § 8 calls certain the first fifteen are right
+and the sixteenth, `5`, is not (`section_8`).
+
 **Already known.** J. C. Lagarias, « Euler's constant: Euler's work and modern developments »,
 Bull. Amer. Math. Soc. 50 (2013), § 2.2, marks the last figure of Euler's `N` as wrong. The
-two-sided bounds, for every `n ≥ 1`, follow from Tau Ceti's
-`TauCeti.exists_mem_Icc_sum_Ico_inv_eq` (DLMF 2.10.8) at `m = 2`, in a later version of Tau Ceti
-than the one this repository uses.
+two-sided bounds, for every `n ≥ 1`, also follow from the same theorem of Tau Ceti at `m = 2`.
 
-**Limits.** The decimals of `C` beyond the eighth are not determined: the bound of `log 2`
-stops there.
-So the sixteenth figure of Euler's `C`, a `5` where `C = 0,57721566490153286…`, is not checked
-here, although § 8 calls all sixteen certain. That `C` is irrational, or the logarithm of a notable
-number, is not known.
+**Limits.** That `C` is irrational, or the logarithm of a notable number, is not known.
 -/
 
 @[expose] public section
@@ -227,5 +228,57 @@ theorem section_2 : 1.78107 < exp eulerMascheroniConstant ∧ exp eulerMascheron
   refine ⟨hlo.trans a, b.trans hhi, ?_⟩
   intro h
   linarith [hlo.trans a]
+
+/-- `log 2` to `2⁻⁷²`, from its series `∑ 1/(k 2ᵏ)`. -/
+theorem log_two_near_72 :
+    |log 2 - ∑ i ∈ Finset.range 72, (1 / 2 : ℝ) ^ (i + 1) / (i + 1)| ≤ 1 / 2 ^ 72 := by
+  have h := abs_log_sub_add_sum_range_le (x := 1 / 2) (by norm_num [abs_of_pos]) 72
+  rw [show (1 : ℝ) - 1 / 2 = (2 : ℝ)⁻¹ by norm_num, log_inv,
+    abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h
+  rw [abs_sub_comm, show ∑ i ∈ Finset.range 72, (1 / 2 : ℝ) ^ (i + 1) / (i + 1) - log 2 =
+    (∑ i ∈ Finset.range 72, (1 / 2 : ℝ) ^ (i + 1) / (i + 1)) + -log 2 by ring]
+  refine h.trans (le_of_eq ?_)
+  norm_num
+
+theorem bernoulli_eight : bernoulli 8 = -30⁻¹ := by
+  rw [bernoulli_eq_bernoulli'_of_ne_one (by norm_num), bernoulli'_def]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero]
+  norm_num [bernoulli'_eq_zero_of_odd, ← bernoulli_eq_bernoulli'_of_ne_one, Nat.choose]
+
+theorem harmonic_127 : harmonic 127 =
+    36224297430743310519741406921577722033292201622850612663 /
+      6676878045498705789701874602220118271269436344024536000 := by
+  decide +kernel
+
+/-- **Euler's constant to seventeen decimals**, from the Euler–Maclaurin series at `n = 128` with
+its remainder enclosed (Tau Ceti, `TauCeti.exists_mem_Icc_sum_Ico_inv_eq`, after the term in
+`n⁻⁶`). -/
+theorem bounds_seventeen : 0.57721566490153286 < eulerMascheroniConstant ∧
+    eulerMascheroniConstant < 0.57721566490153287 := by
+  obtain ⟨θ, ⟨hθ0, hθ1⟩, h⟩ :=
+    TauCeti.exists_mem_Icc_sum_Ico_inv_eq (m := 4) (by norm_num) (n := 128) (by norm_num)
+  have hH : ∑ j ∈ Finset.Ico 1 128, ((j : ℕ) : ℝ)⁻¹ = ((harmonic 127 : ℚ) : ℝ) := by
+    rw [harmonic_eq_sum_Icc]; push_cast; rfl
+  have hl : log ((128 : ℕ) : ℝ) = 7 * log 2 := by
+    rw [show ((128 : ℕ) : ℝ) = 2 ^ 7 by norm_num, log_pow]; norm_num
+  rw [hH, harmonic_127, hl] at h
+  norm_num [Finset.sum_Ico_eq_sum_range, Finset.sum_range_succ, bernoulli_eight] at h
+  have h2 := abs_le.1 log_two_near_72
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero] at h2
+  norm_num at h2
+  constructor <;> nlinarith [h2.1, h2.2]
+
+/-- **§ 8**: of the sixteen decimals of `C = 0,5772156649015325` that Euler calls certain, the first
+fifteen are right and the sixteenth is not: `C` is `0,57721566490153286…`, so that figure is `8`,
+or `9` rounded. -/
+@[euler "E583, 52"]
+theorem section_8 : |eulerMascheroniConstant - 0.5772156649015325| < 4 / 10 ^ 16 ∧
+    0.5772156649015328 < eulerMascheroniConstant ∧
+    eulerMascheroniConstant < 0.5772156649015329 := by
+  obtain ⟨h1, h2⟩ := bounds_seventeen
+  norm_num at h1 h2 ⊢
+  refine ⟨?_, by linarith, by linarith⟩
+  rw [abs_lt]
+  constructor <;> norm_num <;> linarith
 
 end Euler.E583
