@@ -67,12 +67,17 @@ value `p` (`theorem_17`, `theorem_20`, `theorem_23`, `theorem_26`, `theorem_29`,
 or `4n + 2` (`consectarium_12`), for any `c`. As for `never_square`: here
 `(2ab ∓ 1)(2ac − 1) = 2ayy ± 1`, and `J(∓2a | 2ab ∓ 1) = −1` (`jacobi_11`, `jacobi_12`).
 
+**Annotatio 9 (p. 166).** For a prime `x = 4u + 1` not dividing `N`, `+x` is a value of `α` exactly
+when `N` is a square modulo `x`; for `x = 4u − 1`, exactly when it is not (`annotatio_9`). The table
+for `x = 3, 5, 7, 11` is right, with the figures that the scan loses as the transcription supplies
+them, and the doubtful `5` of `7n + 5` (`annotatio_9_table`).
+
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The Annotationes 2–16 themselves (the counts of Annotatio 6, the table of Annotatio 9)
-are not treated. The proof rests on the law of quadratic reciprocity, first proved by Gauss, in the
-form Mathlib gives it for Jacobi's symbol.
+**Limits.** The other Annotationes, as general statements (the counts of Annotatio 6, the rules of
+Annotationes 5, 7, 8, 13–16), are not treated. The proof rests on the law of quadratic reciprocity,
+first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -1804,5 +1809,90 @@ theorem theorem_43_infinite {p : ℕ} (hp : p.Prime) (h : p % 12 = 1 ∨ p % 12 
         subst this; nlinarith [sq_nonneg b]
       exact ⟨2 * a + b, 3 * a + 2 * b, by push_cast; linarith, by linarith,
         by linear_combination hab⟩
+
+/-! ### Annotatio 9 (pp. 166–167) -/
+
+/-- **Annotatio 9, p. 166**: for a prime `x = 4u + 1` not dividing `N`, `+x` is among the values
+of `α` (that is, `J(−N | x) = 1`) when `N` is a square modulo `x`, and `−x` otherwise; for a prime
+`x = 4u − 1`, the other way round. -/
+@[euler "E164, 166"]
+theorem annotatio_9 {x : ℕ} (hx : x.Prime) (h2 : x ≠ 2) {N : ℤ} (hN : ¬ (x : ℤ) ∣ N) :
+    J(-N | x) = 1 ↔
+      (x % 4 = 1 ∧ IsSquare (N : ZMod x)) ∨ (x % 4 = 3 ∧ ¬ IsSquare (N : ZMod x)) := by
+  have := Fact.mk hx
+  have ho : Odd x := hx.odd_of_ne_two h2
+  have hN' : (N : ZMod x) ≠ 0 := by rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
+  rw [show -N = -1 * N by ring, jacobiSym.mul_left, jacobiSym.at_neg_one ho,
+    ← jacobiSym.legendreSym.to_jacobiSym]
+  have h4 : x % 4 = 1 ∨ x % 4 = 3 := by have := Nat.odd_iff.1 ho; omega
+  have e1 := legendreSym.eq_one_iff x hN'
+  have e2 := legendreSym.eq_neg_one_iff x (a := N)
+  rcases h4 with h4 | h4
+  · rw [ZMod.χ₄_nat_one_mod_four h4]
+    rcases legendreSym.eq_one_or_neg_one x hN' with hl | hl
+    · simp [hl, h4, e1.1 hl]
+    · simp [hl, h4, e2.1 hl]
+  · rw [ZMod.χ₄_nat_three_mod_four h4]
+    rcases legendreSym.eq_one_or_neg_one x hN' with hl | hl
+    · simp [hl, h4, e1.1 hl]
+    · simp [hl, h4, e2.1 hl]
+
+/-- **Annotatio 9, the table, p. 166**: which of `+x`, `−x` is a value of `α`
+(`J(−N | x) = ±1`) for `x = 3, 5, 7, 11`, by the residue of `N` modulo `x`, as the table has it,
+the figures that the scan loses included. -/
+@[euler "E164, 166"]
+theorem annotatio_9_table :
+    (∀ N : ℤ, N % 3 = 2 → J(-N | 3) = 1) ∧
+    (∀ N : ℤ, N % 3 = 1 → J(-N | 3) = -1) ∧
+    (∀ N : ℤ, N % 5 = 1 ∨ N % 5 = 4 → J(-N | 5) = 1) ∧
+    (∀ N : ℤ, N % 5 = 2 ∨ N % 5 = 3 → J(-N | 5) = -1) ∧
+    (∀ N : ℤ, N % 7 = 3 ∨ N % 7 = 5 ∨ N % 7 = 6 → J(-N | 7) = 1) ∧
+    (∀ N : ℤ, N % 7 = 1 ∨ N % 7 = 2 ∨ N % 7 = 4 → J(-N | 7) = -1) ∧
+    (∀ N : ℤ, N % 11 = 2 ∨ N % 11 = 6 ∨ N % 11 = 7 ∨ N % 11 = 8 ∨ N % 11 = 10 → J(-N | 11) = 1) ∧
+    (∀ N : ℤ, N % 11 = 1 ∨ N % 11 = 3 ∨ N % 11 = 4 ∨ N % 11 = 5 ∨ N % 11 = 9 →
+      J(-N | 11) = -1) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((3 : ℕ) : ℤ)) = m
+    obtain rfl : m = 1 := by push_cast at hm; omega
+    norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((3 : ℕ) : ℤ)) = m
+    obtain rfl : m = 2 := by push_cast at hm; omega
+    norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((5 : ℕ) : ℤ)) = m
+    obtain rfl | rfl : m = 4 ∨ m = 1 := by push_cast at hm; omega
+    all_goals norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((5 : ℕ) : ℤ)) = m
+    obtain rfl | rfl : m = 3 ∨ m = 2 := by push_cast at hm; omega
+    all_goals norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((7 : ℕ) : ℤ)) = m
+    obtain rfl | rfl | rfl : m = 4 ∨ m = 2 ∨ m = 1 := by push_cast at hm; omega
+    all_goals norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((7 : ℕ) : ℤ)) = m
+    obtain rfl | rfl | rfl : m = 6 ∨ m = 5 ∨ m = 3 := by push_cast at hm; omega
+    all_goals norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((11 : ℕ) : ℤ)) = m
+    obtain rfl | rfl | rfl | rfl | rfl : m = 9 ∨ m = 5 ∨ m = 4 ∨ m = 3 ∨ m = 1 :=
+      by push_cast at hm; omega
+    all_goals norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    generalize hm : (-N) % (((11 : ℕ) : ℤ)) = m
+    obtain rfl | rfl | rfl | rfl | rfl : m = 10 ∨ m = 8 ∨ m = 7 ∨ m = 6 ∨ m = 2 :=
+      by push_cast at hm; omega
+    all_goals norm_num
 
 end Euler.E164
