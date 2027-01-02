@@ -39,10 +39,22 @@ quotient `K` (`section_14`, from `section_14_of_curve`, which holds for any such
 ellipsoid, Euler's expression of § 18 is `K` with `p = −mx/z`, `q = −ny/z` and their derivatives,
 above the base (`section_18_of_14`).
 
-**Limits.** In `section_18_of_14` the values of `p`, `q` and of their derivatives for the ellipsoid
-are written in, not computed in Lean from `z = √(aa − mxx − nyy)`, and the formula holds for `z > 0`
-only, where the ellipsoid is a graph over the base. § 21, on the base `z = 0`, where the ellipsoid
-is not a graph over it, is still drawn from the formula of § 18 (`section_21`); it is not derived
+**The ellipsoid.** For the ellipsoid the derivatives are now computed: for `z = √(aa − mxx − nyy)`
+with `aa − mxx − nyy > 0` the function is `ContDiffAt 2`, its first derivatives are `−mx/z`, `−ny/z`
+and its second ones (`fderiv` of `fderiv` on the axes) `−(mzz + mmxx)/z³`, `−mnxy/z³`,
+`−(nzz + nnyy)/z³` (`ellipsoidGraph_derivs`). So the normal section of the upper ellipsoid in the
+direction `φ` has the curvature of § 18 (`section_18_of_section`, nothing written in). On the base
+`z = 0`, with `x > 0`, the ellipsoid is the graph `x = √(aa/m − (n/m) yy − (1/m) zz)` over the plane
+of `y` and `z`. With that plane as the base, the section at the angle `φ` with the one perpendicular
+to `z = 0` has the curvature `(vv cos²φ + mnaa sin²φ)/v³`. This is § 21 with `mnaa` for the printed
+`nnaa`, and it agrees with the formula of § 18 at `z = 0` (`section_21_of_section`).
+
+**Limits.** `section_21_of_section` is stated for the points of the base with `x > 0`. The points
+with `x < 0` are their mirror images under `x ↦ −x`. At the points with `x = 0` one has `y ≠ 0`, and
+there the theorem applies with `x, m` and `y, n` exchanged, the ellipsoid seen as a graph
+`y = G(x, z)`. Neither case is stated separately. In § 21 the angle `φ` is read as the angle of the
+unit tangent of the section with the axis of `z`, the axis perpendicular to the old base.
+`section_21` (the formula of § 18 put at `z = 0`) remains as it is. It agrees with the derivation
 from the section.
 -/
 
@@ -629,5 +641,217 @@ theorem section_18_of_14 {m n a x y z v φ : ℝ} (hz : 0 < z) (hv : 0 < v)
   rw [section_10, hu, dx, dy, hu, ellipsoid, ha]
   field_simp
   ring
+
+/-- The upper half `√(c − mxx − nyy)` of an ellipsoid, as a function on the base. -/
+noncomputable def ellipsoidGraph (c m n : ℝ) (w : ℝ × ℝ) : ℝ := √(c - m * w.1 ^ 2 - n * w.2 ^ 2)
+
+/-- Its first derivative: `p = −mx/z`, `q = −ny/z`. -/
+theorem hasFDerivAt_ellipsoidGraph {c m n : ℝ} {w : ℝ × ℝ}
+    (hw : 0 < c - m * w.1 ^ 2 - n * w.2 ^ 2) :
+    HasFDerivAt (ellipsoidGraph c m n)
+      ((-(m * w.1) / ellipsoidGraph c m n w) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        (-(n * w.2) / ellipsoidGraph c m n w) • ContinuousLinearMap.snd ℝ ℝ ℝ) w := by
+  have hg : HasFDerivAt (fun w : ℝ × ℝ ↦ c - m * w.1 ^ 2 - n * w.2 ^ 2)
+      ((-(2 * m * w.1)) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        (-(2 * n * w.2)) • ContinuousLinearMap.snd ℝ ℝ ℝ) w := by
+    have h1 := (hasFDerivAt_fst (𝕜 := ℝ) (p := w)).pow 2
+    have h2 := (hasFDerivAt_snd (𝕜 := ℝ) (p := w)).pow 2
+    refine (((hasFDerivAt_const c w).sub (h1.const_mul m)).sub (h2.const_mul n)).congr_fderiv ?_
+    refine ContinuousLinearMap.ext fun v ↦ ?_
+    simp
+    ring
+  have hE : ellipsoidGraph c m n w ≠ 0 := (sqrt_pos.2 hw).ne'
+  refine (hg.sqrt hw.ne').congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
+  simp only [ellipsoidGraph] at hE ⊢
+  simp
+  field_simp
+
+theorem ellipsoidGraph_sq {c m n : ℝ} {w : ℝ × ℝ} (hw : 0 < c - m * w.1 ^ 2 - n * w.2 ^ 2) :
+    ellipsoidGraph c m n w ^ 2 = c - m * w.1 ^ 2 - n * w.2 ^ 2 := sq_sqrt hw.le
+
+/-- For `z = √(c − mxx − nyy)` above the base: `ContDiffAt 2`, `p = −mx/z`, `q = −ny/z`,
+`dp/dx = −(mzz + mmxx)/z³`, `dp/dy = −mnxy/z³`, `dq/dy = −(nzz + nnyy)/z³`, as derivatives
+of `fderiv`. -/
+theorem ellipsoidGraph_derivs {c m n x y : ℝ} (hw : 0 < c - m * x ^ 2 - n * y ^ 2) :
+    ContDiffAt ℝ 2 (ellipsoidGraph c m n) (x, y) ∧
+    fderiv ℝ (ellipsoidGraph c m n) (x, y) (1, 0) = -(m * x / ellipsoidGraph c m n (x, y)) ∧
+    fderiv ℝ (ellipsoidGraph c m n) (x, y) (0, 1) = -(n * y / ellipsoidGraph c m n (x, y)) ∧
+    fderiv ℝ (fderiv ℝ (ellipsoidGraph c m n)) (x, y) (1, 0) (1, 0) =
+      -(m * ellipsoidGraph c m n (x, y) ^ 2 + m ^ 2 * x ^ 2) / ellipsoidGraph c m n (x, y) ^ 3 ∧
+    fderiv ℝ (fderiv ℝ (ellipsoidGraph c m n)) (x, y) (1, 0) (0, 1) =
+      -(m * n * x * y) / ellipsoidGraph c m n (x, y) ^ 3 ∧
+    fderiv ℝ (fderiv ℝ (ellipsoidGraph c m n)) (x, y) (0, 1) (0, 1) =
+      -(n * ellipsoidGraph c m n (x, y) ^ 2 + n ^ 2 * y ^ 2) / ellipsoidGraph c m n (x, y) ^ 3 := by
+  set E := ellipsoidGraph c m n with hE_def
+  set g : ℝ × ℝ → ℝ := fun w ↦ c - m * w.1 ^ 2 - n * w.2 ^ 2 with hg_def
+  have hgc : Continuous g := by fun_prop
+  have hU : ∀ᶠ w in 𝓝 (x, y), 0 < g w := hgc.continuousAt.eventually (lt_mem_nhds hw)
+  have hE0 : E (x, y) ≠ 0 := (sqrt_pos.2 hw).ne'
+  have hE2 : E (x, y) ^ 2 = c - m * x ^ 2 - n * y ^ 2 := ellipsoidGraph_sq (w := (x, y)) hw
+  have hd := hasFDerivAt_ellipsoidGraph (w := (x, y)) hw
+  rw [← hE_def] at hd
+  -- the first derivative near the point
+  set L : ℝ × ℝ → ℝ × ℝ →L[ℝ] ℝ := fun w ↦ (-(m * w.1) * (E w)⁻¹) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+    (-(n * w.2) * (E w)⁻¹) • ContinuousLinearMap.snd ℝ ℝ ℝ with hL_def
+  have hfL : fderiv ℝ E =ᶠ[𝓝 (x, y)] L := by
+    filter_upwards [hU] with w hw'
+    have := hasFDerivAt_ellipsoidGraph hw'
+    simp only [div_eq_mul_inv] at this
+    exact this.fderiv
+  have hEd : HasFDerivAt E (L (x, y)) (x, y) := by
+    simp only [div_eq_mul_inv] at hd
+    exact hd
+  have hinv := (hasFDerivAt_inv hE0).comp (x, y) hEd
+  have h1 := (hasFDerivAt_fst (𝕜 := ℝ) (p := ((x, y) : ℝ × ℝ))).const_mul m
+  have h2 := (hasFDerivAt_snd (𝕜 := ℝ) (p := ((x, y) : ℝ × ℝ))).const_mul n
+  have h1' : HasFDerivAt (fun w : ℝ × ℝ ↦ -(m * w.1)) (-(m • ContinuousLinearMap.fst ℝ ℝ ℝ))
+      (x, y) := h1.neg
+  have h2' : HasFDerivAt (fun w : ℝ × ℝ ↦ -(n * w.2)) (-(n • ContinuousLinearMap.snd ℝ ℝ ℝ))
+      (x, y) := h2.neg
+  have hx := (h1'.mul hinv).smul_const (ContinuousLinearMap.fst ℝ ℝ ℝ)
+  have hy := (h2'.mul hinv).smul_const (ContinuousLinearMap.snd ℝ ℝ ℝ)
+  have hL : HasFDerivAt L _ (x, y) := hx.add hy
+  rw [hfL.fderiv_eq, hL.fderiv, hd.fderiv]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact (show ContDiff ℝ 2 g by fun_prop).contDiffAt.sqrt hw.ne'
+  all_goals simp [hL_def]
+  all_goals field_simp
+
+/-- The direction of the section `φ` is not zero when `p` or `q` is not. -/
+theorem dx_dy_ne_zero {p q : ℝ} (hpq : p ≠ 0 ∨ q ≠ 0) (φ : ℝ) : dx p q φ ≠ 0 ∨ dy p q φ ≠ 0 := by
+  by_contra! h0
+  have e := length_sq p q φ
+  rw [h0.1, h0.2] at e
+  have : 0 < p ^ 2 + q ^ 2 := by rcases hpq with h | h <;> positivity
+  have := u_pos p q
+  nlinarith [mul_pos ‹0 < p ^ 2 + q ^ 2› (pow_pos this 2)]
+
+/-- **§ 18, from the section itself**: for the ellipsoid `zz = aa − mxx − nyy`, above the base
+(`z > 0`), where it is the graph of `√(aa − mxx − nyy)`, the derivatives `p` and `q` of that
+function are `−mx/z` and `−ny/z`; and the plane through the normal in the direction `φ` of § 10
+cuts the surface, near the point, along a curve `τ = h(σ)` of that plane, whose curvature at the
+point is Euler's expression of § 18 (`ellipsoid`), with `vv = mmxx + nnyy + zz`. The second
+derivatives are computed here, not written in. -/
+@[euler "E333, 136"]
+theorem section_18_of_section {m n a x y z v p q φ : ℝ} (hz : 0 < z) (hv : 0 < v)
+    (hxy : m * x ≠ 0 ∨ n * y ≠ 0) (h : z ^ 2 = a ^ 2 - m * x ^ 2 - n * y ^ 2)
+    (hv2 : v ^ 2 = m ^ 2 * x ^ 2 + n ^ 2 * y ^ 2 + z ^ 2)
+    (hp : fderiv ℝ (ellipsoidGraph (a ^ 2) m n) (x, y) (1, 0) = p)
+    (hq : fderiv ℝ (ellipsoidGraph (a ^ 2) m n) (x, y) (0, 1) = q) :
+    p = -(m * x / z) ∧ q = -(n * y / z) ∧
+    ∃ h : ℝ → ℝ, h 0 = 0 ∧ ContDiffAt ℝ 2 h 0 ∧
+      (∀ᶠ w in 𝓝 ((0 : ℝ), (0 : ℝ)),
+        ellipsoidGraph (a ^ 2) m n (sectionBase x y p q (dx p q φ) (dy p q φ) w.1 w.2) =
+          sectionHeight z p q (dx p q φ) (dy p q φ) w.1 w.2 ↔ w.2 = h w.1) ∧
+      deriv h 0 = 0 ∧
+      deriv (deriv h) 0 / (1 + deriv h 0 ^ 2) ^ (3 / 2 : ℝ) = ellipsoid m n a x y z v φ := by
+  have hw : 0 < a ^ 2 - m * x ^ 2 - n * y ^ 2 := by rw [← h]; positivity
+  have hE : ellipsoidGraph (a ^ 2) m n (x, y) = z := by
+    rw [ellipsoidGraph, ← h, sqrt_sq hz.le]
+  obtain ⟨hf, h1, h2, hR, hS, hT⟩ := ellipsoidGraph_derivs hw
+  rw [hE] at h1 h2 hR hS hT
+  rw [h1] at hp
+  rw [h2] at hq
+  subst hp hq
+  refine ⟨rfl, rfl, ?_⟩
+  have hpq : -(m * x / z) ≠ 0 ∨ -(n * y / z) ≠ 0 := by
+    rcases hxy with h' | h'
+    · exact .inl (neg_ne_zero.2 (div_ne_zero h' hz.ne'))
+    · exact .inr (neg_ne_zero.2 (div_ne_zero h' hz.ne'))
+  obtain ⟨k, k0, kc, kiff, kd, kK⟩ := section_14 hf (dx_dy_ne_zero hpq φ) h1 h2 hR hS hT
+  rw [hE] at kiff
+  rw [section_18_of_14 hz hv hxy h hv2] at kK
+  exact ⟨k, k0, kc, kiff, kd, kK⟩
+
+/-- **§ 21, from the section itself**: at a point `(x, y, 0)` of the base, `aa = mxx + nyy`, with
+`x > 0`, the ellipsoid `mxx + nyy + zz = aa` is not a graph over the base but is, near the point,
+the graph `x = G(y, z) = √(aa/m − (n/m) yy − (1/m) zz)` over the plane of `y` and `z`. Take this
+plane as the base and `x` as the height (a rigid change of the axes). The derivatives of `G` at
+`(y, 0)` are `P = −ny/(mx)` and `Q = 0`. The direction `(sin φ, u cos φ)` of the new base, with
+`u = √(1 + PP + QQ)`, is that of the section at the angle `φ` with the one that is perpendicular
+to the old base `z = 0`: the unit tangent has the component `cos φ` along `z`. That plane through
+the normal cuts the ellipsoid along a curve `τ = h(σ)` whose curvature at the point is
+`(vv cos²φ + mnaa sin²φ)/v³`, with `vv = mmxx + nnyy`: Euler's radius with `mnaa` for the
+printed `nnaa`, and the value of the formula of § 18 on the base (`ellipsoid`). -/
+@[euler "E333, 137"]
+theorem section_21_of_section {m n a x y v P Q φ : ℝ} (hm : 0 < m) (hn : 0 < n) (ha : 0 < a)
+    (hx : 0 < x) (h : a ^ 2 = m * x ^ 2 + n * y ^ 2) (hv : 0 < v)
+    (hv2 : v ^ 2 = m ^ 2 * x ^ 2 + n ^ 2 * y ^ 2)
+    (hP : fderiv ℝ (ellipsoidGraph (a ^ 2 / m) (n / m) (1 / m)) (y, 0) (1, 0) = P)
+    (hQ : fderiv ℝ (ellipsoidGraph (a ^ 2 / m) (n / m) (1 / m)) (y, 0) (0, 1) = Q) :
+    (∀ w : ℝ × ℝ, 0 ≤ a ^ 2 / m - n / m * w.1 ^ 2 - 1 / m * w.2 ^ 2 →
+      m * ellipsoidGraph (a ^ 2 / m) (n / m) (1 / m) w ^ 2 + n * w.1 ^ 2 + w.2 ^ 2 = a ^ 2) ∧
+    ellipsoidGraph (a ^ 2 / m) (n / m) (1 / m) (y, 0) = x ∧
+    P = -(n * y / (m * x)) ∧ Q = 0 ∧
+    u P Q * cos φ / tangentLength P Q (sin φ) (u P Q * cos φ) = cos φ ∧
+    ∃ h : ℝ → ℝ, h 0 = 0 ∧ ContDiffAt ℝ 2 h 0 ∧
+      (∀ᶠ w in 𝓝 ((0 : ℝ), (0 : ℝ)), ellipsoidGraph (a ^ 2 / m) (n / m) (1 / m)
+          (sectionBase y 0 P Q (sin φ) (u P Q * cos φ) w.1 w.2) =
+          sectionHeight x P Q (sin φ) (u P Q * cos φ) w.1 w.2 ↔ w.2 = h w.1) ∧
+      deriv h 0 = 0 ∧
+      deriv (deriv h) 0 / (1 + deriv h 0 ^ 2) ^ (3 / 2 : ℝ) =
+        (v ^ 2 * cos φ ^ 2 + m * n * a ^ 2 * sin φ ^ 2) / v ^ 3 ∧
+      deriv (deriv h) 0 / (1 + deriv h 0 ^ 2) ^ (3 / 2 : ℝ) = ellipsoid m n a x y 0 v φ := by
+  have hm0 := hm.ne'
+  have hx0 := hx.ne'
+  have hsurf (w : ℝ × ℝ) (hw : 0 ≤ a ^ 2 / m - n / m * w.1 ^ 2 - 1 / m * w.2 ^ 2) :
+      m * ellipsoidGraph (a ^ 2 / m) (n / m) (1 / m) w ^ 2 + n * w.1 ^ 2 + w.2 ^ 2 = a ^ 2 := by
+    rw [ellipsoidGraph, sq_sqrt hw]
+    field_simp
+    ring
+  have hx2 : x ^ 2 = a ^ 2 / m - n / m * y ^ 2 - 1 / m * 0 ^ 2 := by
+    field_simp
+    linear_combination -h
+  have hw : 0 < a ^ 2 / m - n / m * y ^ 2 - 1 / m * 0 ^ 2 := by rw [← hx2]; positivity
+  have hE : ellipsoidGraph (a ^ 2 / m) (n / m) (1 / m) (y, 0) = x := by
+    rw [ellipsoidGraph, ← hx2, sqrt_sq hx.le]
+  obtain ⟨hf, h1, h2, hR, hS, hT⟩ := ellipsoidGraph_derivs hw
+  rw [hE] at h1 h2 hR hS hT
+  rw [h1] at hP
+  rw [h2] at hQ
+  subst hP hQ
+  have hPe : -(n / m * y / x) = -(n * y / (m * x)) := by field_simp
+  have hQe : -(1 / m * 0 / x) = 0 := by simp
+  have hu : u (-(n / m * y / x)) (-(1 / m * 0 / x)) = v / (m * x) := by
+    rw [u, ← sqrt_sq (by positivity : 0 ≤ v / (m * x))]
+    congr 1
+    field_simp
+    linear_combination -hv2
+  have hden : sin φ ^ 2 + (u (-(n / m * y / x)) (-(1 / m * 0 / x)) * cos φ) ^ 2 +
+      (-(n / m * y / x) * sin φ + -(1 / m * 0 / x) *
+        (u (-(n / m * y / x)) (-(1 / m * 0 / x)) * cos φ)) ^ 2 = (v / (m * x)) ^ 2 := by
+    rw [hu]
+    field_simp
+    linear_combination (-(m ^ 2 * x ^ 2 * sin φ ^ 2)) * hv2 +
+      m ^ 2 * x ^ 2 * v ^ 2 * sin_sq_add_cos_sq φ
+  have hL : tangentLength (-(n / m * y / x)) (-(1 / m * 0 / x)) (sin φ)
+      (u (-(n / m * y / x)) (-(1 / m * 0 / x)) * cos φ) = v / (m * x) := by
+    rw [tangentLength, hden, sqrt_sq (by positivity)]
+  refine ⟨hsurf, hE, hPe, hQe, ?_, ?_⟩
+  · rw [hL, hu]
+    field_simp
+  have hab : sin φ ≠ 0 ∨ u (-(n / m * y / x)) (-(1 / m * 0 / x)) * cos φ ≠ 0 := by
+    by_contra! h0
+    have := sin_sq_add_cos_sq φ
+    rw [hu] at h0
+    have hc : cos φ = 0 := by
+      rcases mul_eq_zero.1 h0.2 with h3 | h3
+      · exact absurd h3 (by positivity)
+      · exact h3
+    rw [h0.1, hc] at this
+    norm_num at this
+  obtain ⟨k, k0, kc, kiff, kd, kK⟩ := section_14 hf hab h1 h2 hR hS hT
+  rw [hE] at kiff
+  have e : K (-(n / m * y / x)) (-(1 / m * 0 / x))
+      (-(n / m * x ^ 2 + (n / m) ^ 2 * y ^ 2) / x ^ 3) (-(n / m * (1 / m) * y * 0) / x ^ 3)
+      (-(1 / m * x ^ 2 + (1 / m) ^ 2 * 0 ^ 2) / x ^ 3) (sin φ)
+      (u (-(n / m * y / x)) (-(1 / m * 0 / x)) * cos φ) =
+      (v ^ 2 * cos φ ^ 2 + m * n * a ^ 2 * sin φ ^ 2) / v ^ 3 := by
+    rw [K, hden, hu]
+    field_simp
+    linear_combination (-(n * m ^ 2 * x ^ 2 * sin φ ^ 2)) * h
+  rw [e] at kK
+  refine ⟨k, k0, kc, kiff, kd, kK, ?_⟩
+  rw [kK, (section_21 hn ha hv h hv2).1 φ]
 
 end Euler.E333
