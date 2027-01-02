@@ -47,14 +47,21 @@ every number not `4m + 2` is a difference of two squares (`theorem_41`), every p
 (`converse_44` … `converse_59`). Every table is right, the `1` of Theorem 39 that the scan leaves
 doubtful included; the misprinted moduli `66`, `34` and `201` are read as `56`, `84` and `210`.
 
+**The other converse theorems (17, 20, 23, 26, 29, 32, 35).** They follow from Lagrange's reduction:
+every value of a positive form of discriminant `D < 0` is a value of a reduced form `|b| ≤ a ≤ c`
+(`reduce`), and a prime dividing `ss + N` is a value of a reduced form of discriminant `−4N`
+(`reduced_of_dvd`), of which there are few since `3aa ≤ 4N` (`reduced_bound`). For each `N` the
+reduced forms are listed, and a residue modulo `4`, `3`, `5`, `7` or `17` tells which one takes the
+value `p` (`theorem_17`, `theorem_20`, `theorem_23`, `theorem_26`, `theorem_29`, `theorem_32`,
+`theorem_35`).
+
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The converse theorems 17, 20, 23, 26, 29, 32 and 35 (which primes are, or have a
-multiple that is, of a given form), and the forms `paa + qbb` other than `aa + Nbb`, are not proved,
-nor that the primes of Theorems 42 and 43 have infinitely many such forms. The proof rests on the
-law of quadratic reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's
-symbol.
+**Limits.** The divisors of the forms `paa + qbb` other than `aa + Nbb`, which Theorems 28–40 also
+name (`2aa + 3bb`, `2aa + 5bb`, …), are not treated, nor that the primes of Theorems 42 and 43 have
+infinitely many such forms. The proof rests on the law of quadratic reciprocity, first proved by
+Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -1113,5 +1120,305 @@ theorem converse_59 {p : ℕ} (hp : p.Prime)
       319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419]) :
     ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 105 :=
   converse (N := 105) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-! ### The converse theorems 17, 20, 23, 26, 29, 32 and 35: Lagrange's reduction -/
+
+/-- Lagrange's reduction: every value of a positive form `AXX + BXY + CYY` of discriminant `D < 0`
+is a value of a reduced form, `|b| ≤ a ≤ c`, of the same discriminant. -/
+theorem reduce {D : ℤ} (hD : D < 0) (n : ℕ) :
+    ∀ A B C : ℤ, A.toNat ≤ n → 0 < A → B ^ 2 - 4 * A * C = D → ∀ v : ℤ,
+    (∃ x y : ℤ, A * x ^ 2 + B * x * y + C * y ^ 2 = v) →
+    ∃ a b c : ℤ, 0 < a ∧ |b| ≤ a ∧ a ≤ c ∧ b ^ 2 - 4 * a * c = D ∧
+      ∃ x y : ℤ, a * x ^ 2 + b * x * y + c * y ^ 2 = v := by
+  induction n with
+  | zero => intro A B C hn hA; omega
+  | succ n ih =>
+    intro A B C hn hA hdisc v ⟨x, y, hv⟩
+    set k := (B + A) / (2 * A) with hk
+    have hr := Int.emod_add_mul_ediv (B + A) (2 * A)
+    have hr0 := Int.emod_nonneg (B + A) (by omega : 2 * A ≠ 0)
+    have hr1 := Int.emod_lt_of_pos (B + A) (by omega : 0 < 2 * A)
+    set B' := B - 2 * A * k with hB'
+    set C' := A * k ^ 2 - B * k + C with hC'
+    have hb1 : -A ≤ B' := by rw [hB']; nlinarith
+    have hb2 : B' ≤ A := by rw [hB']; nlinarith
+    have hdisc' : B' ^ 2 - 4 * A * C' = D := by rw [hB', hC']; linear_combination hdisc
+    have hv' : A * (x + k * y) ^ 2 + B' * (x + k * y) * y + C' * y ^ 2 = v := by
+      rw [hB', hC']; linear_combination hv
+    by_cases hAC : A ≤ C'
+    · exact ⟨A, B', C', hA, abs_le.2 ⟨hb1, hb2⟩, hAC, hdisc', x + k * y, y, hv'⟩
+    · push Not at hAC
+      have hC0 : 0 < C' := by
+        have : 0 < 4 * A * C' := by nlinarith [sq_nonneg B']
+        nlinarith
+      refine ih C' (-B') A (by omega) hC0 (by linear_combination hdisc') v
+        ⟨y, -(x + k * y), by linear_combination hv'⟩
+
+/-- A prime `p` dividing some `ss + N` is a value of a reduced form of discriminant `−4N`. -/
+theorem reduced_of_dvd {N : ℕ} (hN : 0 < N) {p : ℕ} (hp : 0 < p) {s : ℤ}
+    (hs : (p : ℤ) ∣ s ^ 2 + N) :
+    ∃ a b c : ℤ, 0 < a ∧ |b| ≤ a ∧ a ≤ c ∧ b ^ 2 - 4 * a * c = -4 * N ∧
+      ∃ x y : ℤ, a * x ^ 2 + b * x * y + c * y ^ 2 = p := by
+  obtain ⟨c, hc⟩ := hs
+  have hN' : (0 : ℤ) < N := by exact_mod_cast hN
+  exact reduce (by linarith) (p : ℤ).toNat p (2 * s) c le_rfl (by exact_mod_cast hp)
+    (by linear_combination 4 * hc) p ⟨1, 0, by ring⟩
+
+/-- For a reduced form of discriminant `−4N`, `3aa ≤ 4N`. -/
+theorem reduced_bound {N a b c : ℤ} (ha : 0 < a) (hb : |b| ≤ a) (hac : a ≤ c)
+    (hd : b ^ 2 - 4 * a * c = -4 * N) : 3 * a ^ 2 ≤ 4 * N := by
+  have : b ^ 2 ≤ a ^ 2 := sq_le_sq' (abs_le.1 hb).1 (abs_le.1 hb).2
+  nlinarith
+
+/-- A relation `axx + bxy + cyy = p` read modulo `n`. -/
+theorem form_mod {n : ℕ} {a b c x y : ℤ} {p r : ℕ} (h : a * x ^ 2 + b * x * y + c * y ^ 2 = p)
+    (hr : p % n = r) :
+    (a : ZMod n) * (x : ZMod n) ^ 2 + (b : ZMod n) * x * y + (c : ZMod n) * (y : ZMod n) ^ 2 =
+      (r : ZMod n) := by
+  have := congrArg (Int.cast : ℤ → ZMod n) h
+  push_cast at this
+  rw [this, ← hr, ZMod.natCast_mod]
+
+/-- **Theorem 20, p. 155**: the primes of the first column are `aa + 13bb`, the doubles of those
+of the second column are. -/
+@[euler "E164, 155"]
+theorem theorem_20 {p : ℕ} (hp : p.Prime) :
+    (p % 52 ∈ [1, 49, 9, 25, 29, 17] → ∃ a b : ℤ, a ^ 2 + 13 * b ^ 2 = p) ∧
+    (p % 52 ∈ [7, 31, 11, 19, 47, 15] → ∃ a b : ℤ, a ^ 2 + 13 * b ^ 2 = 2 * p) := by
+  have key : p % 52 ∈ [1, 49, 9, 25, 29, 17, 7, 31, 11, 19, 47, 15] →
+      (∃ x y : ℤ, x ^ 2 + 13 * y ^ 2 = p) ∨ ∃ x y : ℤ, 2 * x ^ 2 + 2 * x * y + 7 * y ^ 2 = p := by
+    intro h
+    obtain ⟨s, hs⟩ := reciprocal (N := 13) (S := [1, 49, 9, 25, 29, 17, 7, 31, 11, 19, 47, 15])
+      (by norm_num [List.forall_mem_cons]) (by decide) hp
+      (by rintro rfl; norm_num at h) (by simpa using h)
+    obtain ⟨a, b, c, ha, hb, hac, hd, x, y, hxy⟩ :=
+      reduced_of_dvd (N := 13) (by norm_num) hp.pos (by exact_mod_cast hs)
+    have hbd := reduced_bound ha hb hac hd
+    push_cast at hd hbd
+    have ha4 : a ≤ 4 := by nlinarith
+    obtain ⟨hb1, hb2⟩ := abs_le.1 hb
+    interval_cases a <;> interval_cases b <;> (try omega)
+    · obtain rfl : c = 13 := by omega
+      exact Or.inl ⟨x, y, by linear_combination hxy⟩
+    · obtain rfl : c = 7 := by omega
+      exact Or.inr ⟨x, -y, by linear_combination hxy⟩
+    · obtain rfl : c = 7 := by omega
+      exact Or.inr ⟨x, y, by linear_combination hxy⟩
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rcases key (by simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢; omega) with
+      h' | ⟨x, y, hxy⟩
+    · exact h'
+    exfalso
+    have hm := form_mod (n := 4) (a := 2) (b := 2) (c := 7) hxy rfl
+    rw [show p % 4 = 1 by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega] at hm
+    revert hm; generalize (x : ZMod 4) = u; generalize (y : ZMod 4) = v; revert u v; decide
+  · rcases key (by simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢; omega) with
+      ⟨x, y, hxy⟩ | ⟨x, y, hxy⟩
+    · exfalso
+      have hm := form_mod (n := 4) (a := 1) (b := 0) (c := 13) (x := x) (y := y)
+        (by linarith) rfl
+      rw [show p % 4 = 3 by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega] at hm
+      revert hm; generalize (x : ZMod 4) = u; generalize (y : ZMod 4) = v; revert u v; decide
+    · exact ⟨2 * x + y, y, by linarith⟩
+
+/-- A value of a form modulo `n` that none of the residues `L` can be. -/
+theorem form_contra {n : ℕ} {a b c x y : ℤ} {p : ℕ} (h : a * x ^ 2 + b * x * y + c * y ^ 2 = p)
+    (L : List ℕ) (hL : p % n ∈ L)
+    (hdec : ∀ u v : ZMod n, ∀ r ∈ L, (a : ZMod n) * u ^ 2 + (b : ZMod n) * u * v +
+      (c : ZMod n) * v ^ 2 ≠ (r : ZMod n)) : False :=
+  hdec x y _ hL (form_mod h rfl)
+
+/-- **Theorem 17, p. 154**: every prime of the ten forms of Theorem 16, or its quadruple, is of the
+form `aa + 11bb`. -/
+@[euler "E164, 154"]
+theorem theorem_17 {p : ℕ} (hp : p.Prime) (h : p % 44 ∈ [1, 9, 37, 25, 5, 3, 27, 23, 31, 15]) :
+    ∃ a b : ℤ, a ^ 2 + 11 * b ^ 2 = p ∨ a ^ 2 + 11 * b ^ 2 = 4 * p := by
+  have hodd : p % 2 = 1 := by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega
+  obtain ⟨s, hs⟩ := reciprocal (N := 11) (S := [1, 9, 37, 25, 5, 3, 27, 23, 31, 15])
+    (by norm_num [List.forall_mem_cons]) (by decide) hp (by omega) (by simpa using h)
+  obtain ⟨a, b, c, ha, hb, hac, hd, x, y, hxy⟩ :=
+    reduced_of_dvd (N := 11) (by norm_num) hp.pos (by exact_mod_cast hs)
+  have hbd := reduced_bound ha hb hac hd
+  push_cast at hd hbd
+  have haN : a ≤ 3 := by nlinarith
+  obtain ⟨hb1, hb2⟩ := abs_le.1 hb
+  interval_cases a <;> interval_cases b <;> (try omega)
+  · obtain rfl : c = 11 := by omega
+    exact ⟨x, y, Or.inl (by linear_combination hxy)⟩
+  · obtain rfl : c = 6 := by omega
+    have : ((2 : ℕ) : ℤ) ∣ p := ⟨x ^ 2 - x * y + 3 * y ^ 2, by linear_combination -hxy⟩
+    have := Int.natCast_dvd_natCast.1 this; omega
+  · obtain rfl : c = 6 := by omega
+    have : ((2 : ℕ) : ℤ) ∣ p := ⟨x ^ 2 + x * y + 3 * y ^ 2, by linear_combination -hxy⟩
+    have := Int.natCast_dvd_natCast.1 this; omega
+  · obtain rfl : c = 4 := by omega
+    exact ⟨x - 4 * y, x, Or.inr (by linear_combination 4 * hxy)⟩
+  · obtain rfl : c = 4 := by omega
+    exact ⟨x + 4 * y, x, Or.inr (by linear_combination 4 * hxy)⟩
+
+/-- **Theorem 23, p. 156**: the primes of the first column of Theorem 22 are `aa + 17bb` or their
+ninefolds are; the triples of those of the second column are. -/
+@[euler "E164, 156"]
+theorem theorem_23 {p : ℕ} (hp : p.Prime) :
+    (p % 68 ∈ [1, 9, 13, 49, 33, 25, 21, 53] →
+      ∃ a b : ℤ, a ^ 2 + 17 * b ^ 2 = p ∨ a ^ 2 + 17 * b ^ 2 = 9 * p) ∧
+    (p % 68 ∈ [3, 27, 39, 11, 31, 7, 63, 23] → ∃ a b : ℤ, a ^ 2 + 17 * b ^ 2 = 3 * p) := by
+  have key : p % 68 ∈ [1, 9, 13, 49, 33, 25, 21, 53, 3, 27, 39, 11, 31, 7, 63, 23] →
+      ((p % 17 ∈ [1, 9, 13, 15, 16, 8, 4, 2] →
+        ∃ a b : ℤ, a ^ 2 + 17 * b ^ 2 = p ∨ a ^ 2 + 17 * b ^ 2 = 9 * p) ∧
+      (p % 17 ∈ [3, 10, 5, 11, 14, 7, 12, 6] → ∃ a b : ℤ, a ^ 2 + 17 * b ^ 2 = 3 * p)) := by
+    intro h
+    have hodd : p % 2 = 1 := by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega
+    obtain ⟨s, hs⟩ := reciprocal (N := 17)
+      (S := [1, 9, 13, 49, 33, 25, 21, 53, 3, 27, 39, 11, 31, 7, 63, 23])
+      (by norm_num [List.forall_mem_cons]) (by decide) hp (by omega) (by simpa using h)
+    obtain ⟨a, b, c, ha, hb, hac, hd, x, y, hxy⟩ :=
+      reduced_of_dvd (N := 17) (by norm_num) hp.pos (by exact_mod_cast hs)
+    have hbd := reduced_bound ha hb hac hd
+    push_cast at hd hbd
+    have haN : a ≤ 4 := by nlinarith
+    obtain ⟨hb1, hb2⟩ := abs_le.1 hb
+    interval_cases a <;> interval_cases b <;> (try omega)
+    · obtain rfl : c = 17 := by omega
+      refine ⟨fun _ ↦ ⟨x, y, Or.inl (by linear_combination hxy)⟩, fun hL ↦ ?_⟩
+      exact (form_contra hxy _ hL (by decide)).elim
+    · obtain rfl : c = 9 := by omega
+      refine ⟨fun _ ↦ ⟨x + 8 * y, x - y, Or.inr (by linear_combination 9 * hxy)⟩, fun hL ↦ ?_⟩
+      exact (form_contra hxy _ hL (by decide)).elim
+    · obtain rfl : c = 9 := by omega
+      refine ⟨fun _ ↦ ⟨x - 8 * y, x + y, Or.inr (by linear_combination 9 * hxy)⟩, fun hL ↦ ?_⟩
+      exact (form_contra hxy _ hL (by decide)).elim
+    · obtain rfl : c = 6 := by omega
+      exact ⟨fun hL ↦ (form_contra hxy _ hL (by decide)).elim,
+        fun _ ↦ ⟨3 * x - y, y, by linear_combination 3 * hxy⟩⟩
+    · obtain rfl : c = 6 := by omega
+      exact ⟨fun hL ↦ (form_contra hxy _ hL (by decide)).elim,
+        fun _ ↦ ⟨3 * x + y, y, by linear_combination 3 * hxy⟩⟩
+  refine ⟨fun h ↦ (key ?_).1 ?_, fun h ↦ (key ?_).2 ?_⟩ <;>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢ <;> omega
+
+/-- **Theorem 26, p. 157**: every prime of the eighteen forms of Theorem 25, or its quadruple, is
+of the form `aa + 19bb`. -/
+@[euler "E164, 157"]
+theorem theorem_26 {p : ℕ} (hp : p.Prime)
+    (h : p % 76 ∈ [1, 25, 17, 45, 61, 35, 39, 63, 55, 5, 49, 9, 73, 7, 23, 43, 11, 47]) :
+    ∃ a b : ℤ, a ^ 2 + 19 * b ^ 2 = p ∨ a ^ 2 + 19 * b ^ 2 = 4 * p := by
+  have hodd : p % 2 = 1 := by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega
+  obtain ⟨s, hs⟩ := reciprocal (N := 19)
+    (S := [1, 25, 17, 45, 61, 35, 39, 63, 55, 5, 49, 9, 73, 7, 23, 43, 11, 47])
+    (by norm_num [List.forall_mem_cons]) (by decide) hp (by omega) (by simpa using h)
+  obtain ⟨a, b, c, ha, hb, hac, hd, x, y, hxy⟩ :=
+    reduced_of_dvd (N := 19) (by norm_num) hp.pos (by exact_mod_cast hs)
+  have hbd := reduced_bound ha hb hac hd
+  push_cast at hd hbd
+  have haN : a ≤ 5 := by nlinarith
+  obtain ⟨hb1, hb2⟩ := abs_le.1 hb
+  interval_cases a <;> interval_cases b <;> (try omega)
+  · obtain rfl : c = 19 := by omega
+    exact ⟨x, y, Or.inl (by linear_combination hxy)⟩
+  · obtain rfl : c = 10 := by omega
+    have : ((2 : ℕ) : ℤ) ∣ p := ⟨x ^ 2 - x * y + 5 * y ^ 2, by linear_combination -hxy⟩
+    have := Int.natCast_dvd_natCast.1 this; omega
+  · obtain rfl : c = 10 := by omega
+    have : ((2 : ℕ) : ℤ) ∣ p := ⟨x ^ 2 + x * y + 5 * y ^ 2, by linear_combination -hxy⟩
+    have := Int.natCast_dvd_natCast.1 this; omega
+  · obtain rfl : c = 5 := by omega
+    exact ⟨4 * x - y, y, Or.inr (by linear_combination 4 * hxy)⟩
+  · obtain rfl : c = 5 := by omega
+    exact ⟨4 * x + y, y, Or.inr (by linear_combination 4 * hxy)⟩
+
+/-- **Theorem 29, p. 159**: the primes `24m + 1`, `24m + 7` are `aa + 6bb`; the primes `24m + 5`,
+`24m + 11` are `2aa + 3bb`. -/
+@[euler "E164, 159"]
+theorem theorem_29 {p : ℕ} (hp : p.Prime) :
+    (p % 24 ∈ [1, 7] → ∃ a b : ℤ, a ^ 2 + 6 * b ^ 2 = p) ∧
+    (p % 24 ∈ [5, 11] → ∃ a b : ℤ, 2 * a ^ 2 + 3 * b ^ 2 = p) := by
+  have key : p % 24 ∈ [1, 7, 5, 11] →
+      (p % 3 ∈ [1] → ∃ a b : ℤ, a ^ 2 + 6 * b ^ 2 = p) ∧
+      (p % 3 ∈ [2] → ∃ a b : ℤ, 2 * a ^ 2 + 3 * b ^ 2 = p) := by
+    intro h
+    have hodd : p % 2 = 1 := by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega
+    obtain ⟨s, hs⟩ := reciprocal (N := 6) (S := [1, 7, 5, 11])
+      (by norm_num [List.forall_mem_cons]) (by decide) hp (by omega) (by simpa using h)
+    obtain ⟨a, b, c, ha, hb, hac, hd, x, y, hxy⟩ :=
+      reduced_of_dvd (N := 6) (by norm_num) hp.pos (by exact_mod_cast hs)
+    have hbd := reduced_bound ha hb hac hd
+    push_cast at hd hbd
+    have haN : a ≤ 2 := by nlinarith
+    obtain ⟨hb1, hb2⟩ := abs_le.1 hb
+    interval_cases a <;> interval_cases b <;> (try omega)
+    · obtain rfl : c = 6 := by omega
+      exact ⟨fun _ ↦ ⟨x, y, by linear_combination hxy⟩,
+        fun hL ↦ (form_contra hxy _ hL (by decide)).elim⟩
+    · obtain rfl : c = 3 := by omega
+      exact ⟨fun hL ↦ (form_contra hxy _ hL (by decide)).elim,
+        fun _ ↦ ⟨x, y, by linear_combination hxy⟩⟩
+  refine ⟨fun h ↦ (key ?_).1 ?_, fun h ↦ (key ?_).2 ?_⟩ <;>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢ <;> omega
+
+/-- **Theorem 32, p. 160**: the primes of the first column of Theorem 31 are `aa + 10bb`, those of
+the second column `2aa + 5bb`. -/
+@[euler "E164, 160"]
+theorem theorem_32 {p : ℕ} (hp : p.Prime) :
+    (p % 40 ∈ [1, 9, 11, 19] → ∃ a b : ℤ, a ^ 2 + 10 * b ^ 2 = p) ∧
+    (p % 40 ∈ [7, 23, 37, 13] → ∃ a b : ℤ, 2 * a ^ 2 + 5 * b ^ 2 = p) := by
+  have key : p % 40 ∈ [1, 9, 11, 19, 7, 23, 37, 13] →
+      (p % 5 ∈ [1, 4] → ∃ a b : ℤ, a ^ 2 + 10 * b ^ 2 = p) ∧
+      (p % 5 ∈ [2, 3] → ∃ a b : ℤ, 2 * a ^ 2 + 5 * b ^ 2 = p) := by
+    intro h
+    have hodd : p % 2 = 1 := by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega
+    obtain ⟨s, hs⟩ := reciprocal (N := 10) (S := [1, 9, 11, 19, 7, 23, 37, 13])
+      (by norm_num [List.forall_mem_cons]) (by decide) hp (by omega) (by simpa using h)
+    obtain ⟨a, b, c, ha, hb, hac, hd, x, y, hxy⟩ :=
+      reduced_of_dvd (N := 10) (by norm_num) hp.pos (by exact_mod_cast hs)
+    have hbd := reduced_bound ha hb hac hd
+    push_cast at hd hbd
+    have haN : a ≤ 3 := by nlinarith
+    obtain ⟨hb1, hb2⟩ := abs_le.1 hb
+    interval_cases a <;> interval_cases b <;> (try omega)
+    · obtain rfl : c = 10 := by omega
+      exact ⟨fun _ ↦ ⟨x, y, by linear_combination hxy⟩,
+        fun hL ↦ (form_contra hxy _ hL (by decide)).elim⟩
+    · obtain rfl : c = 5 := by omega
+      exact ⟨fun hL ↦ (form_contra hxy _ hL (by decide)).elim,
+        fun _ ↦ ⟨x, y, by linear_combination hxy⟩⟩
+  refine ⟨fun h ↦ (key ?_).1 ?_, fun h ↦ (key ?_).2 ?_⟩ <;>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢ <;> omega
+
+/-- **Theorem 35, pp. 160–161**: the primes of the first column of Theorem 34 are `aa + 14bb` or
+`2aa + 7bb`; the triples of those of the second column are `aa + 14bb`. -/
+@[euler "E164, 160"]
+theorem theorem_35 {p : ℕ} (hp : p.Prime) :
+    (p % 56 ∈ [1, 9, 25, 15, 23, 39] →
+      ∃ a b : ℤ, a ^ 2 + 14 * b ^ 2 = p ∨ 2 * a ^ 2 + 7 * b ^ 2 = p) ∧
+    (p % 56 ∈ [3, 27, 19, 5, 45, 13] → ∃ a b : ℤ, a ^ 2 + 14 * b ^ 2 = 3 * p) := by
+  have key : p % 56 ∈ [1, 9, 25, 15, 23, 39, 3, 27, 19, 5, 45, 13] →
+      (p % 7 ∈ [1, 2, 4] → ∃ a b : ℤ, a ^ 2 + 14 * b ^ 2 = p ∨ 2 * a ^ 2 + 7 * b ^ 2 = p) ∧
+      (p % 7 ∈ [3, 5, 6] → ∃ a b : ℤ, a ^ 2 + 14 * b ^ 2 = 3 * p) := by
+    intro h
+    have hodd : p % 2 = 1 := by simp only [List.mem_cons, List.not_mem_nil, or_false] at h; omega
+    obtain ⟨s, hs⟩ := reciprocal (N := 14) (S := [1, 9, 25, 15, 23, 39, 3, 27, 19, 5, 45, 13])
+      (by norm_num [List.forall_mem_cons]) (by decide) hp (by omega) (by simpa using h)
+    obtain ⟨a, b, c, ha, hb, hac, hd, x, y, hxy⟩ :=
+      reduced_of_dvd (N := 14) (by norm_num) hp.pos (by exact_mod_cast hs)
+    have hbd := reduced_bound ha hb hac hd
+    push_cast at hd hbd
+    have haN : a ≤ 4 := by nlinarith
+    obtain ⟨hb1, hb2⟩ := abs_le.1 hb
+    interval_cases a <;> interval_cases b <;> (try omega)
+    · obtain rfl : c = 14 := by omega
+      exact ⟨fun _ ↦ ⟨x, y, Or.inl (by linear_combination hxy)⟩,
+        fun hL ↦ (form_contra hxy _ hL (by decide)).elim⟩
+    · obtain rfl : c = 7 := by omega
+      exact ⟨fun _ ↦ ⟨x, y, Or.inr (by linear_combination hxy)⟩,
+        fun hL ↦ (form_contra hxy _ hL (by decide)).elim⟩
+    · obtain rfl : c = 5 := by omega
+      exact ⟨fun hL ↦ (form_contra hxy _ hL (by decide)).elim,
+        fun _ ↦ ⟨3 * x - y, y, by linear_combination 3 * hxy⟩⟩
+    · obtain rfl : c = 5 := by omega
+      exact ⟨fun hL ↦ (form_contra hxy _ hL (by decide)).elim,
+        fun _ ↦ ⟨3 * x + y, y, by linear_combination 3 * hxy⟩⟩
+  refine ⟨fun h ↦ (key ?_).1 ?_, fun h ↦ (key ?_).2 ?_⟩ <;>
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢ <;> omega
 
 end Euler.E164
