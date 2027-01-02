@@ -43,15 +43,16 @@ For `y'''' - 2y''' + 2y' - y = e^{2x}`, where `P = (z - 1)³ (z + 1)`, Rule I gi
 part `-1/24 e^{2x}`, Rule III `K = 2` and the part `1/2 e^{2x}` (`rule_three_parts`); their sum
 `11/24 e^{2x}` is no solution, and `1/3 e^{2x}` is one (`rule_three_example`).
 
-**Rules IV and VI (§ 22, pp. 32–33).** For `P = (z − 1)⁴(z + 1)` and `X = e^{2x}` Rules I and IV
-give `K = 16` and `K = 2` and the parts `1/48 e^{2x}` and `1/2 e^{2x}` (`rule_four_parts`), whose
+**Rules IV, VI and VII (§ 22, pp. 32–33).** For `P = (z − 1)⁴(z + 1)` and `X = e^{2x}` Rules I
+and IV give `K = 16` and `K = 2` and the parts `1/48 e^{2x}` and `1/2 e^{2x}` (`rule_four_parts`), whose
 sum is no solution, while `1/3 e^{2x}` is (`rule_four_example`). For `P = (zz + 1)²(z + 1)` and
 `X = e^{x}` Rule VI, with `M = N = −4`, gives `−e^{x}/8` and Rule I `e^{x}/8`; their sum `0` is no
-solution, while `e^{x}/8` is (`rule_six_example`).
+solution, while `e^{x}/8` is (`rule_six_example`). For `P = (zz + 1)³(z + 1)` Rule VII, with
+`M = 8`, `N = −8`, gives `−e^{x}/16` against the `e^{x}/16` of Rule I (`rule_seven_example`).
 
 **Limits.** `X` is infinitely differentiable, and the integrals are taken from `0`, with free
-constants. Rules III, IV and VI are refuted by examples only. Rule V, which is right, and Rule VII
-are not treated here.
+constants. Rules III, IV, VI and VII are refuted by examples only. Rule V, which is right, is not
+treated here.
 -/
 
 open Real Polynomial Finset
@@ -607,6 +608,61 @@ theorem rule_six_example (x : ℝ) :
   · rw [show exp (-x) / 4 * (exp (2 * x) / 2) = exp (-x) * exp (2 * x) / 8 by ring, ← exp_add]
     ring_nf
   · simp
+  · simp only [iteratedDeriv_exp]
+    ring_nf
+
+theorem deriv_ab (a b : ℝ) :
+    deriv (fun x => a * (exp x * sin x) + b * (exp x * cos x)) =
+      fun x => (a - b) * (exp x * sin x) + (a + b) * (exp x * cos x) :=
+  funext fun x => (((hasDerivAt_exp_sin x).const_mul a).add
+    ((hasDerivAt_exp_cos x).const_mul b)).deriv.trans (by ring)
+
+/-- The two triple integrals of Rule VII for `X = e^{x}`, `k = 1`, `Φ = 90°`:
+`e^{x}(sin x − cos x)/4` has the third derivative `e^{x} cos x`, and `−e^{x}(sin x + cos x)/4` has
+`e^{x} sin x`. -/
+theorem rule_seven_integrals :
+    iteratedDeriv 3 (fun x => 1 / 4 * (exp x * sin x) + -1 / 4 * (exp x * cos x)) =
+      (fun x => exp x * cos x) ∧
+    iteratedDeriv 3 (fun x => -1 / 4 * (exp x * sin x) + -1 / 4 * (exp x * cos x)) =
+      (fun x => exp x * sin x) := by
+  refine ⟨?_, ?_⟩ <;>
+  · rw [iteratedDeriv_succ', iteratedDeriv_succ', iteratedDeriv_one, deriv_ab, deriv_ab, deriv_ab]
+    funext x
+    ring
+
+/-- **Rule VII**, for `P = (zz + 1)³(z + 1) = z⁷ + z⁶ + 3z⁵ + 3z⁴ + 3z³ + 3zz + z + 1` and
+`X = e^{x}`: `k = 1`, `Φ = 90°`, so `M = D + 4Ek cos Φ + 10Fkk cos 2Φ + 20Gk³ cos 3Φ +
+35Hk⁴ cos 4Φ = 8` and `N = 4Ek sin Φ + 10Fkk sin 2Φ + 20Gk³ sin 3Φ + 35Hk⁴ sin 4Φ = −8`. With the
+triple integrals of `rule_seven_integrals` the part of Rule VII is `−e^{x}/16`; that of Rule I for
+`z + 1`, with `K = 8`, is `e^{x}/16`. Their sum is again `0`; `e^{x}/16` is the solution. -/
+@[euler "E188, 33"]
+theorem rule_seven_example (x : ℝ) :
+    (3 + 4 * 3 * cos (π / 2) + 10 * 3 * cos π + 20 * 1 * cos (3 * π / 2) +
+      35 * 1 * cos (2 * π) : ℝ) = 8 ∧
+    (4 * 3 * sin (π / 2) + 10 * 3 * sin π + 20 * 1 * sin (3 * π / 2) +
+      35 * 1 * sin (2 * π) : ℝ) = -8 ∧
+    2 / (8 ^ 2 + (-8) ^ 2) * ((8 * cos x + -8 * sin x) *
+        (1 / 4 * (exp x * sin x) + -1 / 4 * (exp x * cos x)) +
+      (8 * sin x - -8 * cos x) * (-1 / 4 * (exp x * sin x) + -1 / 4 * (exp x * cos x))) =
+        -(exp x / 16) ∧
+    (1 + 2 * 3 * (-1) + 3 * 3 * (-1) ^ 2 + 4 * 3 * (-1) ^ 3 + 5 * 3 * (-1) ^ 4 +
+      6 * 1 * (-1) ^ 5 + 7 * 1 * (-1) ^ 6 : ℝ) = 8 ∧
+    exp (-x) / 8 * (exp (2 * x) / 2) = exp x / 16 ∧
+    (let L : (ℝ → ℝ) → ℝ := fun y => iteratedDeriv 7 y x + iteratedDeriv 6 y x +
+      3 * iteratedDeriv 5 y x + 3 * iteratedDeriv 4 y x + 3 * iteratedDeriv 3 y x +
+      3 * iteratedDeriv 2 y x + iteratedDeriv 1 y x + y x
+    L (fun x => 1 / 16 * exp (1 * x)) = exp x) := by
+  have c3 : cos (3 * π / 2) = 0 := by
+    rw [show 3 * π / 2 = π / 2 + π by ring, cos_add_pi, cos_pi_div_two, neg_zero]
+  have s3 : sin (3 * π / 2) = -1 := by
+    rw [show 3 * π / 2 = π / 2 + π by ring, sin_add_pi, sin_pi_div_two]
+  refine ⟨?_, ?_, ?_, by norm_num, ?_, ?_⟩
+  · rw [cos_pi_div_two, cos_pi, c3, cos_two_pi]; norm_num
+  · rw [sin_pi_div_two, sin_pi, s3, sin_two_pi]; norm_num
+  · have := sin_sq_add_cos_sq x
+    linear_combination (-(exp x) / 16) * this
+  · rw [show exp (-x) / 8 * (exp (2 * x) / 2) = exp (-x) * exp (2 * x) / 16 by ring, ← exp_add]
+    ring_nf
   · simp only [iteratedDeriv_exp]
     ring_nf
 
