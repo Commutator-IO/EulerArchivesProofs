@@ -11,19 +11,27 @@ import Euler.Attr
 @[expose] public section
 
 /-!
-# Euler, E157: the seventh roots of unity (§§ 46–47, pp. 57–59)
+# Euler, E157: the seventh roots of unity (§§ 42–47, pp. 54–59)
 
 Leonhard Euler, « De extractione radicum ex quantitatibus irrationalibus », Commentarii academiae
 scientiarum Petropolitanae 13 (1751), pp. 16–60.
 
-**What the pages state.** On p. 59 six expressions are given, in square and cube roots, whose
+**What the pages state.** § 42 (p. 54) splits `x⁶ + ⋯ + x + 1` into three factors `x² + ux + 1`,
+where `u` is a root of `u³ − u² − 2u + 1 = 0`. § 44 (p. 56) puts `v = √(u² − 4)` and finds
+`v⁶ + 7v⁴ + 14v² + 7 = 0`, with the factors `v³ ± v²√−7 ± √−7`. On p. 59 six expressions are given, in square and cube roots, whose
 seventh powers are said to be `1`. With `w = √−3`, `v = √−7` and the cube roots `r`, `s` of
 `7 · (−(1 + 3w)/2)` and `7 · (−(1 − 3w)/2)`, the pair II, III is
 `−(1 ± v)/6 − (v ± (−2 + w)) r/(6v) − (v ± (−2 − w)) s/(6v)` (the minus before the last term is
 wanting in the print). The pairs IV, V and VI, VII have `r (−1 ± w)/2` and `s (−1 ∓ w)/2` in the
 place of `r` and `s`.
 
-**What this file proves.** With `−w` for `w` outside the cube roots, and `∓` for the first `±`, the
+**What this file proves.** The splitting of § 42 (`factors`, `root_of_factor`) and the equations of
+§ 44 (`equation_v`, `factors_v`). As a complement, with `v² = −s²` the equation of § 44 is the one
+Jost Bürgi found for the side of the regular heptagon: its roots are the squares of the side and of
+the two diagonals (`chord_equation`, `chord_roots`), with product `7` (`chord_prod`), and it is an
+Eisenstein polynomial at `7` (`eisenstein`).
+
+For p. 59: with `−w` for `w` outside the cube roots, and `∓` for the first `±`, the
 expressions are seventh roots of unity (`corrected`), for all three choices of `r`, with `s` such
 that `rs = 7`; these give the three pairs (`three_choices`). As printed none is, whether the first
 sign is `±` or `∓` (`printed`).
@@ -222,5 +230,155 @@ theorem printed (h : Roots w v r s) {e e' : ℂ} (he : e ^ 2 = 1) (he' : e' ^ 2 
     · have h12 : t = 7 / 2 := by linear_combination (-1 / 2) * h11
       rw [h12] at ht
       norm_num at ht
+
+/-! ## §§ 42–44: the cubic equation and the equation of the sixth degree -/
+
+section CommRing
+
+variable {R : Type*} [CommRing R]
+
+/-- § 42: if `p`, `q`, `r` are the three roots of `u³ − u² − 2u + 1 = 0`, given by their symmetric
+functions, then `x⁶ + ⋯ + x + 1` is the product of the three factors `x² + px + 1`, `x² + qx + 1`,
+`x² + rx + 1`. -/
+@[euler "E157, 54"]
+theorem factors {p q r : R} (h1 : p + q + r = 1) (h2 : p * q + p * r + q * r = -2)
+    (h3 : p * q * r = -1) (x : R) :
+    x ^ 6 + x ^ 5 + x ^ 4 + x ^ 3 + x ^ 2 + x + 1 =
+      (x ^ 2 + p * x + 1) * (x ^ 2 + q * x + 1) * (x ^ 2 + r * x + 1) := by
+  linear_combination (-(x * (x ^ 2 + 1) ^ 2)) * h1 - x ^ 2 * (x ^ 2 + 1) * h2 - x ^ 3 * h3
+
+/-- § 42: a root of one of the factors is a seventh root of unity. -/
+@[euler "E157, 54"]
+theorem root_of_factor {u x : R} (hu : u ^ 3 - u ^ 2 - 2 * u + 1 = 0)
+    (hx : x ^ 2 + u * x + 1 = 0) : x ^ 7 = 1 := by
+  linear_combination (x - 1) * (x ^ 4 + (1 - u) * x ^ 3 + (u ^ 2 - u) * x ^ 2 + (1 - u) * x + 1) *
+    hx - (x - 1) * x ^ 3 * hu
+
+/-- § 44: with `v² = u² − 4`, the relation from which the radical is removed. -/
+@[euler "E157, 56"]
+theorem relation_v {u v : R} (hu : u ^ 3 - u ^ 2 - 2 * u + 1 = 0) (hv : v ^ 2 = u ^ 2 - 4) :
+    (v ^ 2 + 2) * u = v ^ 2 + 3 := by
+  linear_combination hu + (u - 1) * hv
+
+/-- § 44: the equation of the sixth degree for `v = √(u² − 4)`. -/
+@[euler "E157, 56"]
+theorem equation_v {u v : R} (hu : u ^ 3 - u ^ 2 - 2 * u + 1 = 0) (hv : v ^ 2 = u ^ 2 - 4) :
+    v ^ 6 + 7 * v ^ 4 + 14 * v ^ 2 + 7 = 0 := by
+  linear_combination ((v ^ 2 + 2) * u + v ^ 2 + 3) * relation_v hu hv + (v ^ 2 + 2) ^ 2 * hv
+
+/-- § 44: its two factors of the third degree, with `a = √−7`. -/
+@[euler "E157, 56"]
+theorem factors_v {a : R} (ha : a ^ 2 = -7) (v : R) :
+    v ^ 6 + 7 * v ^ 4 + 14 * v ^ 2 + 7 =
+      (v ^ 3 + a * v ^ 2 + a) * (v ^ 3 - a * v ^ 2 - a) := by
+  linear_combination (v ^ 2 + 1) ^ 2 * ha
+
+end CommRing
+
+/-! ## The same equation on the heptagon
+
+With `v² = −s²` the equation of § 44 is `7 − 14s² + 7s⁴ − s⁶ = 0`, which Kepler reports from Jost
+Bürgi for the side `s` of the regular heptagon of radius 1 (*Harmonices mundi*, 1619, Book I,
+Prop. XLV). Euler does not speak of the heptagon in these pages; this part is a complement. -/
+
+/-- The chord `2 sin(kπ/7)` of the circle of radius 1: for `k = 1, 2, 3` the side and the two
+diagonals of the regular heptagon. -/
+noncomputable def chord (k : ℕ) : ℝ := 2 * Real.sin (k * Real.pi / 7)
+
+theorem chord_sq (k : ℕ) : chord k ^ 2 = 2 - 2 * Real.cos (2 * (k * Real.pi / 7)) := by
+  rw [chord, Real.cos_two_mul, Real.cos_sq']
+  ring
+
+/-- Bürgi's equation holds for the side and the two diagonals. -/
+theorem chord_equation {k : ℕ} (h0 : 0 < k) (h7 : k < 7) :
+    7 - 14 * chord k ^ 2 + 7 * chord k ^ 4 - chord k ^ 6 = 0 := by
+  set c := Real.cos (2 * (k * Real.pi / 7)) with hc
+  have hs : chord k ^ 2 = 2 - 2 * c := chord_sq k
+  have h4 : Real.cos (2 * (2 * (2 * (k * Real.pi / 7)))) =
+      Real.cos (3 * (2 * (k * Real.pi / 7))) := by
+    rw [← Real.cos_nat_mul_two_pi_sub (3 * (2 * (k * Real.pi / 7))) k]
+    congr 1
+    ring
+  rw [Real.cos_two_mul, Real.cos_two_mul, Real.cos_three_mul, ← hc] at h4
+  have hpos : 0 < chord k := by
+    have h1 : (0 : ℝ) < k := by exact_mod_cast h0
+    have h2 : (k : ℝ) < 7 := by exact_mod_cast h7
+    have h3 : 0 < Real.sin (k * Real.pi / 7) :=
+      Real.sin_pos_of_pos_of_lt_pi (by positivity) (by nlinarith [Real.pi_pos])
+    rw [chord]
+    positivity
+  have hc1 : c - 1 ≠ 0 := by
+    have := pow_pos hpos 2
+    intro h
+    linarith
+  have h8 : 8 * c ^ 3 + 4 * c ^ 2 - 4 * c - 1 = 0 :=
+    (mul_eq_zero.1 (by linear_combination h4 :
+      (c - 1) * (8 * c ^ 3 + 4 * c ^ 2 - 4 * c - 1) = 0)).resolve_left hc1
+  have e4 : chord k ^ 4 = (chord k ^ 2) ^ 2 := by ring
+  have e6 : chord k ^ 6 = (chord k ^ 2) ^ 3 := by ring
+  rw [e4, e6, hs]
+  linear_combination h8
+
+theorem chord_sq_lt {j k : ℕ} (hjk : j < k) (hk : k ≤ 3) : chord j ^ 2 < chord k ^ 2 := by
+  have h1 : (j : ℝ) < k := by exact_mod_cast hjk
+  have h2 : (k : ℝ) ≤ 3 := by exact_mod_cast hk
+  have h3 := Real.pi_pos
+  have h4 : Real.cos (2 * (k * Real.pi / 7)) < Real.cos (2 * (j * Real.pi / 7)) :=
+    Real.cos_lt_cos_of_nonneg_of_le_pi (by positivity) (by nlinarith) (by nlinarith)
+  rw [chord_sq, chord_sq]
+  linarith
+
+/-- The squares of the side and of the two diagonals are the three roots of
+`y³ − 7y² + 14y − 7`. -/
+theorem chord_roots (y : ℝ) : y ^ 3 - 7 * y ^ 2 + 14 * y - 7 =
+    (y - chord 1 ^ 2) * (y - chord 2 ^ 2) * (y - chord 3 ^ 2) := by
+  have h1 := chord_equation (k := 1) (by norm_num) (by norm_num)
+  have h2 := chord_equation (k := 2) (by norm_num) (by norm_num)
+  have h3 := chord_equation (k := 3) (by norm_num) (by norm_num)
+  have h12 := (chord_sq_lt (j := 1) (k := 2) (by norm_num) (by norm_num)).ne
+  have h13 := (chord_sq_lt (j := 1) (k := 3) (by norm_num) (by norm_num)).ne
+  have h23 := (chord_sq_lt (j := 2) (k := 3) (by norm_num) (by norm_num)).ne
+  rw [show chord 1 ^ 4 = (chord 1 ^ 2) ^ 2 by ring, show chord 1 ^ 6 = (chord 1 ^ 2) ^ 3 by ring]
+    at h1
+  rw [show chord 2 ^ 4 = (chord 2 ^ 2) ^ 2 by ring, show chord 2 ^ 6 = (chord 2 ^ 2) ^ 3 by ring]
+    at h2
+  rw [show chord 3 ^ 4 = (chord 3 ^ 2) ^ 2 by ring, show chord 3 ^ 6 = (chord 3 ^ 2) ^ 3 by ring]
+    at h3
+  generalize chord 1 ^ 2 = a at *
+  generalize chord 2 ^ 2 = b at *
+  generalize chord 3 ^ 2 = c at *
+  have hab : a ^ 2 + a * b + b ^ 2 - 7 * (a + b) + 14 = 0 :=
+    mul_left_cancel₀ (sub_ne_zero.2 h12) (by linear_combination h2 - h1)
+  have hac : a ^ 2 + a * c + c ^ 2 - 7 * (a + c) + 14 = 0 :=
+    mul_left_cancel₀ (sub_ne_zero.2 h13) (by linear_combination h3 - h1)
+  have e1 : a + b + c = 7 :=
+    mul_left_cancel₀ (sub_ne_zero.2 h23) (by linear_combination hab - hac)
+  have e2 : a * b + a * c + b * c = 14 := by linear_combination (a + b) * e1 - hab
+  have e3 : a * b * c = 7 := by linear_combination a * e2 - a ^ 2 * e1 - h1
+  linear_combination y ^ 2 * e1 - y * e2 + e3
+
+/-- The product of the squares of the side and of the two diagonals is `7`. -/
+theorem chord_prod : chord 1 ^ 2 * chord 2 ^ 2 * chord 3 ^ 2 = 7 := by
+  linear_combination chord_roots 0
+
+open Polynomial in
+/-- `y³ − 7y² + 14y − 7` is an Eisenstein polynomial at `7`. -/
+theorem eisenstein :
+    (X ^ 3 - 7 * X ^ 2 + 14 * X - 7 : ℤ[X]).IsEisensteinAt (Ideal.span {7}) := by
+  have hf : (X ^ 3 - 7 * X ^ 2 + 14 * X - 7 : ℤ[X]) =
+      C 1 * X ^ 3 + C (-7) * X ^ 2 + C 14 * X + C (-7) := by
+    simp only [map_neg, map_one, map_ofNat]
+    ring
+  have hd : (C 1 * X ^ 3 + C (-7) * X ^ 2 + C 14 * X + C (-7) : ℤ[X]).natDegree = 3 :=
+    natDegree_cubic one_ne_zero
+  rw [hf]
+  refine ⟨?_, fun {n} hn ↦ ?_, ?_⟩
+  · rw [leadingCoeff_cubic one_ne_zero, Ideal.mem_span_singleton]
+    norm_num
+  · rw [hd] at hn
+    rw [Ideal.mem_span_singleton]
+    interval_cases n <;> simp [coeff_X]
+  · rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton]
+    simp [coeff_X]
 
 end Euler.E157
