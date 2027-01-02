@@ -61,13 +61,18 @@ value `p` (`theorem_17`, `theorem_20`, `theorem_23`, `theorem_26`, `theorem_29`,
 `5aa + 6bb` (`theorem_28_2_3` … `theorem_40_5_6`), with the exclusions of Theorems 30, 33 and 36
 (`theorem_30_2_3`, `theorem_33_2_5`, `theorem_36_2_7`).
 
+**The Consectaria of Annotationes 11 and 12 (p. 168).** No number `2abc − b − c` is a square when
+`b` or `c` is `4n − 1` (`consectarium_11`), nor `2abc − b + c` when `a` is odd and `b` is `4n + 1`
+or `4n + 2` (`consectarium_12`), for any `c`. As for `never_square`: here
+`(2ab ∓ 1)(2ac − 1) = 2ayy ± 1`, and `J(∓2a | 2ab ∓ 1) = −1` (`jacobi_11`, `jacobi_12`).
+
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The Annotationes 2–16 and the Consectaria of Annotationes 11 and 12, p. 168
-(`2abc − b − c` and `2abc − b + c` never squares, under Euler's conditions) are not treated, nor
-that the primes of Theorems 42 and 43 have infinitely many such forms. The proof rests on the law of
-quadratic reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The Annotationes 2–16 themselves (the counts of Annotatio 6, the table of Annotatio 9)
+are not treated, nor that the primes of Theorems 42 and 43 have infinitely many such forms. The
+proof rests on the law of quadratic reciprocity, first proved by Gauss, in the form Mathlib gives it
+for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -1637,5 +1642,117 @@ theorem theorem_40_5_6 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime
     (S := [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43,
       79]) (by norm_num) (by admits) hab r hr hd
   simpa only [show (((5 : ℤ) * 6).natAbs) = 30 by norm_num] using h
+
+/-! ### The Consectaria of Annotationes 11 and 12 (p. 168) -/
+
+/-- If `M ∣ zz − A` with `z` prime to `M`, then `J(A | M) = 1`. -/
+theorem jacobi_of_sq {A z : ℤ} {M : ℕ} (hd : (M : ℤ) ∣ z ^ 2 - A) (hz : IsCoprime z M) :
+    J(A | M) = 1 := by
+  have h : A % M = z ^ 2 % M := Int.modEq_iff_dvd.2 hd
+  rw [jacobiSym.mod_left, h, ← jacobiSym.mod_left]
+  exact jacobiSym.sq_one' (Int.isCoprime_iff_gcd_eq_one.1 hz)
+
+/-- `J(−2a | 2ab − 1) = −1` when `b = 4m + 3`. -/
+theorem jacobi_11 {a b : ℕ} (ha : 0 < a) (hb : b % 4 = 3) :
+    J(-(2 * a : ℤ) | 2 * a * b - 1) = -1 := by
+  have hM : (2 * a * b - 1) % (4 * (-(2 * a : ℤ)).natAbs) = 6 * a - 1 := by
+    have : (-(2 * a : ℤ)).natAbs = 2 * a := by omega
+    rw [this]
+    obtain ⟨k, rfl⟩ : ∃ k, b = 4 * k + 3 := ⟨b / 4, by omega⟩
+    have : 2 * a * (4 * k + 3) - 1 = (6 * a - 1) + 4 * (2 * a) * k := by
+      rw [show 2 * a * (4 * k + 3) = 8 * a * k + 6 * a by ring]; ring_nf; omega
+    rw [this, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+  have hodd : Odd (2 * a * b - 1) := by
+    have : 0 < 2 * a * b := Nat.mul_pos (by omega) (by omega)
+    have e : 2 * a * b = 2 * (a * b) := by ring
+    rw [Nat.odd_iff]; omega
+  have hodd' : Odd (6 * a - 1) := by rw [Nat.odd_iff]; omega
+  rw [jacobiSym.mod_right _ hodd, hM]
+  have h3 : J((-3 : ℤ) | 6 * a - 1) = -1 := by
+    rw [jacobiSym.mod_right _ hodd']
+    rcases Nat.even_or_odd a with ⟨k, rfl⟩ | ⟨k, rfl⟩
+    · rw [show (6 * (k + k) - 1) % (4 * (-3 : ℤ).natAbs) = 11 by norm_num; omega]; norm_num
+    · rw [show (6 * (2 * k + 1) - 1) % (4 * (-3 : ℤ).natAbs) = 5 by norm_num; omega]; norm_num
+  have h6 : J((-(2 * a : ℤ)) * (-3) | 6 * a - 1) = 1 := by
+    rw [jacobiSym.mod_left, show ((6 * a - 1 : ℕ) : ℤ) = 6 * a - 1 by omega,
+      show (-(2 * a : ℤ)) * (-3) % (6 * a - 1) = 1 % (6 * a - 1) from
+        Int.modEq_iff_dvd.mpr ⟨-1, by ring⟩,
+      show (6 * a - 1 : ℤ) = ((6 * a - 1 : ℕ) : ℤ) by omega, ← jacobiSym.mod_left,
+      jacobiSym.one_left]
+  rw [jacobiSym.mul_left, h3] at h6
+  linarith
+
+/-- **Consectarium of Annotatio 11, p. 168**: no number `2abc − b − c` is a square when `b` or `c`
+is `4n − 1`. -/
+@[euler "E164, 168"]
+theorem consectarium_11 {a b c : ℕ} (ha : 0 < a) (hbc : b % 4 = 3 ∨ c % 4 = 3) (y : ℤ) :
+    (2 * a * b * c - b - c : ℤ) ≠ y ^ 2 := by
+  wlog hb : b % 4 = 3 generalizing b c
+  · have hc : c % 4 = 3 := by omega
+    intro h
+    exact this (b := c) (c := b) (Or.inl hc) hc (by linear_combination h)
+  intro h
+  have hb0 : 0 < b := by omega
+  have hM : ((2 * a * b - 1 : ℕ) : ℤ) = 2 * a * b - 1 := by
+    have : 1 ≤ 2 * a * b := Nat.mul_pos (by omega) hb0
+    push_cast [this]; ring
+  have key : (2 * a * b - 1 : ℤ) * (2 * a * c - 1) = 2 * a * y ^ 2 + 1 := by
+    linear_combination 2 * a * h
+  have hd : ((2 * a * b - 1 : ℕ) : ℤ) ∣ (2 * a * y) ^ 2 - (-(2 * a : ℤ)) :=
+    ⟨2 * a * (2 * a * c - 1), by rw [hM]; linear_combination (-2 * a) * key⟩
+  have hz : IsCoprime (2 * a * y) ((2 * a * b - 1 : ℕ) : ℤ) :=
+    ⟨-y, 2 * a * c - 1, by rw [hM]; linear_combination key⟩
+  have := jacobi_of_sq hd hz
+  rw [jacobi_11 ha hb] at this
+  norm_num at this
+
+/-- `J(2a | 2ab + 1) = −1` when `a` is odd and `b` is `4m + 1` or `4m + 2`. -/
+theorem jacobi_12 {a b : ℕ} (ha : a % 2 = 1) (hb : b % 4 = 1 ∨ b % 4 = 2) :
+    J((2 * a : ℤ) | 2 * a * b + 1) = -1 := by
+  have hodd : Odd (2 * a * b + 1) := by
+    have e : 2 * a * b = 2 * (a * b) := by ring
+    rw [Nat.odd_iff]; omega
+  rw [jacobiSym.mod_right _ hodd, show (2 * a : ℤ).natAbs = 2 * a by omega]
+  rcases hb with hb | hb
+  · obtain ⟨k, rfl⟩ : ∃ k, b = 4 * k + 1 := ⟨b / 4, by omega⟩
+    have e : 2 * a * (4 * k + 1) + 1 = (2 * a + 1) + 4 * (2 * a) * k := by ring
+    rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    have ho : Odd (2 * a + 1) := by rw [Nat.odd_iff]; omega
+    rw [jacobiSym.mod_left, show ((2 * a + 1 : ℕ) : ℤ) = 2 * a + 1 by push_cast; ring,
+      show (2 * a : ℤ) % (2 * a + 1) = -1 % (2 * a + 1) from Int.modEq_iff_dvd.mpr ⟨-1, by ring⟩,
+      show (2 * a + 1 : ℤ) = ((2 * a + 1 : ℕ) : ℤ) by push_cast; ring, ← jacobiSym.mod_left,
+      jacobiSym.at_neg_one ho, ZMod.χ₄_nat_three_mod_four (by omega)]
+  · obtain ⟨k, rfl⟩ : ∃ k, b = 4 * k + 2 := ⟨b / 4, by omega⟩
+    have e : 2 * a * (4 * k + 2) + 1 = (4 * a + 1) + 4 * (2 * a) * k := by ring
+    rw [e, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    have ho : Odd (4 * a + 1) := by rw [Nat.odd_iff]; omega
+    have h4 : J((2 * a : ℤ) * 2 | 4 * a + 1) = 1 := by
+      rw [jacobiSym.mod_left, show ((4 * a + 1 : ℕ) : ℤ) = 4 * a + 1 by push_cast; ring,
+        show (2 * a : ℤ) * 2 % (4 * a + 1) = -1 % (4 * a + 1) from
+          Int.modEq_iff_dvd.mpr ⟨-1, by ring⟩,
+        show (4 * a + 1 : ℤ) = ((4 * a + 1 : ℕ) : ℤ) by push_cast; ring, ← jacobiSym.mod_left,
+        jacobiSym.at_neg_one ho, ZMod.χ₄_nat_one_mod_four (by omega)]
+    have h2 : J((2 : ℤ) | 4 * a + 1) = -1 := by
+      rw [jacobiSym.mod_right _ ho, show (4 * a + 1) % (4 * (2 : ℤ).natAbs) = 5 by norm_num; omega]
+      norm_num
+    rw [jacobiSym.mul_left, h2] at h4
+    linarith
+
+/-- **Consectarium of Annotatio 12, p. 168**: no number `2abc − b + c` is a square when `a` is odd
+and `b` is `4n + 1` or `4n + 2`. -/
+@[euler "E164, 168"]
+theorem consectarium_12 {a b : ℕ} (ha : a % 2 = 1) (hb : b % 4 = 1 ∨ b % 4 = 2) (c y : ℤ) :
+    (2 * a * b * c - b + c : ℤ) ≠ y ^ 2 := by
+  intro h
+  have hM : ((2 * a * b + 1 : ℕ) : ℤ) = 2 * a * b + 1 := by push_cast; ring
+  have key : (2 * a * b + 1 : ℤ) * (2 * a * c - 1) = 2 * a * y ^ 2 - 1 := by
+    linear_combination 2 * a * h
+  have hd : ((2 * a * b + 1 : ℕ) : ℤ) ∣ (2 * a * y) ^ 2 - (2 * a : ℤ) :=
+    ⟨2 * a * (2 * a * c - 1), by rw [hM]; linear_combination (-2 * a) * key⟩
+  have hz : IsCoprime (2 * a * y) ((2 * a * b + 1 : ℕ) : ℤ) :=
+    ⟨y, -(2 * a * c - 1), by rw [hM]; linear_combination -key⟩
+  have := jacobi_of_sq hd hz
+  rw [jacobi_12 ha hb] at this
+  norm_num at this
 
 end Euler.E164
