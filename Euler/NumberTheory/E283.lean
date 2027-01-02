@@ -1016,8 +1016,8 @@ theorem rowRight_spec {a : ℕ} {ds : List (ℕ × ℕ)} (ha : a < 2000) (h : ro
 `82`, `193` stands out of place; under `457`, `3` for `2`; under `507`, `553` and `560`, `53` is
 wanting; under `693`, `12` for `17`; the last divisors of `733` and `737` are exchanged; under
 `914`, `331` for `313`; under `1068`, `5⁵` for `5⁶`; under `1080`, `773`, which belongs under
-`1090`; under `1234`, `421` is wanting; under `1288`, `1033`, which belongs under `1388`; under `1292`,
-`1318` and `1395`, `421`, `1069` and `1021` are wanting; under `1490`, `313` for nothing. -/
+`1090`; under `1234`, `421` is wanting; under `1288`, `1033`, which belongs under `1388`; under
+`1292`, `1318` and `1395`, `421`, `1069` and `1021` are wanting; under `1490`, `313` for nothing. -/
 @[euler "E283, 128"]
 theorem divisor_table :
     divisorTable.map Prod.fst = List.range' 1 1500 ∧
