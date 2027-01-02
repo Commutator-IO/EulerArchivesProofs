@@ -40,17 +40,21 @@ removed or reduced to `j = 1` (or `j = 2` for Theorem 11) modulo small numbers (
 **Theorems 28–59 (pp. 159–174).** The same rule, for `N` different from zero (`rule_prime`), gives
 the prime divisors of `aa + Nbb` for `N = 6, 10, 14, 15, 21, 35, 30` (`theorem_28` … `theorem_40`)
 and of `aa − Nbb` for the eighteen `N` of Theorems 42–59 (`theorem_42` … `theorem_59`); with the
-excluded forms of Theorems 30, 33 and 36. Every table is right, the `1` of Theorem 39 that the scan
-leaves doubtful included; the misprinted moduli `66`, `34` and `201` are read as `56`, `84` and
-`210`.
+excluded forms of Theorems 30, 33 and 36. The converse halves of Theorems 41–59 are proved too:
+every number not `4m + 2` is a difference of two squares (`theorem_41`), every prime `8m ± 1` is
+`aa − 2bb` (`theorem_42_form`), every prime `12m ± 1` is `aa − 3bb` or `3aa − bb`
+(`theorem_43_form`), and every prime of the forms of Theorems 44–59 divides some `aa − N`
+(`converse_44` … `converse_59`). Every table is right, the `1` of Theorem 39 that the scan leaves
+doubtful included; the misprinted moduli `66`, `34` and `201` are read as `56`, `84` and `210`.
 
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The converse theorems 17, 20, 23, 26, 29, 32, 35 and the second halves of 42–46 (which
-primes are, or have a multiple that is, of a given form), and the forms `paa + qbb` other than
-`aa + Nbb`, are not proved. The proof rests on the law of quadratic reciprocity, first proved by
-Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The converse theorems 17, 20, 23, 26, 29, 32 and 35 (which primes are, or have a
+multiple that is, of a given form), and the forms `paa + qbb` other than `aa + Nbb`, are not proved,
+nor that the primes of Theorems 42 and 43 have infinitely many such forms. The proof rests on the
+law of quadratic reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's
+symbol.
 -/
 
 namespace Euler.E164
@@ -874,5 +878,240 @@ theorem theorem_11 {p : ℕ} (hp : p.Prime) :
       rw [show p % 4 = 3 by omega] at hm
       revert hm; generalize (a : ZMod 4) = u; generalize (b : ZMod 4) = v; revert u v; decide
     · exact h'
+
+/-! ### The converse of Theorems 41–59 -/
+
+/-- The converse rule: an odd prime `p` not dividing `N`, with `J(−N | p mod 4|N|) = 1`, divides
+some `ss + N`. -/
+theorem reciprocal {N : ℤ} {S : List ℕ} (hS : ∀ r ∈ S, J(-N | r) = 1)
+    (hS' : ∀ r ∈ S, Nat.Coprime r N.natAbs) {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2)
+    (hr : p % (4 * N.natAbs) ∈ S) : ∃ s : ℤ, (p : ℤ) ∣ s ^ 2 + N := by
+  have hpN : ¬ (p : ℤ) ∣ N := by
+    intro h
+    have h1 : p ∣ N.natAbs := Int.natCast_dvd.1 h
+    have h3 : p ∣ p % (4 * N.natAbs) := (Nat.dvd_mod_iff (dvd_mul_of_dvd_right h1 4)).2 dvd_rfl
+    have := Nat.dvd_gcd h3 h1
+    rw [hS' _ hr] at this
+    exact hp.one_lt.ne' (Nat.dvd_one.1 this)
+  exact exists_sq hp hpN (by
+    rw [jacobiSym.mod_right _ (hp.odd_of_ne_two h2), Int.natAbs_neg]; exact hS _ hr)
+
+/-- **Theorem 41, p. 169**: every number that is not `4m + 2` is a difference of two squares. -/
+@[euler "E164, 169"]
+theorem theorem_41 (n : ℤ) (h : n % 4 ≠ 2) : ∃ a b : ℤ, a ^ 2 - b ^ 2 = n := by
+  rcases (by omega : n % 2 = 1 ∨ n % 4 = 0) with h1 | h1
+  · obtain ⟨k, rfl⟩ : ∃ k, n = 2 * k + 1 := ⟨n / 2, by omega⟩
+    exact ⟨k + 1, k, by ring⟩
+  · obtain ⟨k, rfl⟩ : ∃ k, n = 4 * k := ⟨n / 4, by omega⟩
+    exact ⟨k + 1, k - 1, by ring⟩
+
+/-- If `xx = Nyy` with `y ≠ 0`, then `√N` is rational. -/
+theorem sqrt_rat {N : ℕ} {x y : ℤ} (h : x ^ 2 = N * y ^ 2) (hy : y ≠ 0) :
+    √N ∈ Set.range ((↑) : ℚ → ℝ) := by
+  have hy' : (y : ℝ) ≠ 0 := by exact_mod_cast hy
+  have hr : ((|(x : ℝ)|) / |(y : ℝ)|) ^ 2 = N := by
+    rw [div_pow, sq_abs, sq_abs, div_eq_iff (by positivity)]
+    exact_mod_cast h
+  refine ⟨(|(x : ℚ)| / |(y : ℚ)|), ?_⟩
+  rw [← hr, Real.sqrt_sq (by positivity)]
+  push_cast
+  rfl
+
+/-- With Thue's lemma, for `N` prime: some `qp`, `−N < q < 2`, `q ≠ 0`, is `xx − Nyy`. -/
+theorem form_multiple_neg {N p : ℕ} (hN : N.Prime) (hp : p.Prime) {s : ℤ}
+    (hs : (p : ℤ) ∣ s ^ 2 + -N) :
+    ∃ x y q : ℤ, -N < q ∧ q < 1 + 1 ∧ q ≠ 0 ∧ x ^ 2 - N * y ^ 2 = q * p := by
+  obtain ⟨x, y, h0, hx, hy, hd⟩ := thue hp s
+  have hd' : (p : ℤ) ∣ x ^ 2 - N * y ^ 2 := by
+    have : x ^ 2 - N * y ^ 2 = (x - s * y) * (x + s * y) + (s ^ 2 + -N) * y ^ 2 := by ring
+    rw [this]
+    exact dvd_add (dvd_mul_of_dvd_left hd _) (dvd_mul_of_dvd_left hs _)
+  obtain ⟨q, hq⟩ := hd'
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  have hN0 : (0 : ℤ) ≤ N := by positivity
+  refine ⟨x, y, q, ?_, ?_, ?_, by linarith⟩
+  · by_contra hc; push Not at hc
+    have hNp : (0 : ℤ) < N := by exact_mod_cast hN.pos
+    have := mul_lt_mul_of_pos_left hy hNp
+    have := mul_le_mul_of_nonneg_left hc hp0.le
+    nlinarith [sq_nonneg x]
+  · by_contra hc; push Not at hc
+    have := mul_le_mul_of_nonneg_left hc hp0.le
+    nlinarith [sq_nonneg y]
+  · rintro rfl
+    have h2 : x ^ 2 = N * y ^ 2 := by linarith
+    have hy0 : y ≠ 0 := by
+      rintro rfl
+      rcases h0 with h0 | h0
+      · exact h0 (by simpa using h2)
+      · exact h0 rfl
+    exact hN.irrational_sqrt (sqrt_rat h2 hy0)
+
+/-- **Theorem 42, p. 169**: every prime `8m ± 1` is of the form `aa − 2bb`. -/
+@[euler "E164, 169"]
+theorem theorem_42_form {p : ℕ} (hp : p.Prime) (h : p % 8 = 1 ∨ p % 8 = 7) :
+    ∃ a b : ℤ, a ^ 2 - 2 * b ^ 2 = p := by
+  obtain ⟨s, hs⟩ := reciprocal (N := -2) (S := [1, 7]) (by norm_num [List.forall_mem_cons])
+    (by decide) hp (by omega) (by norm_num; omega)
+  obtain ⟨x, y, q, hlo, hhi, hq0, hq⟩ := form_multiple_neg (N := 2) Nat.prime_two hp
+    (by exact_mod_cast hs)
+  push_cast at hlo hq
+  rcases (by omega : q = -1 ∨ q = 1) with rfl | rfl
+  · exact ⟨x + 2 * y, x + y, by linarith⟩
+  · exact ⟨x, y, by linarith⟩
+
+/-- **Theorem 43, p. 169**: every prime `12m ± 1` is of the form `aa − 3bb` or `3aa − bb`. -/
+@[euler "E164, 169"]
+theorem theorem_43_form {p : ℕ} (hp : p.Prime) (h : p % 12 = 1 ∨ p % 12 = 11) :
+    (∃ a b : ℤ, a ^ 2 - 3 * b ^ 2 = p) ∨ ∃ a b : ℤ, 3 * a ^ 2 - b ^ 2 = p := by
+  obtain ⟨s, hs⟩ := reciprocal (N := -3) (S := [1, 11]) (by norm_num [List.forall_mem_cons])
+    (by decide) hp (by omega) (by norm_num; omega)
+  obtain ⟨x, y, q, hlo, hhi, hq0, hq⟩ := form_multiple_neg (N := 3) Nat.prime_three hp
+    (by exact_mod_cast hs)
+  push_cast at hlo hq
+  rcases (by omega : q = -2 ∨ q = -1 ∨ q = 1) with rfl | rfl | rfl
+  · have hm := mod_fact (n := 4) (j := -2) (N := -3) (x := x) (y := y) (p := p)
+      (by linarith) rfl
+    have he : ((x + y : ℤ) : ZMod 4) * 2 = 0 := by
+      push_cast
+      rcases (by omega : p % 4 = 1 ∨ p % 4 = 3) with h4 | h4 <;> rw [h4] at hm <;>
+      · revert hm; generalize (x : ZMod 4) = a; generalize (y : ZMod 4) = b; revert a b; decide
+    have h1 := dvd_of_zmod (by push_cast at he ⊢; exact he : (((x + y) * 2 : ℤ) : ZMod 4) = 0)
+    obtain ⟨b, hb⟩ : (2 : ℤ) ∣ x + y := by push_cast at h1; omega
+    have hx : x = 2 * b - y := by linarith
+    subst hx
+    exact Or.inl ⟨b + y, b, by linarith⟩
+  · exact Or.inr ⟨y, x, by linarith⟩
+  · exact Or.inl ⟨x, y, by linarith⟩
+
+/-- The converse of Theorems 44–59, as Euler states it from Theorem 44 on: every prime of the
+forms listed divides some `aa − N`. -/
+theorem converse {N : ℕ} {S : List ℕ} (hS : ∀ r ∈ S, J(-(-(N : ℤ)) | r) = 1)
+    (hS' : ∀ r ∈ S, Nat.Coprime r N) (hS2 : ∀ r ∈ S, r % 2 = 1) {p : ℕ} (hp : p.Prime)
+    (h : p % (4 * N) ∈ S) : ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - N := by
+  have h2 : p ≠ 2 := by
+    rintro rfl
+    have := hS2 _ h
+    rw [Nat.mod_mod_of_dvd _ (dvd_mul_of_dvd_left (by norm_num : 2 ∣ 4) _)] at this
+    simp at this
+  obtain ⟨a, ha⟩ := reciprocal (N := -(N : ℤ)) (S := S) hS (by simpa using hS') hp h2
+    (by simpa using h)
+  exact ⟨a, by simpa [sub_eq_add_neg] using ha⟩
+
+/-- **Theorem 44, p. 170**, the converse: every prime `20m ± α` divides some `aa − 5`. -/
+@[euler "E164, 170"]
+theorem converse_44 {p : ℕ} (hp : p.Prime)
+    (h : p % 20 ∈ [1, 9, 11, 19]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 5 :=
+  converse (N := 5) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 45, p. 170**, the converse: every prime `28m ± α` divides some `aa − 7`. -/
+@[euler "E164, 170"]
+theorem converse_45 {p : ℕ} (hp : p.Prime)
+    (h : p % 28 ∈ [1, 3, 9, 19, 25, 27]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 7 :=
+  converse (N := 7) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 46, p. 170**, the converse: every prime `44m ± α` divides some `aa − 11`. -/
+@[euler "E164, 170"]
+theorem converse_46 {p : ℕ} (hp : p.Prime)
+    (h : p % 44 ∈ [1, 5, 7, 9, 19, 25, 35, 37, 39, 43]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 11 :=
+  converse (N := 11) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 47, p. 170**, the converse: every prime `52m ± α` divides some `aa − 13`. -/
+@[euler "E164, 170"]
+theorem converse_47 {p : ℕ} (hp : p.Prime)
+    (h : p % 52 ∈ [1, 3, 9, 17, 23, 25, 27, 29, 35, 43, 49, 51]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 13 :=
+  converse (N := 13) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 48, p. 171**, the converse: every prime `68m ± α` divides some `aa − 17`. -/
+@[euler "E164, 171"]
+theorem converse_48 {p : ℕ} (hp : p.Prime)
+    (h : p % 68 ∈ [1, 9, 13, 15, 19, 21, 25, 33, 35, 43, 47, 49, 53, 55, 59, 67]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 17 :=
+  converse (N := 17) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 49, p. 171**, the converse: every prime `76m ± α` divides some `aa − 19`. -/
+@[euler "E164, 171"]
+theorem converse_49 {p : ℕ} (hp : p.Prime)
+    (h : p % 76 ∈ [1, 3, 5, 9, 15, 17, 25, 27, 31, 45, 49, 51, 59, 61, 67, 71, 73, 75]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 19 :=
+  converse (N := 19) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 50, p. 171**, the converse: every prime `24m ± α` divides some `aa − 6`. -/
+@[euler "E164, 171"]
+theorem converse_50 {p : ℕ} (hp : p.Prime)
+    (h : p % 24 ∈ [1, 5, 19, 23]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 6 :=
+  converse (N := 6) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 51, p. 171**, the converse: every prime `40m ± α` divides some `aa − 10`. -/
+@[euler "E164, 171"]
+theorem converse_51 {p : ℕ} (hp : p.Prime)
+    (h : p % 40 ∈ [1, 3, 9, 13, 27, 31, 37, 39]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 10 :=
+  converse (N := 10) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 52, p. 172**, the converse: every prime `56m ± α` divides some `aa − 14`. -/
+@[euler "E164, 172"]
+theorem converse_52 {p : ℕ} (hp : p.Prime)
+    (h : p % 56 ∈ [1, 5, 9, 11, 13, 25, 31, 43, 45, 47, 51, 55]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 14 :=
+  converse (N := 14) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 53, p. 172**, the converse: every prime `88m ± α` divides some `aa − 22`. -/
+@[euler "E164, 172"]
+theorem converse_53 {p : ℕ} (hp : p.Prime)
+    (h : p % 88 ∈ [1, 3, 7, 9, 13, 21, 25, 27, 29, 39, 49, 59, 61, 63, 67, 75, 79, 81, 85, 87]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 22 :=
+  converse (N := 22) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 54, p. 172**, the converse: every prime `60m ± α` divides some `aa − 15`. -/
+@[euler "E164, 172"]
+theorem converse_54 {p : ℕ} (hp : p.Prime)
+    (h : p % 60 ∈ [1, 7, 11, 17, 43, 49, 53, 59]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 15 :=
+  converse (N := 15) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 55, p. 172**, the converse: every prime `84m ± α` divides some `aa − 21`. -/
+@[euler "E164, 172"]
+theorem converse_55 {p : ℕ} (hp : p.Prime)
+    (h : p % 84 ∈ [1, 5, 17, 25, 37, 41, 43, 47, 59, 67, 79, 83]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 21 :=
+  converse (N := 21) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 56, p. 173**, the converse: every prime `132m ± α` divides some `aa − 33`. -/
+@[euler "E164, 173"]
+theorem converse_56 {p : ℕ} (hp : p.Prime)
+    (h : p % 132 ∈ [1, 17, 25, 29, 31, 35, 37, 41, 49, 65, 67, 83, 91, 95, 97, 101, 103, 107, 115,
+      131]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 33 :=
+  converse (N := 33) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 57, p. 173**, the converse: every prime `140m ± α` divides some `aa − 35`. -/
+@[euler "E164, 173"]
+theorem converse_57 {p : ℕ} (hp : p.Prime)
+    (h : p % 140 ∈ [1, 9, 13, 17, 19, 23, 29, 31, 33, 43, 59, 67, 73, 81, 97, 107, 109, 111, 117,
+      121, 123, 127, 131, 139]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 35 :=
+  converse (N := 35) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 58, p. 173**, the converse: every prime `120m ± α` divides some `aa − 30`. -/
+@[euler "E164, 173"]
+theorem converse_58 {p : ℕ} (hp : p.Prime)
+    (h : p % 120 ∈ [1, 7, 13, 17, 19, 29, 37, 49, 71, 83, 91, 101, 103, 107, 113, 119]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 30 :=
+  converse (N := 30) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
+
+/-- **Theorem 59, p. 173**, the converse: every prime `420m ± α` divides some `aa − 105`. -/
+@[euler "E164, 173"]
+theorem converse_59 {p : ℕ} (hp : p.Prime)
+    (h : p % 420 ∈ [1, 13, 23, 41, 53, 59, 73, 79, 89, 97, 101, 103, 107, 109, 113, 121, 131, 137,
+      151, 157, 169, 187, 197, 209, 211, 223, 233, 251, 263, 269, 283, 289, 299, 307, 311, 313, 317,
+      319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419]) :
+    ∃ a : ℤ, (p : ℤ) ∣ a ^ 2 - 105 :=
+  converse (N := 105) (by norm_num [List.forall_mem_cons]) (by decide) (by decide) hp h
 
 end Euler.E164
