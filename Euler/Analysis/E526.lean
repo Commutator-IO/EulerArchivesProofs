@@ -11,7 +11,7 @@ import Euler.Attr
 @[expose] public section
 
 /-!
-# Euler, E526: elastic rods and rings (§§ 23–24, 39, 52, 54; pp. 127–160)
+# Euler, E526: elastic rods and rings (§§ 15–44, 52, 54; pp. 119–160)
 
 Leonhard Euler, « Investigatio motuum, quibus laminae et virgae elasticae contremiscunt », Acta
 academiae scientiarum imperialis Petropolitanae 1779: I (1782), pp. 103–161.
@@ -21,10 +21,15 @@ p. 127) vibrates only for the angles `ω = a/f` with `tang.ω = (e^ω − e^(-ω
 same equation comes from a rod simply fixed at one end and firmly fixed into a wall at the other
 (case V, § 39, p. 144). Apart from `ω = 0` it has no root in the first quadrant nor in any even one;
 the first root lies a little below `5π/4`, with `ω = 5π/4 − φ` and `tang.φ = e^(-2ω)`, about
-`1/2576` (§ 24, p. 129). For a rod held at a third point, at the part `λ` of its length, the angle
-`ω` must make an expression vanish (p. 154). When `λ` is very small Euler finds that there is no
-motion. For an elastic ring he asks only that the displacement return to `0` after a circuit, and
-finds `sin(s/f)` for every length `iπf` (p. 160).
+`1/2576` (§ 24, p. 129). For a rod free at both ends (case I, § 15, p. 119) and for one firmly fixed
+at both ends (case VI, § 43, p. 147) the equation is `cos ω = 2/(e^ω + e^(-ω))`, with the first root
+`ω = 3ϱ + φ`, `φ` about `1/56`, « vix vnum gradum » above a degree (§ 17, p. 122); free at one end
+and firmly fixed at the other (case III, § 30, p. 135) it is `cos ω = −2/(e^ω + e^(-ω))`, with the
+first root put at `ω = 106° 45'`, « proxime `3π/5` » (§ 32, p. 138); simply fixed at both ends (case
+IV, § 35, p. 141) it is `sin ω = 0`. For a rod held at a third point, at the part `λ` of its length,
+the angle `ω` must make an expression vanish (p. 154). When `λ` is very small Euler finds that there
+is no motion. For an elastic ring he asks only that the displacement return to `0` after a circuit,
+and finds `sin(s/f)` for every length `iπf` (p. 160).
 
 **What this file proves.** The shape `α e^(s/f) + β e^(-s/f) + γ sin(s/f) + δ cos(s/f)` (`shape`)
 satisfies `d⁴y/ds⁴ = y/f⁴` (`shape_fourth_deriv`). With the end conditions of case II (`section_23`)
@@ -40,12 +45,30 @@ the equation is `tang.φ = e^(-2ω)` (`section_24`); `e^(5π/2)` is `2576` to wi
 (`section_24_value`). As `λ` tends to `0` the expression of p. 154 tends to `0` whatever `ω` is
 (`page_154`): its last term tends to `2(1 − e^(2ω))` and cannot be left out, and so nothing is
 excluded. After a circuit of the length `iπf` the slope of `sin(s/f)` returns to its value only when
-`i` is even (`page_160`).
+`i` is even (`page_160`). For the other four cases, with the end conditions on the true derivatives,
+constants not all `0` exist exactly when `cos ω (e^ω + e^(-ω)) = 2` in cases I and VI (`section_15`,
+`section_43`), `cos ω (e^ω + e^(-ω)) = −2` in case III (`section_30`) and `sin ω = 0` in case IV
+(`section_35`), through the two-by-two determinant of the conditions (`exists_ne_zero_iff_det`).
+Euler's vibrations are right: from `cos ω = ±2/(e^ω + e^(-ω))` follows
+`sin ω = ±(e^ω − e^(-ω))/(e^ω + e^(-ω))` (`sin_mul_of_cos_mul`), and with that sign his
+`α = 1, β = ∓e^ω, γ = 1 ± e^ω, δ = 1 ∓ e^ω` (case I), `α = 1, β = ±e^ω, γ = 1 ∓ e^ω, δ = 1 ± e^ω`
+(case III) and `α = 1, β = ∓e^ω, γ = −(1 ± e^ω), δ = −(1 ∓ e^ω)` (case VI) meet the conditions
+(`section_15_vibration`, `section_30_vibration`, `section_43_vibration`); in case IV the roots are
+`ω = nπ` and the vibration is `sin(s/f)` (`section_35_roots`). `cos ω (e^ω + e^(-ω))` decreases on
+`[0, π]` (`strictAntiOn_cos_mul_exp`), so that the equation of cases I and VI has no root in
+`(0, 3π/2]` (`section_16`), and it has one with `1° < φ < 1/56` (`section_17_root`). The equation of
+case III has exactly one root in `[0, π]`, and it lies in `(π/2 + 0.295, 3π/5)` (`section_32_root`):
+`φ` exceeds `16° 54'`, so Euler's `φ = 16° 45'` is too small (the root is `107° 26'`), while his
+`3π/5` is an upper bound. `e^(3ϱ)` lies between `111,31` and `111,32` (`section_17_value`), `e^ϱ`
+and `e^(-ϱ)` are `4,8104` and `0,2079` to the last figure (`section_31_value`).
 
-**Limits.** Only the equation of cases II and V is derived; the equations of cases I, III, IV and VI
-and the sounds of § 26 are not treated. The roots beyond the first (near `9π/4, 13π/4, …`) are not
-located, and the bound `φ < 1'` on the first is not proved: `section_24_value` estimates `e^(5π/2)`,
-with `φ` left out of the exponent as Euler does.
+**Limits.** The sounds and their musical intervals (§§ 19, 26–27, 32, 37–38, 45) are not treated,
+nor the figures of the rod (§§ 21–22, 29, 41, 44). Of the roots, only the first of each equation is
+located: the roots beyond the first (near `5ϱ, 7ϱ, …` in cases I and VI, `3ϱ, 5ϱ, …` in case III,
+`9π/4, 13π/4, …` in cases II and V) are not, nor is the bound `φ < 1'` of § 24 proved:
+`section_24_value` estimates `e^(5π/2)`, with `φ` left out of the exponent as Euler does. The root
+found for cases I and VI is not shown to be the only one in the fourth quadrant (that of case III is
+the only one in `[0, π]`).
 -/
 
 open Real Filter Topology
@@ -424,5 +447,517 @@ theorem section_23_no_root_even {ω : ℝ} (h0 : 0 < ω) (hq : sin ω * cos ω <
     have : 0 ≤ exp ω - exp (-ω) := by linarith
     positivity
   nlinarith
+
+/-- A homogeneous system of two linear equations in two unknowns has a solution other than
+`0, 0` exactly when its determinant vanishes. -/
+theorem exists_ne_zero_iff_det (p q r t : ℝ) :
+    (∃ x y : ℝ, ¬(x = 0 ∧ y = 0) ∧ p * x + q * y = 0 ∧ r * x + t * y = 0) ↔
+      p * t - q * r = 0 := by
+  constructor
+  · rintro ⟨x, y, hne, h1, h2⟩
+    by_contra hD
+    have hx : x * (p * t - q * r) = 0 := by linear_combination t * h1 - q * h2
+    have hy : y * (p * t - q * r) = 0 := by linear_combination p * h2 - r * h1
+    exact hne ⟨(mul_eq_zero.1 hx).resolve_right hD, (mul_eq_zero.1 hy).resolve_right hD⟩
+  · intro hD
+    by_cases h1 : p = 0 ∧ q = 0
+    · by_cases h2 : r = 0 ∧ t = 0
+      · exact ⟨1, 0, by simp, by simp [h1.1], by simp [h2.1]⟩
+      · refine ⟨t, -r, fun h ↦ h2 ⟨neg_eq_zero.1 h.2, h.1⟩, ?_, by ring⟩
+        rw [h1.1, h1.2]; ring
+    · refine ⟨q, -p, fun h ↦ h1 ⟨neg_eq_zero.1 h.2, h.1⟩, by ring, ?_⟩
+      linear_combination -hD
+
+/-- **§ 15, p. 119** (case I): a rod free at both ends (`s = 0` and `s = a`: `d²y/ds² = 0`,
+`d³y/ds³ = 0`) can vibrate, with constants `α, β, γ, δ` not all `0`, exactly when `ω = a/f`
+satisfies `cos ω = 2/(e^ω + e^(-ω))`, here cleared of its denominator. -/
+@[euler "E526, 119"]
+theorem section_15 {a f : ℝ} (hf : f ≠ 0) :
+    (∃ α β γ δ : ℝ, ¬(α = 0 ∧ β = 0 ∧ γ = 0 ∧ δ = 0) ∧
+      deriv^[2] (shape α β γ δ f) 0 = 0 ∧ deriv^[3] (shape α β γ δ f) 0 = 0 ∧
+      deriv^[2] (shape α β γ δ f) a = 0 ∧ deriv^[3] (shape α β γ δ f) a = 0) ↔
+      cos (a / f) * (exp (a / f) + exp (-(a / f))) = 2 := by
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, deriv_shape, shape_zero]
+  set ω := a / f with hω
+  have e1 : exp ω * exp (-ω) = 1 := by rw [← exp_add]; simp
+  have hD : cos ω * (exp ω + exp (-ω)) = 2 ↔
+      (exp ω - sin ω - cos ω) * (-exp (-ω) + sin ω + cos ω) -
+        (exp (-ω) + sin ω - cos ω) * (exp ω + sin ω - cos ω) = 0 := by
+    have hp := sin_sq_add_cos_sq ω
+    constructor <;> intro h
+    · linear_combination 2 * h - 2 * e1 - 2 * hp
+    · linear_combination h / 2 + e1 + hp
+  rw [hD, ← exists_ne_zero_iff_det]
+  constructor
+  · rintro ⟨α, β, γ, δ, hne, h0, h1, h2, h3⟩
+    simp only [shape, ← hω, neg_div, neg_neg] at h2 h3
+    field_simp at h0 h1 h2 h3
+    have hγ : γ = α - β := by linarith
+    have hδ : δ = α + β := by linarith
+    subst hγ hδ
+    refine ⟨α, β, fun h ↦ hne ⟨h.1, h.2, by simp [h.1, h.2], by simp [h.1, h.2]⟩, ?_, ?_⟩
+    · linear_combination h2
+    · linear_combination h3
+  · rintro ⟨x, y, hne, h2, h3⟩
+    refine ⟨x, y, x - y, x + y, fun h ↦ hne ⟨h.1, h.2.1⟩, ?_, ?_, ?_, ?_⟩
+    · field_simp; ring
+    · field_simp; ring
+    · simp only [shape, ← hω, neg_div, neg_neg]
+      field_simp
+      linear_combination h2
+    · simp only [shape, ← hω, neg_div, neg_neg]
+      field_simp
+      linear_combination h3
+/-- **§ 30, p. 134** (case III): a rod free at `E` (`s = 0`: `d²y/ds² = 0`, `d³y/ds³ = 0`) and
+firmly fixed into a wall at `F` (`s = a`: `y = 0`, `dy/ds = 0`) can vibrate, with constants
+`α, β, γ, δ` not all `0`, exactly when `ω = a/f` satisfies `cos ω = −2/(e^ω + e^(-ω))`, here
+cleared of its denominator. -/
+@[euler "E526, 135"]
+theorem section_30 {a f : ℝ} (hf : f ≠ 0) :
+    (∃ α β γ δ : ℝ, ¬(α = 0 ∧ β = 0 ∧ γ = 0 ∧ δ = 0) ∧
+      deriv^[2] (shape α β γ δ f) 0 = 0 ∧ deriv^[3] (shape α β γ δ f) 0 = 0 ∧
+      shape α β γ δ f a = 0 ∧ deriv (shape α β γ δ f) a = 0) ↔
+      cos (a / f) * (exp (a / f) + exp (-(a / f))) = -2 := by
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, deriv_shape, shape_zero]
+  set ω := a / f with hω
+  have e1 : exp ω * exp (-ω) = 1 := by rw [← exp_add]; simp
+  have hD : cos ω * (exp ω + exp (-ω)) = -2 ↔
+      (exp ω + sin ω + cos ω) * (-exp (-ω) - sin ω - cos ω) -
+        (exp (-ω) - sin ω + cos ω) * (exp ω - sin ω + cos ω) = 0 := by
+    have hp := sin_sq_add_cos_sq ω
+    constructor <;> intro h
+    · linear_combination -2 * h - 2 * e1 - 2 * hp
+    · linear_combination -h / 2 - e1 - hp
+  rw [hD, ← exists_ne_zero_iff_det]
+  constructor
+  · rintro ⟨α, β, γ, δ, hne, h0, h1, h2, h3⟩
+    simp only [shape, ← hω, neg_div] at h2 h3
+    field_simp at h0 h1 h3
+    have hγ : γ = α - β := by linarith
+    have hδ : δ = α + β := by linarith
+    subst hγ hδ
+    refine ⟨α, β, fun h ↦ hne ⟨h.1, h.2, by simp [h.1, h.2], by simp [h.1, h.2]⟩, ?_, ?_⟩
+    · linear_combination h2
+    · linear_combination h3
+  · rintro ⟨x, y, hne, h2, h3⟩
+    refine ⟨x, y, x - y, x + y, fun h ↦ hne ⟨h.1, h.2.1⟩, ?_, ?_, ?_, ?_⟩
+    · field_simp; ring
+    · field_simp; ring
+    · simp only [shape, ← hω, neg_div]
+      linear_combination h2
+    · simp only [shape, ← hω, neg_div]
+      field_simp
+      linear_combination h3
+
+/-- **§ 35, pp. 140–141** (case IV): a rod simply fixed at both ends (`s = 0` and `s = a`:
+`y = 0`, `d²y/ds² = 0`) can vibrate, with constants `α, β, γ, δ` not all `0`, exactly when
+`ω = a/f` satisfies `sin ω = 0`. -/
+@[euler "E526, 141"]
+theorem section_35 {a f : ℝ} (hf : f ≠ 0) :
+    (∃ α β γ δ : ℝ, ¬(α = 0 ∧ β = 0 ∧ γ = 0 ∧ δ = 0) ∧
+      shape α β γ δ f 0 = 0 ∧ deriv^[2] (shape α β γ δ f) 0 = 0 ∧
+      shape α β γ δ f a = 0 ∧ deriv^[2] (shape α β γ δ f) a = 0) ↔ sin (a / f) = 0 := by
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, deriv_shape, shape_zero]
+  set ω := a / f with hω
+  have hD : sin ω = 0 ↔
+      (exp ω - exp (-ω)) * (-sin ω) - sin ω * (exp ω - exp (-ω)) = 0 := by
+    constructor
+    · intro h; rw [h]; ring
+    · intro h
+      have h' : sin ω * (exp ω - exp (-ω)) = 0 := by linear_combination -h / 2
+      rcases mul_eq_zero.1 h' with h | h
+      · exact h
+      · have : ω = -ω := exp_injective (sub_eq_zero.1 h)
+        have : ω = 0 := by linarith
+        rw [this, sin_zero]
+  rw [hD, ← exists_ne_zero_iff_det]
+  constructor
+  · rintro ⟨α, β, γ, δ, hne, h0, h1, h2, h3⟩
+    simp only [shape, ← hω, neg_div, neg_neg] at h2 h3
+    field_simp at h1 h3
+    have hδ : δ = 0 := by linarith
+    have hβ : β = -α := by linarith
+    subst hδ hβ
+    refine ⟨α, γ, fun h ↦ hne ⟨h.1, by simp [h.1], h.2, rfl⟩, ?_, ?_⟩
+    · linear_combination h2
+    · linear_combination h3
+  · rintro ⟨x, y, hne, h2, h3⟩
+    refine ⟨x, -x, y, 0, fun h ↦ hne ⟨h.1, h.2.2.1⟩, by ring, ?_, ?_, ?_⟩
+    · field_simp; ring
+    · simp only [shape, ← hω, neg_div]
+      linear_combination h2
+    · simp only [shape, ← hω, neg_div, neg_neg]
+      field_simp
+      linear_combination h3
+
+/-- **§ 43, p. 147** (case VI): a rod firmly fixed into a wall at both ends (`s = 0` and
+`s = a`: `y = 0`, `dy/ds = 0`) can vibrate, with constants `α, β, γ, δ` not all `0`, exactly
+when `ω = a/f` satisfies the equation of case I, `cos ω = 2/(e^ω + e^(-ω))`. -/
+@[euler "E526, 147"]
+theorem section_43 {a f : ℝ} (hf : f ≠ 0) :
+    (∃ α β γ δ : ℝ, ¬(α = 0 ∧ β = 0 ∧ γ = 0 ∧ δ = 0) ∧
+      shape α β γ δ f 0 = 0 ∧ deriv (shape α β γ δ f) 0 = 0 ∧
+      shape α β γ δ f a = 0 ∧ deriv (shape α β γ δ f) a = 0) ↔
+      cos (a / f) * (exp (a / f) + exp (-(a / f))) = 2 := by
+  simp only [deriv_shape, shape_zero]
+  set ω := a / f with hω
+  have e1 : exp ω * exp (-ω) = 1 := by rw [← exp_add]; simp
+  have hD : cos ω * (exp ω + exp (-ω)) = 2 ↔
+      (exp ω - sin ω - cos ω) * (-exp (-ω) + sin ω + cos ω) -
+        (exp (-ω) + sin ω - cos ω) * (exp ω + sin ω - cos ω) = 0 := by
+    have hp := sin_sq_add_cos_sq ω
+    constructor <;> intro h
+    · linear_combination 2 * h - 2 * e1 - 2 * hp
+    · linear_combination h / 2 + e1 + hp
+  rw [hD, ← exists_ne_zero_iff_det]
+  constructor
+  · rintro ⟨α, β, γ, δ, hne, h0, h1, h2, h3⟩
+    simp only [shape, ← hω, neg_div] at h2 h3
+    field_simp at h1 h3
+    have hγ : γ = β - α := by linarith
+    have hδ : δ = -α - β := by linarith
+    subst hγ hδ
+    refine ⟨α, β, fun h ↦ hne ⟨h.1, h.2, by simp [h.1, h.2], by simp [h.1, h.2]⟩, ?_, ?_⟩
+    · linear_combination h2
+    · linear_combination h3
+  · rintro ⟨x, y, hne, h2, h3⟩
+    refine ⟨x, y, y - x, -x - y, fun h ↦ hne ⟨h.1, h.2.1⟩, by ring, ?_, ?_, ?_⟩
+    · field_simp; ring
+    · simp only [shape, ← hω, neg_div]
+      linear_combination h2
+    · simp only [shape, ← hω, neg_div]
+      field_simp
+      linear_combination h3
+
+/-- `e^x = e^k · e^(x − k)`, to bound `e^x` from the bounds of `e`. -/
+theorem exp_eq_exp_one_pow_mul (k : ℕ) (x : ℝ) : exp x = exp 1 ^ k * exp (x - k) := by
+  rw [← exp_natCast_mul, ← exp_add]; ring_nf
+
+/-- An upper bound for `e^x`, `k ≤ x ≤ k + 1`, from `e < 2.7182818286` and ten terms of the
+series of `e^(x − k)` with the remainder. -/
+theorem exp_lt_of_series (k : ℕ) {x b : ℝ} (hx0 : 0 ≤ x - k) (hx1 : x - k ≤ 1)
+    (h : (2.7182818286 : ℝ) ^ k * (∑ i ∈ Finset.range 10, (x - k) ^ i / i.factorial +
+      (x - k) ^ 10 * (10 + 1) / (Nat.factorial 10 * 10)) < b) : exp x < b := by
+  have s := exp_bound' hx0 hx1 (n := 10) (by norm_num)
+  rw [exp_eq_exp_one_pow_mul k x]
+  calc exp 1 ^ k * exp (x - k) ≤ (2.7182818286 : ℝ) ^ k * exp (x - k) := by
+        gcongr; exact exp_one_lt_d9.le
+    _ ≤ _ := by gcongr; exact_mod_cast s
+    _ < b := h
+
+/-- A lower bound for `e^x`, `k ≤ x`, from `e > 2.7182818283` and ten terms of the series of
+`e^(x − k)`. -/
+theorem lt_exp_of_series (k : ℕ) {x b : ℝ} (hx0 : 0 ≤ x - k)
+    (h : b < (2.7182818283 : ℝ) ^ k * ∑ i ∈ Finset.range 10, (x - k) ^ i / i.factorial) :
+    b < exp x := by
+  have s := sum_le_exp_of_nonneg hx0 10
+  rw [exp_eq_exp_one_pow_mul k x]
+  calc b < _ := h
+    _ ≤ (2.7182818283 : ℝ) ^ k * exp (x - k) := by gcongr
+    _ ≤ exp 1 ^ k * exp (x - k) := by gcongr; exact exp_one_gt_d9.le
+
+/-- The left side `cos ω (e^ω + e^(-ω))` of the equations of cases I, III and VI decreases
+strictly from `ω = 0` to `ω = π`: its derivative `−sin ω (e^ω + e^(-ω)) + cos ω (e^ω − e^(-ω))`
+starts from `0` and has the derivative `−2 sin ω (e^ω − e^(-ω))`. -/
+theorem strictAntiOn_cos_mul_exp :
+    StrictAntiOn (fun ω ↦ cos ω * (exp ω + exp (-ω))) (Set.Icc 0 π) := by
+  have hn : ∀ x : ℝ, HasDerivAt (fun x : ℝ ↦ exp (-x)) (-exp (-x)) x := fun x ↦ by
+    simpa using (hasDerivAt_neg x).exp
+  let k : ℝ → ℝ := fun x ↦ -sin x * (exp x + exp (-x)) + cos x * (exp x - exp (-x))
+  have hh : ∀ x, HasDerivAt (fun ω ↦ cos ω * (exp ω + exp (-ω))) (k x) x := fun x ↦ by
+    have := (hasDerivAt_cos x).mul ((hasDerivAt_exp x).add (hn x))
+    exact this.congr_deriv (by simp only [k, Pi.add_apply]; ring)
+  have hk : ∀ x, HasDerivAt k (-2 * sin x * (exp x - exp (-x))) x := fun x ↦ by
+    have := ((hasDerivAt_sin x).neg.mul ((hasDerivAt_exp x).add (hn x))).add
+      ((hasDerivAt_cos x).mul ((hasDerivAt_exp x).sub (hn x)))
+    exact this.congr_deriv (by simp only [Pi.add_apply, Pi.sub_apply, Pi.neg_apply]; ring)
+  have kanti : StrictAntiOn k (Set.Icc 0 π) := by
+    apply strictAntiOn_of_deriv_neg (convex_Icc 0 π)
+    · exact fun x _ ↦ (hk x).continuousAt.continuousWithinAt
+    · intro x hx
+      rw [interior_Icc] at hx
+      rw [(hk x).deriv]
+      have hs := sin_pos_of_pos_of_lt_pi hx.1 hx.2
+      have : exp (-x) < exp x := exp_lt_exp.2 (by linarith [hx.1])
+      have : 0 < exp x - exp (-x) := by linarith
+      have : 0 < sin x * (exp x - exp (-x)) := by positivity
+      linarith
+  apply strictAntiOn_of_deriv_neg (convex_Icc 0 π)
+  · exact fun x _ ↦ (hh x).continuousAt.continuousWithinAt
+  · intro x hx
+    rw [interior_Icc] at hx
+    rw [(hh x).deriv]
+    have := kanti ⟨le_refl 0, pi_pos.le⟩ ⟨hx.1.le, hx.2.le⟩ hx.1
+    simpa [k] using this
+
+/-- **§§ 16–17, pp. 121–122** (cases I and VI): apart from `ω = 0`, `cos ω = 2/(e^ω + e^(-ω))`
+has no root up to three right angles: in the first quadrant `cos ω (e^ω + e^(-ω))` stays below
+`2`, and in the second and third the cosine is negative. -/
+@[euler "E526, 121"]
+theorem section_16 {ω : ℝ} (h0 : 0 < ω) (h1 : ω ≤ 3 * π / 2) :
+    cos ω * (exp ω + exp (-ω)) < 2 := by
+  rcases le_or_gt ω π with h | h
+  · have := strictAntiOn_cos_mul_exp ⟨le_refl 0, pi_pos.le⟩ ⟨h0.le, h⟩ h0
+    norm_num at this
+    linarith
+  · have hc : cos ω ≤ 0 := cos_nonpos_of_pi_div_two_le_of_le (by linarith) (by linarith)
+    have : 0 < exp ω + exp (-ω) := by positivity
+    nlinarith
+
+/-- **§ 17, pp. 121–122** (cases I and VI): in the fourth quadrant there is a root
+`ω = 3ϱ + φ` of `cos ω = 2/(e^ω + e^(-ω))`, `ϱ` the right angle, with `φ` between one degree and
+Euler's `1/56`: `φ` « vix vnum gradum superat ». -/
+@[euler "E526, 122"]
+theorem section_17_root : ∃ ω ∈ Set.Ioo (3 * π / 2 + π / 180) (3 * π / 2 + 1 / 56),
+    cos ω * (exp ω + exp (-ω)) = 2 := by
+  let g : ℝ → ℝ := fun ω ↦ cos ω * (exp ω + exp (-ω)) - 2
+  have p1 := pi_gt_d6
+  have p2 := pi_lt_d6
+  have hc : ∀ φ, cos (3 * π / 2 + φ) = sin φ := fun φ ↦ by
+    rw [show 3 * π / 2 + φ = φ + π / 2 + π by ring, cos_add_pi, cos_add_pi_div_two, neg_neg]
+  have ga : g (3 * π / 2 + π / 180) < 0 := by
+    simp only [g, hc]
+    have hs0 : 0 < sin (π / 180) := sin_pos_of_pos_of_lt_pi (by positivity) (by linarith)
+    have hs1 : sin (π / 180) < π / 180 := sin_lt (by positivity)
+    have e1 : exp (3 * π / 2 + π / 180) < 113.5 := by
+      refine lt_of_le_of_lt (exp_le_exp.2 (show _ ≤ (4.72987 : ℝ) by linarith)) ?_
+      apply exp_lt_of_series 4 (by norm_num) (by norm_num)
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have e2 : exp (-(3 * π / 2 + π / 180)) < 1 := exp_lt_one_iff.2 (by linarith)
+    have : 0 < exp (3 * π / 2 + π / 180) + exp (-(3 * π / 2 + π / 180)) := by positivity
+    nlinarith
+  have gb : 0 < g (3 * π / 2 + 1 / 56) := by
+    simp only [g, hc]
+    have hs : (1 / 56 : ℝ) - (1 / 56) ^ 3 / 6 < sin (1 / 56) := sin_gt_sub_cube (by norm_num)
+    have e1 : 112.5 < exp (3 * π / 2 + 1 / 56) := by
+      refine lt_of_lt_of_le ?_ (exp_le_exp.2 (show (4.7302 : ℝ) ≤ _ by linarith))
+      apply lt_exp_of_series 4 (by norm_num)
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have e2 : 0 < exp (-(3 * π / 2 + 1 / 56)) := exp_pos _
+    nlinarith
+  have hcont : ContinuousOn g (Set.Icc (3 * π / 2 + π / 180) (3 * π / 2 + 1 / 56)) := by
+    apply Continuous.continuousOn
+    fun_prop
+  obtain ⟨ω, hω, h0⟩ := intermediate_value_Ioo (by linarith) hcont ⟨ga, gb⟩
+  exact ⟨ω, hω, sub_eq_zero.1 h0⟩
+
+/-- **§§ 30–32, pp. 135–138** (case III): `cos ω = −2/(e^ω + e^(-ω))` has exactly one root in the
+first two quadrants, `ω = ϱ + φ` with `0.295 < φ < π/10`, so that `ω` lies below Euler's
+`3π/5 = 108°`. Since `0.295` exceeds `16° 54'`, Euler's `φ = 16° 45'`, `ω = 106° 45'` (§ 32)
+falls short of the root, which is `107° 26'`. -/
+@[euler "E526, 138"]
+theorem section_32_root : ∃ ω ∈ Set.Ioo (π / 2 + 0.295) (3 * π / 5),
+    cos ω * (exp ω + exp (-ω)) = -2 ∧
+      ∀ ω' ∈ Set.Icc 0 π, cos ω' * (exp ω' + exp (-ω')) = -2 → ω' = ω := by
+  let g : ℝ → ℝ := fun ω ↦ cos ω * (exp ω + exp (-ω)) + 2
+  have p1 := pi_gt_d6
+  have p2 := pi_lt_d6
+  have ga : 0 < g (π / 2 + 0.295) := by
+    simp only [g]
+    rw [show π / 2 + 0.295 = 0.295 + π / 2 by ring, cos_add_pi_div_two]
+    have hs0 : 0 < sin 0.295 := sin_pos_of_pos_of_lt_pi (by norm_num) (by linarith)
+    have hs1 : sin 0.295 < 0.295 := sin_lt (by norm_num)
+    have e1 : exp (0.295 + π / 2) < 6.5 := by
+      refine lt_of_le_of_lt (exp_le_exp.2 (show _ ≤ (1.8658 : ℝ) by linarith)) ?_
+      apply exp_lt_of_series 1 (by norm_num) (by norm_num)
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have e2 : exp (-(0.295 + π / 2)) < 0.2 := by
+      have h5 : 5 < exp (0.295 + π / 2) := by
+        refine lt_of_lt_of_le ?_ (exp_le_exp.2 (show (1.8 : ℝ) ≤ _ by linarith))
+        apply lt_exp_of_series 1 (by norm_num)
+        norm_num [Finset.sum_range_succ, Nat.factorial]
+      have h1 : exp (0.295 + π / 2) * exp (-(0.295 + π / 2)) = 1 := by
+        rw [← exp_add]; simp
+      nlinarith [exp_pos (-(0.295 + π / 2))]
+    have : 0 < exp (0.295 + π / 2) + exp (-(0.295 + π / 2)) := by positivity
+    nlinarith
+  have gb : g (3 * π / 5) < 0 := by
+    simp only [g]
+    have hc : cos (3 * π / 5) = -((√5 - 1) / 4) := by
+      rw [show 3 * π / 5 = π - 2 * (π / 5) by ring, cos_pi_sub, cos_two_mul, cos_pi_div_five]
+      have : √5 ^ 2 = 5 := sq_sqrt (by norm_num)
+      linear_combination -this / 8
+    have h5 : 2.236 < √5 := by
+      rw [lt_sqrt (by norm_num)]; norm_num
+    have e1 : 6.5 < exp (3 * π / 5) := by
+      refine lt_of_lt_of_le ?_ (exp_le_exp.2 (show (1.884 : ℝ) ≤ _ by linarith))
+      apply lt_exp_of_series 1 (by norm_num)
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have e2 : 0 < exp (-(3 * π / 5)) := exp_pos _
+    rw [hc]
+    nlinarith
+  have hcont : ContinuousOn g (Set.Icc (π / 2 + 0.295) (3 * π / 5)) := by
+    apply Continuous.continuousOn
+    fun_prop
+  obtain ⟨ω, hω, h0⟩ := intermediate_value_Ioo' (by linarith) hcont ⟨gb, ga⟩
+  have h : cos ω * (exp ω + exp (-ω)) = -2 := by simp only [g] at h0; linarith
+  refine ⟨ω, hω, h, fun ω' hω' h' ↦ ?_⟩
+  have hI : ω ∈ Set.Icc 0 π := ⟨by linarith [hω.1], by linarith [hω.2]⟩
+  exact strictAntiOn_cos_mul_exp.injOn hω' hI (by rw [h, h'])
+
+/-- When `cos ω = ±2/(e^ω + e^(-ω))`, Euler's `sin ω = ±(e^ω − e^(-ω))/(e^ω + e^(-ω))`, the sign
+being that of `sin ω`. -/
+theorem sin_mul_of_cos_mul {ω : ℝ} (h : (cos ω * (exp ω + exp (-ω))) ^ 2 = 4) :
+    ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧ sin ω * (exp ω + exp (-ω)) = ε * (exp ω - exp (-ω)) := by
+  have e1 : exp ω * exp (-ω) = 1 := by rw [← exp_add]; simp
+  have hp := sin_sq_add_cos_sq ω
+  have hf : (sin ω * (exp ω + exp (-ω)) - (exp ω - exp (-ω))) *
+      (sin ω * (exp ω + exp (-ω)) + (exp ω - exp (-ω))) = 0 := by
+    linear_combination (exp ω + exp (-ω)) ^ 2 * hp - h + 4 * e1
+  rcases mul_eq_zero.1 hf with h' | h'
+  · exact ⟨1, Or.inl rfl, by linear_combination h'⟩
+  · exact ⟨-1, Or.inr rfl, by linear_combination h'⟩
+
+/-- **§ 15, p. 120** (case I): for a root `ω = a/f` of `cos ω = 2/(e^ω + e^(-ω))`, Euler's
+vibration `α = 1`, `β = ∓e^ω`, `γ = 1 ± e^ω`, `δ = 1 ∓ e^ω` meets the end conditions, the upper
+sign when `sin ω = +(e^ω − e^(-ω))/(e^ω + e^(-ω))`, the lower when it is negative. -/
+@[euler "E526, 120"]
+theorem section_15_vibration {a f : ℝ} (hf : f ≠ 0)
+    (h : cos (a / f) * (exp (a / f) + exp (-(a / f))) = 2) :
+    ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧
+      sin (a / f) * (exp (a / f) + exp (-(a / f))) = ε * (exp (a / f) - exp (-(a / f))) ∧
+      let y := shape 1 (-ε * exp (a / f)) (1 + ε * exp (a / f)) (1 - ε * exp (a / f)) f
+      deriv^[2] y 0 = 0 ∧ deriv^[3] y 0 = 0 ∧ deriv^[2] y a = 0 ∧ deriv^[3] y a = 0 := by
+  set ω := a / f with hω
+  obtain ⟨ε, hε, hs⟩ := sin_mul_of_cos_mul (ω := ω) (by rw [h]; norm_num)
+  refine ⟨ε, hε, hs, ?_⟩
+  have e1 : exp ω * exp (-ω) = 1 := by rw [← exp_add]; simp
+  have hk : ε ^ 2 = 1 := by rcases hε with rfl | rfl <;> norm_num
+  have hS : 0 < exp ω + exp (-ω) := by positivity
+  have hA : (exp ω - sin ω - cos ω) + (exp (-ω) + sin ω - cos ω) * (-ε * exp ω) = 0 := by
+    have : (exp ω + exp (-ω)) * ((exp ω - sin ω - cos ω) +
+        (exp (-ω) + sin ω - cos ω) * (-ε * exp ω)) = 0 := by
+      linear_combination (exp ω * ε - 1) * h + (-exp ω * ε - 1) * hs +
+        (-exp ω * ε - exp (-ω) * ε + ε ^ 2 + 1) * e1 - (exp ω - 1) * (exp ω + 1) * hk
+    exact (mul_eq_zero.1 this).resolve_left hS.ne'
+  have hB : (exp ω + sin ω - cos ω) + (-exp (-ω) + sin ω + cos ω) * (-ε * exp ω) = 0 := by
+    have : (exp ω + exp (-ω)) * ((exp ω + sin ω - cos ω) +
+        (-exp (-ω) + sin ω + cos ω) * (-ε * exp ω)) = 0 := by
+      linear_combination (-exp ω * ε - 1) * h + (-exp ω * ε + 1) * hs +
+        (exp ω * ε + exp (-ω) * ε + ε ^ 2 + 1) * e1 - (exp ω - 1) * (exp ω + 1) * hk
+    exact (mul_eq_zero.1 this).resolve_left hS.ne'
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, deriv_shape, shape_zero]
+  simp only [shape, ← hω, neg_div, neg_neg]
+  refine ⟨by field_simp; ring, by field_simp; ring, ?_, ?_⟩
+  · field_simp
+    linear_combination hA
+  · field_simp
+    linear_combination hB
+
+/-- **§ 30, p. 135** (case III): for a root `ω = a/f` of `cos ω = −2/(e^ω + e^(-ω))`, Euler's
+vibration `α = 1`, `β = ±e^ω`, `γ = 1 ∓ e^ω`, `δ = 1 ± e^ω` meets the end conditions, the upper
+sign when `sin ω = +(e^ω − e^(-ω))/(e^ω + e^(-ω))`, the lower when it is negative. -/
+@[euler "E526, 135"]
+theorem section_30_vibration {a f : ℝ} (hf : f ≠ 0)
+    (h : cos (a / f) * (exp (a / f) + exp (-(a / f))) = -2) :
+    ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧
+      sin (a / f) * (exp (a / f) + exp (-(a / f))) = ε * (exp (a / f) - exp (-(a / f))) ∧
+      let y := shape 1 (ε * exp (a / f)) (1 - ε * exp (a / f)) (1 + ε * exp (a / f)) f
+      deriv^[2] y 0 = 0 ∧ deriv^[3] y 0 = 0 ∧ y a = 0 ∧ deriv y a = 0 := by
+  set ω := a / f with hω
+  obtain ⟨ε, hε, hs⟩ := sin_mul_of_cos_mul (ω := ω) (by rw [h]; norm_num)
+  refine ⟨ε, hε, hs, ?_⟩
+  have e1 : exp ω * exp (-ω) = 1 := by rw [← exp_add]; simp
+  have hk : ε ^ 2 = 1 := by rcases hε with rfl | rfl <;> norm_num
+  have hS : 0 < exp ω + exp (-ω) := by positivity
+  have hA : (exp ω + sin ω + cos ω) + (exp (-ω) - sin ω + cos ω) * (ε * exp ω) = 0 := by
+    have : (exp ω + exp (-ω)) * ((exp ω + sin ω + cos ω) +
+        (exp (-ω) - sin ω + cos ω) * (ε * exp ω)) = 0 := by
+      linear_combination (exp ω * ε + 1) * h + (-exp ω * ε + 1) * hs +
+        (exp ω * ε + exp (-ω) * ε + ε ^ 2 + 1) * e1 - (exp ω - 1) * (exp ω + 1) * hk
+    exact (mul_eq_zero.1 this).resolve_left hS.ne'
+  have hB : (exp ω - sin ω + cos ω) + (-exp (-ω) - sin ω - cos ω) * (ε * exp ω) = 0 := by
+    have : (exp ω + exp (-ω)) * ((exp ω - sin ω + cos ω) +
+        (-exp (-ω) - sin ω - cos ω) * (ε * exp ω)) = 0 := by
+      linear_combination (-exp ω * ε + 1) * h + (-exp ω * ε - 1) * hs +
+        (-exp ω * ε - exp (-ω) * ε + ε ^ 2 + 1) * e1 - (exp ω - 1) * (exp ω + 1) * hk
+    exact (mul_eq_zero.1 this).resolve_left hS.ne'
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, deriv_shape, shape_zero]
+  simp only [shape, ← hω, neg_div]
+  refine ⟨by field_simp; ring, by field_simp; ring, ?_, ?_⟩
+  · linear_combination hA
+  · field_simp
+    linear_combination hB
+
+/-- **§ 43, p. 147** (case VI): for a root `ω = a/f` of `cos ω = 2/(e^ω + e^(-ω))`, Euler's
+vibration `α = 1`, `β = ∓e^ω`, `γ = −(1 ± e^ω)`, `δ = −(1 ∓ e^ω)` meets the end conditions, the
+upper sign when `sin ω = +(e^ω − e^(-ω))/(e^ω + e^(-ω))`, the lower when it is negative. -/
+@[euler "E526, 147"]
+theorem section_43_vibration {a f : ℝ} (hf : f ≠ 0)
+    (h : cos (a / f) * (exp (a / f) + exp (-(a / f))) = 2) :
+    ∃ ε : ℝ, (ε = 1 ∨ ε = -1) ∧
+      sin (a / f) * (exp (a / f) + exp (-(a / f))) = ε * (exp (a / f) - exp (-(a / f))) ∧
+      let y := shape 1 (-ε * exp (a / f)) (-(1 + ε * exp (a / f))) (-(1 - ε * exp (a / f))) f
+      y 0 = 0 ∧ deriv y 0 = 0 ∧ y a = 0 ∧ deriv y a = 0 := by
+  set ω := a / f with hω
+  obtain ⟨ε, hε, hs⟩ := sin_mul_of_cos_mul (ω := ω) (by rw [h]; norm_num)
+  refine ⟨ε, hε, hs, ?_⟩
+  have e1 : exp ω * exp (-ω) = 1 := by rw [← exp_add]; simp
+  have hk : ε ^ 2 = 1 := by rcases hε with rfl | rfl <;> norm_num
+  have hS : 0 < exp ω + exp (-ω) := by positivity
+  have hA : (exp ω - sin ω - cos ω) + (exp (-ω) + sin ω - cos ω) * (-ε * exp ω) = 0 := by
+    have : (exp ω + exp (-ω)) * ((exp ω - sin ω - cos ω) +
+        (exp (-ω) + sin ω - cos ω) * (-ε * exp ω)) = 0 := by
+      linear_combination (exp ω * ε - 1) * h + (-exp ω * ε - 1) * hs +
+        (-exp ω * ε - exp (-ω) * ε + ε ^ 2 + 1) * e1 - (exp ω - 1) * (exp ω + 1) * hk
+    exact (mul_eq_zero.1 this).resolve_left hS.ne'
+  have hB : (exp ω + sin ω - cos ω) + (-exp (-ω) + sin ω + cos ω) * (-ε * exp ω) = 0 := by
+    have : (exp ω + exp (-ω)) * ((exp ω + sin ω - cos ω) +
+        (-exp (-ω) + sin ω + cos ω) * (-ε * exp ω)) = 0 := by
+      linear_combination (-exp ω * ε - 1) * h + (-exp ω * ε + 1) * hs +
+        (exp ω * ε + exp (-ω) * ε + ε ^ 2 + 1) * e1 - (exp ω - 1) * (exp ω + 1) * hk
+    exact (mul_eq_zero.1 this).resolve_left hS.ne'
+  simp only [deriv_shape, shape_zero]
+  simp only [shape, ← hω, neg_div]
+  refine ⟨by ring, by field_simp; ring, ?_, ?_⟩
+  · linear_combination hA
+  · field_simp
+    linear_combination hB
+
+/-- **§ 35, p. 141** (case IV): the roots of `sin ω = 0` are `ω = 0, π, 2π, 3π, …` (and their
+negatives), and for each the vibration is the line of sines `y = sin(s/f)`, as for a string
+(§ 36): `γ = 1`, `α = β = δ = 0`. -/
+@[euler "E526, 141"]
+theorem section_35_roots {a f : ℝ} :
+    (sin (a / f) = 0 ↔ ∃ n : ℤ, a / f = n * π) ∧
+      (sin (a / f) = 0 → shape 0 0 1 0 f 0 = 0 ∧ deriv^[2] (shape 0 0 1 0 f) 0 = 0 ∧
+        shape 0 0 1 0 f a = 0 ∧ deriv^[2] (shape 0 0 1 0 f) a = 0) := by
+  refine ⟨⟨fun h ↦ (sin_eq_zero_iff.1 h).imp fun n hn ↦ hn.symm,
+    fun ⟨n, hn⟩ ↦ sin_eq_zero_iff.2 ⟨n, hn.symm⟩⟩, fun h ↦ ?_⟩
+  simp only [Function.iterate_succ_apply', Function.iterate_zero_apply, deriv_shape, shape_zero]
+  simp only [shape, neg_div]
+  refine ⟨by ring, by ring, by simp [h], by simp [h]⟩
+
+/-- **§ 17, p. 121**: `e^(3ϱ)`, `ϱ` the right angle, is « proxime `111,31` »: it lies between
+`111,31` and `111,32`. -/
+@[euler "E526, 121"]
+theorem section_17_value : 111.31 < exp (3 * π / 2) ∧ exp (3 * π / 2) < 111.32 := by
+  have p1 := pi_gt_d6
+  have p2 := pi_lt_d6
+  constructor
+  · refine lt_of_lt_of_le ?_ (exp_le_exp.2 (show (4.712388 : ℝ) ≤ _ by linarith))
+    apply lt_exp_of_series 4 (by norm_num)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  · refine lt_of_le_of_lt (exp_le_exp.2 (show _ ≤ (4.7123895 : ℝ) by linarith)) ?_
+    apply exp_lt_of_series 4 (by norm_num) (by norm_num)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+
+/-- **§ 31, p. 136**: `e^ϱ = e^(π/2) = 4,8104` and `e^(-ϱ) = 0,2079`, to the last figure. -/
+@[euler "E526, 136"]
+theorem section_31_value : 4.8104 < exp (π / 2) ∧ exp (π / 2) < 4.8105 ∧
+    0.2078 < exp (-(π / 2)) ∧ exp (-(π / 2)) < 0.2079 := by
+  have p1 := pi_gt_d6
+  have p2 := pi_lt_d6
+  have lo : 4.8104 < exp (π / 2) := by
+    refine lt_of_lt_of_le ?_ (exp_le_exp.2 (show (1.570796 : ℝ) ≤ _ by linarith))
+    apply lt_exp_of_series 1 (by norm_num)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hi : exp (π / 2) < 4.8105 := by
+    refine lt_of_le_of_lt (exp_le_exp.2 (show _ ≤ (1.5707965 : ℝ) by linarith)) ?_
+    apply exp_lt_of_series 1 (by norm_num) (by norm_num)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have e1 : exp (π / 2) * exp (-(π / 2)) = 1 := by rw [← exp_add]; simp
+  have hp := exp_pos (-(π / 2))
+  refine ⟨lo, hi, by nlinarith, by nlinarith⟩
 
 end Euler.E526
