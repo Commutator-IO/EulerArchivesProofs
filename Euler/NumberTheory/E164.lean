@@ -86,15 +86,16 @@ square modulo `p` (`annotatio_18`), with the table of Annotatio 17 (`annotatio_1
 under `α ≠ 5` and `α ≠ 13` is a misprint for `−2`); `x` and `2N + x` are values together for
 `N = 4n + 1` (`annotatio_19`), and exactly one of them is for `N = 4n + 2` or `4n − 1`
 (`annotatio_20`). No number `2abc ± c + b` is a square when `a` is odd and `b` is `4n + 2` or
-`4n − 1` (`consectarium_20`). Annotatio 14 says that the forms of divisors are always half of them,
-but for `N = 1`; for every square `N` all residues are values (`annotatio_14_square`).
+`4n − 1` (`consectarium_20`). For `aa − Nbb` the values are half of the residues prime to `4N` when
+`N` is `4n + 2` or `4n − 1` (`annotatio_14_half`), and there are `48` of them for `N = 105`
+(`annotatio_15`); but Annotatio 14 says that they are always half of them, but for `N = 1`, and for
+every square `N` all residues are values (`annotatio_14_square`).
 
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The count of the values of `α` for `aa − Nbb`, half of the residues when `N` is not a
-square (Annotationes 14 and 15, with `48` for `N = 105`), is not proved; for `N = 4n + 2` and
-`4n − 1` the pairing of `annotatio_20` would give it. The proof rests on the law of quadratic
+**Limits.** That the values of `α` for `aa − Nbb` are half of the residues for every `N = 4n + 1` or
+`4n` not a square is not proved, only for `N = 105`. The proof rests on the law of quadratic
 reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
@@ -2409,5 +2410,102 @@ of `α` for `aa − Nbb`, so that the forms of divisors are not half of them, fo
 theorem annotatio_14_square (k : ℕ) {r : ℕ} (hc : Nat.Coprime k r) :
     J(((k ^ 2 : ℕ) : ℤ) | r) = 1 := by
   push_cast; exact jacobiSym.sq_one' (gcd_nat hc)
+
+/-- The values of `α` for `aa − Nbb`: the residues `r < 4N` prime to `4N` with `J(N | r) = 1`. -/
+def alphasNeg (N : ℕ) : Finset ℕ :=
+  {r ∈ Finset.range (4 * N) | (4 * N).Coprime r ∧ J((N : ℤ) | r) = 1}
+
+/-- **Annotatio 15, p. 175**: for `N = 105` there are `48` values of `α`, the `24` forms
+`420m ± α` of Theorem 59. -/
+@[euler "E164, 175"]
+theorem annotatio_15 : (alphasNeg 105).card = 48 := by
+  have hS : Admits (-105) [1, 13, 23, 41, 53, 59, 73, 79, 89, 97, 101, 103, 107, 109, 113, 121, 131,
+      137, 151, 157, 169, 187, 197, 209, 211, 223, 233, 251, 263, 269, 283, 289, 299, 307, 311, 313,
+      317, 319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419] := by admits
+  have hJ : ∀ r ∈ [1, 13, 23, 41, 53, 59, 73, 79, 89, 97, 101, 103, 107, 109, 113, 121, 131,
+      137, 151, 157, 169, 187, 197, 209, 211, 223, 233, 251, 263, 269, 283, 289, 299, 307, 311, 313,
+      317, 319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419], J((105 : ℤ) | r) = 1 := by
+    norm_num [List.forall_mem_cons]
+  have hc : ∀ r ∈ [1, 13, 23, 41, 53, 59, 73, 79, 89, 97, 101, 103, 107, 109, 113, 121, 131,
+      137, 151, 157, 169, 187, 197, 209, 211, 223, 233, 251, 263, 269, 283, 289, 299, 307, 311, 313,
+      317, 319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419], r < 420 ∧ Nat.Coprime 420 r := by
+    decide
+  have e : alphasNeg 105 = [1, 13, 23, 41, 53, 59, 73, 79, 89, 97, 101, 103, 107, 109, 113, 121,
+      131, 137, 151, 157, 169, 187, 197, 209, 211, 223, 233, 251, 263, 269, 283, 289, 299, 307, 311,
+      313, 317, 319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419].toFinset := by
+    ext r
+    simp only [alphasNeg, Finset.mem_filter, Finset.mem_range, List.mem_toFinset]
+    constructor
+    · rintro ⟨hr, hco, hj⟩
+      have ho : r % 2 = 1 := by
+        by_contra h
+        have : 2 ∣ Nat.gcd 420 r := Nat.dvd_gcd (by norm_num) (by omega)
+        rw [hco] at this; norm_num at this
+      exact hS r (by simpa using hr) ho (by simpa using hj)
+    · intro h
+      exact ⟨(hc r h).1, (hc r h).2, hJ r h⟩
+  rw [e, List.toFinset_card_of_nodup (by decide)]
+  rfl
+
+/-- `x` is prime to `4N` when it is odd and prime to `N`. -/
+theorem coprime_four_mul {N x : ℕ} : (4 * N).Coprime x ↔ x % 2 = 1 ∧ N.Coprime x := by
+  rw [Nat.coprime_mul_iff_left, show (4 : ℕ) = 2 ^ 2 by rfl, Nat.coprime_pow_left_iff two_pos,
+    Nat.coprime_two_left, Nat.odd_iff]
+
+/-- **Annotationes 14 and 20, pp. 174–178**: for `N = 4n + 2` or `4n − 1`, the values of `α` for
+`aa − Nbb` are half of the residues prime to `4N`. -/
+@[euler "E164, 175"]
+theorem annotatio_14_half {N : ℕ} (h : N % 4 = 2 ∨ N % 4 = 3) :
+    2 * (alphasNeg N).card = Nat.totient (4 * N) := by
+  have hN : 0 < N := by omega
+  let f : ℕ → ℕ := fun r ↦ if r < 2 * N then r + 2 * N else r - 2 * N
+  have key : ∀ r, r < 4 * N → (4 * N).Coprime r → f r < 4 * N ∧ (4 * N).Coprime (f r) ∧
+      J((N : ℤ) | f r) = -J((N : ℤ) | r) ∧ f (f r) = r ∧
+      (J((N : ℤ) | r) = 1 ∨ J((N : ℤ) | r) = -1) := by
+    intro r hr hc
+    obtain ⟨ho, hcN⟩ := coprime_four_mul.1 hc
+    have h1 := jacobiSym.eq_one_or_neg_one (gcd_nat hcN)
+    by_cases hlt : r < 2 * N
+    · have hf : f r = r + 2 * N := by simp [f, hlt]
+      have hff : f (f r) = r := by rw [hf]; simp only [f]; split_ifs <;> omega
+      refine ⟨by omega, ?_, ?_, hff, h1⟩
+      · rw [hf, coprime_four_mul]
+        exact ⟨by omega, (Nat.coprime_add_mul_right_right N r 2).2 hcN⟩
+      · rw [hf, add_comm]; exact annotatio_20 h (Nat.odd_iff.2 ho) hcN
+    · have hf : f r = r - 2 * N := by simp [f, hlt]
+      have hff : f (f r) = r := by rw [hf]; simp only [f]; split_ifs <;> omega
+      have hcN' : N.Coprime (r - 2 * N) := by
+        rw [← Nat.coprime_add_mul_right_right N _ 2, show r - 2 * N + 2 * N = r by omega]
+        exact hcN
+      have ho' : Odd (r - 2 * N) := Nat.odd_iff.2 (by omega)
+      have := annotatio_20 h ho' hcN'
+      rw [show 2 * N + (r - 2 * N) = r by omega] at this
+      refine ⟨by omega, ?_, ?_, hff, h1⟩
+      · rw [hf, coprime_four_mul]; exact ⟨by omega, hcN'⟩
+      · rw [hf, this]; ring
+  have hA : alphasNeg N = {r ∈ Finset.range (4 * N) | (4 * N).Coprime r}.filter
+      (fun r ↦ J((N : ℤ) | r) = 1) := by
+    ext r; simp [alphasNeg, and_assoc]
+  have hs := Finset.card_filter_add_card_filter_not
+    (s := {r ∈ Finset.range (4 * N) | (4 * N).Coprime r}) (fun r ↦ J((N : ℤ) | r) = 1)
+  rw [Nat.totient_eq_card_coprime, ← hs, hA, two_mul]
+  congr 1
+  apply Finset.card_nbij' f f
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr ⊢
+    obtain ⟨⟨hr, hc⟩, hj⟩ := hr
+    obtain ⟨h0, h1, hs, -, -⟩ := key r hr hc
+    exact ⟨⟨h0, h1⟩, by rw [hs, hj]; norm_num⟩
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr ⊢
+    obtain ⟨⟨hr, hc⟩, hj⟩ := hr
+    obtain ⟨h0, h1, hs, -, h2⟩ := key r hr hc
+    exact ⟨⟨h0, h1⟩, by rw [hs, h2.resolve_left hj]; norm_num⟩
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr
+    exact (key r hr.1.1 hr.1.2).2.2.2.1
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr
+    exact (key r hr.1.1 hr.1.2).2.2.2.1
 
 end Euler.E164
