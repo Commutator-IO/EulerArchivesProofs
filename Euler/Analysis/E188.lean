@@ -43,8 +43,8 @@ For `y'''' - 2y''' + 2y' - y = e^{2x}`, where `P = (z - 1)³ (z + 1)`, Rule I gi
 part `-1/24 e^{2x}`, Rule III `K = 2` and the part `1/2 e^{2x}` (`rule_three_parts`); their sum
 `11/24 e^{2x}` is no solution, and `1/3 e^{2x}` is one (`rule_three_example`).
 
-**Rules IV, VI and VII (§ 22, pp. 32–33).** For `P = (z − 1)⁴(z + 1)` and `X = e^{2x}` Rules I
-and IV give `K = 16` and `K = 2` and the parts `1/48 e^{2x}` and `1/2 e^{2x}` (`rule_four_parts`), whose
+**Rules IV, VI and VII (§ 22, pp. 32–33).** For `P = (z − 1)⁴(z + 1)` and `X = e^{2x}` Rules I and
+IV give `K = 16` and `K = 2` and the parts `1/48 e^{2x}` and `1/2 e^{2x}` (`rule_four_parts`), whose
 sum is no solution, while `1/3 e^{2x}` is (`rule_four_example`). For `P = (zz + 1)²(z + 1)` and
 `X = e^{x}` Rule VI, with `M = N = −4`, gives `−e^{x}/8` and Rule I `e^{x}/8`; their sum `0` is no
 solution, while `e^{x}/8` is (`rule_six_example`). For `P = (zz + 1)³(z + 1)` Rule VII, with
