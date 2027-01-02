@@ -24,11 +24,22 @@ p. 220) call it a « theorema numericum profundissimae indaginis ».
 `4abc − b − c = yy`, then `(4ab − 1)(4ac − 1) = 4ayy + 1`, so that `−a` is the residue of a square
 modulo `M = 4ab − 1`; but the Jacobi symbol of `−a` modulo `M` is `−1` (`jacobi_neg`).
 
+**Theorems 1–27 (pp. 151–158).** For `q = 1, 2, 3, 5, 7, 11, 13, 17, 19` and `a`, `b` prime to
+each other, the prime divisors of `aa + qbb` other than `2` and `q` lie in the forms `4qm + α` of
+Euler's tables, and no divisor at all lies in the forms he excludes (`theorems_1_3` …
+`theorems_25_27`). Both follow from one rule: an odd divisor `d` prime to `q` has `J(−q | d) = 1`
+(`jacobi_divisor`), and `J(−q | d)` depends only on `d` modulo `4q` (`rule`). Each table is
+exactly the list of the odd residues `r` prime to `q` with `J(−q | r) = 1`. Theorem 27 is also
+checked with the modulus `38` that the print gives (`theorem_27`). Theorem 2, that every prime
+`4m + 1` is a sum of two squares, is Mathlib's (`theorem_2`).
+
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** Euler's own rules are not proved here; the proof rests on the law of quadratic
-reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The other converse theorems (5, 8, 11, 14, 17, 20, 23, 26: which primes are, or have a
+multiple that is, of the form `aa + qbb`), and Theorems 28 onwards, for composite `q` and for
+`aa − qbb`, are not proved. The proof rests on the law of quadratic reciprocity, first proved by
+Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -97,5 +108,234 @@ theorem never_square {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (c : ℕ) (y : ℤ) :
 theorem first_column : 28 * 6 * 6 - 9 * (6 + 6) = 30 ^ 2 ∧ 28 * 3 * 9 - 15 * (3 + 9) = 24 ^ 2 ∧
     28 * 5 * 15 - 25 * (5 + 15) = 40 ^ 2 := by
   norm_num
+
+/-! ### The divisors of `aa + Nbb` (Theorems 1–27, pp. 151–158) -/
+
+/-- A prime divisor `p` of `aa + Nbb`, with `a`, `b` prime to each other and `p` not dividing
+`N`, has `J(−N | p) = 1`. -/
+theorem jacobi_prime {N : ℤ} {p : ℕ} (hp : p.Prime) (hpN : ¬ (p : ℤ) ∣ N) {a b : ℤ}
+    (hab : IsCoprime a b) (hd : (p : ℤ) ∣ a ^ 2 + N * b ^ 2) : J(-N | p) = 1 := by
+  have := Fact.mk hp
+  have hpZ := Nat.prime_iff_prime_int.1 hp
+  have hb : ((b : ℤ) : ZMod p) ≠ 0 := by
+    rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    intro hb
+    have ha : (p : ℤ) ∣ a := by
+      refine hpZ.dvd_of_dvd_pow (n := 2) ?_
+      have : (p : ℤ) ∣ N * b ^ 2 := dvd_mul_of_dvd_right (dvd_pow hb two_ne_zero) N
+      simpa using (Int.dvd_add_left this).1 hd
+    exact hpZ.not_isUnit (hab.isUnit_of_dvd' ha hb)
+  have hN : (((-N : ℤ)) : ZMod p) ≠ 0 := by
+    rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd, dvd_neg]
+    exact hpN
+  rw [← jacobiSym.legendreSym.to_jacobiSym]
+  refine legendreSym.eq_one_of_sq_sub_mul_sq_eq_zero hN hb (x := (a : ZMod p)) ?_
+  have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).2 hd
+  push_cast at this ⊢
+  linear_combination this
+
+/-- Every odd divisor `d` of `aa + Nbb` prime to `N` has `J(−N | d) = 1`. -/
+theorem jacobi_divisor {N : ℤ} {a b : ℤ} (hab : IsCoprime a b) :
+    ∀ d : ℕ, Odd d → IsCoprime (d : ℤ) N → (d : ℤ) ∣ a ^ 2 + N * b ^ 2 → J(-N | d) = 1 := by
+  intro d
+  induction d using Nat.recOnMul with
+  | zero => intro h; exact absurd h (by decide)
+  | one => intro _ _ _; exact jacobiSym.one_right _
+  | prime p hp =>
+    intro _ hc hd
+    refine jacobi_prime hp (fun h ↦ ?_) hab hd
+    exact (Nat.prime_iff_prime_int.1 hp).not_isUnit (hc.isUnit_of_dvd' dvd_rfl h)
+  | mul m n hm hn =>
+    intro ho hc hd
+    have hm0 : m ≠ 0 := by rintro rfl; simp at ho
+    have hn0 : n ≠ 0 := by rintro rfl; simp at ho
+    rw [jacobiSym.mul_right' _ hm0 hn0]
+    push_cast at hc hd
+    rw [hm (Nat.odd_mul.1 ho).1 hc.of_mul_left_left (dvd_trans (dvd_mul_right _ _) hd),
+      hn (Nat.odd_mul.1 ho).2 hc.of_mul_left_right (dvd_trans (dvd_mul_left _ _) hd), one_mul]
+
+/-- So `J(−N | d mod 4|N|) = 1`. -/
+theorem jacobi_mod {N : ℤ} {a b : ℤ} (hab : IsCoprime a b) {d : ℕ} (ho : Odd d)
+    (hc : IsCoprime (d : ℤ) N) (hd : (d : ℤ) ∣ a ^ 2 + N * b ^ 2) :
+    J(-N | d % (4 * N.natAbs)) = 1 := by
+  rw [← Int.natAbs_neg, ← jacobiSym.mod_right _ ho]
+  exact jacobi_divisor hab d ho hc hd
+
+/-- The residues that Euler admits for the prime divisors: all odd `r < 4|N|` with `J(−N | r) = 1`
+are among them. -/
+def Admits (N : ℤ) (S : List ℕ) : Prop :=
+  ∀ r < 4 * N.natAbs, r % 2 = 1 → J(-N | r) = 1 → r ∈ S
+
+/-- The residues that Euler excludes for every divisor: they are odd, prime to `N`, and
+`J(−N | r) ≠ 1`. -/
+def Excludes (N : ℤ) (B : List ℕ) : Prop :=
+  ∀ r ∈ B, r < 4 * N.natAbs ∧ r % 2 = 1 ∧ Nat.Coprime r N.natAbs ∧ J(-N | r) ≠ 1
+
+/-- The rule for the prime divisors. -/
+theorem prime_divisor {N : ℤ} {S : List ℕ} (hS : Admits N S) (hN : N ≠ 0) {p : ℕ} (hp : p.Prime)
+    (h2 : p ≠ 2) (hpN : ¬ (p : ℤ) ∣ N) {a b : ℤ} (hab : IsCoprime a b)
+    (hd : (p : ℤ) ∣ a ^ 2 + N * b ^ 2) : p % (4 * N.natAbs) ∈ S := by
+  have ho : Odd p := hp.odd_of_ne_two h2
+  have hc : IsCoprime (p : ℤ) N := (Nat.prime_iff_prime_int.1 hp).coprime_iff_not_dvd.2 hpN
+  refine hS _ (Nat.mod_lt _ (by positivity)) ?_ (jacobi_mod hab ho hc hd)
+  rw [Nat.mod_mod_of_dvd _ (dvd_mul_of_dvd_left (by norm_num : 2 ∣ 4) _)]
+  exact Nat.odd_iff.1 ho
+
+/-- The rule for all the divisors. -/
+theorem no_divisor {N : ℤ} {B : List ℕ} (hB : Excludes N B) {a b : ℤ} (hab : IsCoprime a b)
+    {d : ℕ} (hd : (d : ℤ) ∣ a ^ 2 + N * b ^ 2) : d % (4 * N.natAbs) ∉ B := by
+  intro hm
+  obtain ⟨-, h2, h3, h4⟩ := hB _ hm
+  have ho : Odd d := by
+    rw [Nat.odd_iff, ← Nat.mod_mod_of_dvd d (dvd_mul_of_dvd_left (by norm_num : 2 ∣ 4) _)]
+    exact h2
+  have hc : Nat.Coprime d N.natAbs := by
+    have e : d % (4 * N.natAbs) % N.natAbs = d % N.natAbs :=
+      Nat.mod_mod_of_dvd d (dvd_mul_left _ 4)
+    unfold Nat.Coprime at h3 ⊢
+    rw [Nat.gcd_comm, Nat.gcd_rec, ← e, ← Nat.gcd_rec, Nat.gcd_comm]
+    exact h3
+  refine h4 (jacobi_mod hab ho (Int.isCoprime_iff_gcd_eq_one.2 ?_) hd)
+  rw [Int.gcd_eq_natAbs, Int.natAbs_natCast]
+  exact hc
+
+/-- The two rules together, for `aa + qbb` where `q` has no prime divisor but itself. -/
+theorem rule {q : ℕ} (hq : ∀ p : ℕ, p.Prime → p ∣ q → p = q) {S B : List ℕ}
+    (hS : Admits q S) (hB : Excludes q B) {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + q * b ^ 2 → p = 2 ∨ p = q ∨ p % (4 * q) ∈ S) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + q * b ^ 2 → d % (4 * q) ∉ B := by
+  have e : (q : ℤ).natAbs = q := Int.natAbs_natCast q
+  refine ⟨fun p hp hd ↦ ?_, fun d hd ↦ ?_⟩
+  · by_cases h2 : p = 2
+    · exact Or.inl h2
+    by_cases hpq : p = q
+    · exact Or.inr (Or.inl hpq)
+    have hq0 : (q : ℤ) ≠ 0 := by
+      rintro h
+      exact hpq (hq p hp (by rw [show q = 0 by exact_mod_cast h]; exact dvd_zero p))
+    refine Or.inr (Or.inr ?_)
+    rw [← e]
+    exact prime_divisor hS hq0 hp h2 (fun h ↦ hpq (hq p hp (by exact_mod_cast h))) hab hd
+  · rw [← e]
+    exact no_divisor hB hab hd
+
+/-- The check of a list of admitted residues, one residue after another. -/
+macro "admits" : tactic => `(tactic| (
+  intro r hr ho hj
+  norm_num at hr
+  interval_cases r <;> first | decide | (norm_num at ho; done) | (norm_num at hj)))
+
+/-- **Theorem 2, p. 151**: every prime `4m + 1` is a sum of two squares. -/
+@[euler "E164, 151"]
+theorem theorem_2 {p : ℕ} (hp : p.Prime) (h : p % 4 = 1) : ∃ a b : ℕ, a ^ 2 + b ^ 2 = p :=
+  haveI := Fact.mk hp
+  Nat.Prime.sq_add_sq (by omega)
+
+/-- **Theorems 1 and 3, p. 151**: the prime divisors of `aa + bb` are `2` and the numbers `4m + 1`;
+no divisor is `4m − 1`. -/
+@[euler "E164, 151"]
+theorem theorems_1_3 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (1 : ℕ) * b ^ 2 → p = 2 ∨ p = 1 ∨ p % (4 * 1) ∈ [1]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (1 : ℕ) * b ^ 2 → d % (4 * 1) ∉ [3] :=
+  rule (fun p hp h ↦ absurd (Nat.le_of_dvd one_pos h) (by have := hp.two_le; omega))
+    (by admits) (by norm_num [Excludes]) hab
+
+/-- **Theorems 4 and 6, pp. 151–152**: the prime divisors of `aa + 2bb` are `2` and the numbers
+`8m + 1`, `8m + 3`; no divisor is `8m − 1` or `8m − 3`. -/
+@[euler "E164, 151"]
+theorem theorems_4_6 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (2 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 2 ∨ p % (4 * 2) ∈ [1, 3]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (2 : ℕ) * b ^ 2 → d % (4 * 2) ∉ [7, 5] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorems 7 and 9, p. 152**: the prime divisors of `aa + 3bb` are `2`, `3` and the numbers
+`12m + r` for the `r` listed; no divisor is `12m + r` for the others. -/
+@[euler "E164, 152"]
+theorem theorems_7_9 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (3 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 3 ∨ p % (4 * 3) ∈ [1, 7]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (3 : ℕ) * b ^ 2 → d % (4 * 3) ∉ [11, 5] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorems 10 and 12, pp. 152–153**: the prime divisors of `aa + 5bb` are `2`, `5` and the
+numbers `20m + r` for the `r` listed; no divisor is `20m + r` for the others. -/
+@[euler "E164, 152"]
+theorem theorems_10_12 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (5 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 5 ∨ p % (4 * 5) ∈ [1, 3, 7, 9]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (5 : ℕ) * b ^ 2 → d % (4 * 5) ∉ [19, 17, 11, 13] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorems 13 and 15, p. 153**: the prime divisors of `aa + 7bb` are `2`, `7` and the numbers
+`28m + r` for the `r` listed; no divisor is `28m + r` for the others. -/
+@[euler "E164, 153"]
+theorem theorems_13_15 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (7 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 7 ∨ p % (4 * 7) ∈ [1, 9, 25, 11, 15, 23]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (7 : ℕ) * b ^ 2 → d % (4 * 7) ∉ [3, 13, 19, 5, 17, 27] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorems 16 and 18, pp. 153–154**: the prime divisors of `aa + 11bb` are `2`, `11` and the
+numbers `44m + r` for the `r` listed; no divisor is `44m + r` for the others. -/
+@[euler "E164, 153"]
+theorem theorems_16_18 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (11 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 11 ∨ p % (4 * 11) ∈ [1, 9, 37, 25, 5, 3, 27, 23, 31, 15]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (11 : ℕ) * b ^ 2 → d % (4 * 11) ∉ [7, 13, 17, 19, 21, 29, 35, 39, 41,
+        43] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorems 19 and 21, pp. 154–155**: the prime divisors of `aa + 13bb` are `2`, `13` and the
+numbers `52m + r` for the `r` listed; no divisor is `52m + r` for the others. -/
+@[euler "E164, 154"]
+theorem theorems_19_21 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (13 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 13 ∨ p % (4 * 13) ∈ [1, 49, 9, 25, 29, 17, 7, 31, 11, 19, 47, 15]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (13 : ℕ) * b ^ 2 → d % (4 * 13) ∉ [3, 5, 21, 23, 27, 33, 35, 37, 41,
+        43, 45, 51] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorems 22 and 24, pp. 155–156**: the prime divisors of `aa + 17bb` are `2`, `17` and the
+numbers `68m + r` for the `r` listed; no divisor is `68m + r` for the others. -/
+@[euler "E164, 155"]
+theorem theorems_22_24 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (17 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 17 ∨ p % (4 * 17) ∈ [1, 9, 13, 49, 33, 25, 21, 53, 3, 27, 39, 11, 31, 7, 63,
+          23]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (17 : ℕ) * b ^ 2 → d % (4 * 17) ∉ [67, 59, 55, 19, 35, 43, 47, 15,
+        65, 41, 29, 57, 37, 61, 5, 45] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorems 25 and 27, pp. 157–158**: the prime divisors of `aa + 19bb` are `2`, `19` and the
+numbers `76m + r` for the `r` listed; no divisor is `76m + r` for the others. -/
+@[euler "E164, 157"]
+theorem theorems_25_27 {a b : ℤ} (hab : IsCoprime a b) :
+    (∀ p : ℕ, p.Prime → (p : ℤ) ∣ a ^ 2 + (19 : ℕ) * b ^ 2 →
+      p = 2 ∨ p = 19 ∨ p % (4 * 19) ∈ [1, 25, 17, 45, 61, 35, 39, 63, 55, 5, 49, 9, 73, 7, 23, 43,
+          11, 47]) ∧
+    ∀ d : ℕ, (d : ℤ) ∣ a ^ 2 + (19 : ℕ) * b ^ 2 → d % (4 * 19) ∉ [37, 33, 31, 29, 27, 21, 15, 13, 3,
+        75, 71, 69, 67, 65, 59, 53, 51, 41] :=
+  rule (fun p hp h ↦ (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h) (by admits)
+    (by norm_num [Excludes]) hab
+
+/-- **Theorem 27, pp. 157–158**, as printed, with the modulus `38`: no divisor of `aa + 19bb` is
+`38m − 1`, `38m − 5`, `38m − 7`, `38m − 9`, `38m − 11`, `38m − 17`, `38m − 23`, `38m − 25`,
+`38m − 35`. -/
+@[euler "E164, 157"]
+theorem theorem_27 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
+    (hd : (d : ℤ) ∣ a ^ 2 + (19 : ℕ) * b ^ 2) : d % 38 ∉ [37, 33, 31, 29, 27, 21, 15, 13, 3] := by
+  have h := (theorems_25_27 hab).2 d hd
+  intro hm
+  have : d % (4 * 19) = d % 38 ∨ d % (4 * 19) = d % 38 + 38 := by omega
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at hm h
+  omega
 
 end Euler.E164
