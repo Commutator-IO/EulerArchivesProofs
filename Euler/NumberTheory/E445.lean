@@ -6,12 +6,13 @@ Authors: Michel Hua
 module
 
 public import Mathlib
+import TauCeti.Data.ZMod.Thue
 import Euler.Attr
 
 @[expose] public section
 
 /-!
-# Euler, E445: `λx² + μy² + νz²` divisible by a prime (Theorem VI, pp. 64–68)
+# Euler, E445: new proofs on sums of squares (Theorems I–VI, pp. 52–68)
 
 Leonhard Euler, « Novae demonstrationes circa resolutionem numerorum in quadrata », Acta academiae
 scientiarum Petropolitanae 1777: II (printed 1780), pp. 48–69 (first in Nova acta eruditorum 1773).
@@ -34,8 +35,17 @@ non-residue, though it can be `0`; and step 4° needs a residue other than `1`.
 `x(μt² - λ)`, `2λxt`, `μt² + λ` is a solution for every `t`; none of the three is `0` for `t = 1`
 or for `t = 2`, since `λ² = μ²` and `λ² = 16μ²` would give `15μ² = 0`.
 
-**Limits.** The other theorems of the work, on two and four squares, are left out; the theorem on
-four squares does not need Theorem VI.
+The other theorems of the work. Theorem I, on the divisors of a sum of two squares prime to each
+other (`theorem_one`); Theorems II and III, on `pp + 2qq` and `pp + 3qq` (`theorem_two`,
+`theorem_three`), the latter for odd divisors, since `2` divides `1 + 3` without being of the form,
+the case Euler singles out (`theorem_three_two`); Theorem IV and the corollary, every number a sum
+of four squares (`theorem_four`, `corollary_four_squares`, from Mathlib's Lagrange theorem).
+Theorem V, three squares prime to a prime `N` with a sum divisible by `N`, is true exactly when `N`
+is neither `2` nor `5` (`theorem_five_three`), and with four squares exactly when `N ≠ 3`
+(`theorem_five_four`); Euler's proof misses these exceptions. The proofs of Theorems II and III
+are not Euler's descent: they use Thue's lemma, from Tau Ceti.
+
+**Limits.** The « infinitely many ways » of Theorem V is not treated.
 -/
 
 namespace Euler.E445
@@ -220,5 +230,197 @@ theorem theorem_six_iff {N : ℕ} (hN : N.Prime) : TheoremSix N ↔ 7 ≤ N := b
   · exact absurd hN (by norm_num)
   · exact fails_five (h 1 1 1 (by norm_num) (by norm_num) (by norm_num))
   · exact absurd hN (by norm_num)
+
+/-! ### Theorems I–V: two, `pp + 2qq`, `pp + 3qq` and four squares -/
+
+/-- If `N` divides `pp + kqq`, `p` and `q` prime to each other, `−k` is a square modulo `N`. -/
+theorem neg_isSquare {N : ℕ} {k p q : ℤ} (hpq : IsCoprime p q)
+    (hN : (N : ℤ) ∣ p ^ 2 + k * q ^ 2) :
+    IsSquare (-(k : ZMod N)) := by
+  have hc : IsCoprime (N : ℤ) q := by
+    have h1 : IsCoprime (p ^ 2 + q * (k * q)) q := (hpq.pow_left).add_mul_left_left _
+    rw [show p ^ 2 + q * (k * q) = p ^ 2 + k * q ^ 2 by ring] at h1
+    exact h1.of_isCoprime_of_dvd_left hN
+  obtain ⟨u, hu⟩ := (ZMod.isUnit_intCast_iff_isCoprime q N).2 hc
+  have h0 : ((p ^ 2 + k * q ^ 2 : ℤ) : ZMod N) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).2 hN
+  push_cast at h0
+  have hw : (q : ZMod N) * ↑u⁻¹ = 1 := by rw [← hu]; simp
+  refine ⟨p * ↑u⁻¹, ?_⟩
+  linear_combination (-(↑u⁻¹ : ZMod N) ^ 2) * h0 + (k : ZMod N) * ((q : ZMod N) * ↑u⁻¹ + 1) * hw
+
+/-- Thue's lemma, from Tau Ceti: for a prime `ℓ` with `tt = −k` modulo `ℓ`, there are `a`, `b` with
+`ℓ ∣ aa + kbb` and `0 < aa + kbb < (k + 1)ℓ`. -/
+theorem thue {ℓ : ℕ} (hp : ℓ.Prime) {k : ℤ} (hk : 0 < k) {t : ZMod ℓ} (ht : t ^ 2 = -(k : ZMod ℓ)) :
+    ∃ a b c : ℤ, a ^ 2 + k * b ^ 2 = ℓ * c ∧ 0 < c ∧ c < k + 1 := by
+  have : Fact ℓ.Prime := ⟨hp⟩
+  obtain ⟨a, b, hab, ha1, hb1, hmod⟩ := ZMod.exists_abs_le_sqrt_and_intCast_add_mul_eq_zero ℓ t
+  have hsq : ((ℓ.sqrt : ℤ)) ^ 2 < ℓ := by
+    have hk' : ℓ.sqrt ^ 2 < ℓ := by
+      refine lt_of_le_of_ne (Nat.sqrt_le' ℓ) fun hsq ↦ ?_
+      exact Nat.Prime.not_prime_pow (le_refl 2) (hsq ▸ hp)
+    exact_mod_cast hk'
+  have hdvd : (ℓ : ℤ) ∣ a ^ 2 + k * b ^ 2 := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    linear_combination ((a : ZMod ℓ) - t * b) * hmod + (b : ZMod ℓ) ^ 2 * ht
+  have hpos : 0 < a ^ 2 + k * b ^ 2 := by
+    rcases hab with h | h
+    · have := sq_pos_of_ne_zero h; positivity
+    · have := sq_pos_of_ne_zero h; positivity
+  have h1 : a ^ 2 ≤ (ℓ.sqrt : ℤ) ^ 2 := sq_le_sq' (abs_le.1 ha1).1 (abs_le.1 ha1).2
+  have h2 : b ^ 2 ≤ (ℓ.sqrt : ℤ) ^ 2 := sq_le_sq' (abs_le.1 hb1).1 (abs_le.1 hb1).2
+  have hlt : a ^ 2 + k * b ^ 2 < (k + 1) * ℓ := by nlinarith
+  obtain ⟨c, hc⟩ := hdvd
+  have hp0 : (0 : ℤ) < ℓ := by exact_mod_cast hp.pos
+  refine ⟨a, b, c, hc, ?_, ?_⟩
+  · by_contra hc0
+    nlinarith [mul_nonpos_of_nonneg_of_nonpos hp0.le (not_lt.1 hc0)]
+  · by_contra hc3
+    nlinarith [mul_le_mul_of_nonneg_left (not_lt.1 hc3) hp0.le]
+
+/-- **Theorem I, p. 52**: a divisor of a sum of two squares prime to each other is itself a sum of
+two squares (Mathlib's `Nat.eq_sq_add_sq_of_isSquare_mod_neg_one`). -/
+@[euler "E445, 52"]
+theorem theorem_one {N : ℕ} {p q : ℤ} (hpq : IsCoprime p q) (hN : (N : ℤ) ∣ p ^ 2 + q ^ 2) :
+    ∃ a b : ℕ, N = a ^ 2 + b ^ 2 := by
+  have h := neg_isSquare (k := 1) hpq (by simpa using hN)
+  exact Nat.eq_sq_add_sq_of_isSquare_mod_neg_one (by simpa using h)
+
+/-- **Theorem II, p. 54**: a divisor of `pp + 2qq`, with `p`, `q` prime to each other, is of the
+same form. -/
+@[euler "E445, 54"]
+theorem theorem_two {N : ℕ} {p q : ℤ} (hpq : IsCoprime p q) (hN : (N : ℤ) ∣ p ^ 2 + 2 * q ^ 2) :
+    ∃ a b : ℤ, (N : ℤ) = a ^ 2 + 2 * b ^ 2 := by
+  induction N using Nat.recOnMul with
+  | zero =>
+    rw [Nat.cast_zero, zero_dvd_iff] at hN
+    have hp : p = 0 := by nlinarith [sq_nonneg p, sq_nonneg q]
+    have hq : q = 0 := by nlinarith [sq_nonneg p, sq_nonneg q]
+    rw [hp, hq] at hpq
+    exact absurd hpq not_isCoprime_zero_zero
+  | one => exact ⟨1, 0, by norm_num⟩
+  | prime ℓ hℓ =>
+    obtain ⟨t, ht⟩ := neg_isSquare (N := ℓ) hpq hN
+    obtain ⟨a, b, c, hc, hc0, hc3⟩ :=
+      thue hℓ (k := 2) two_pos (t := t) (by rw [sq, ← ht])
+    interval_cases c
+    · exact ⟨a, b, by rw [mul_one] at hc; exact hc.symm⟩
+    · have he : Even (a ^ 2) := ⟨ℓ - b ^ 2, by linarith⟩
+      obtain ⟨a', rfl⟩ := (Int.even_pow' two_ne_zero).1 he
+      exact ⟨b, a', by ring_nf at hc ⊢; linarith⟩
+  | mul m n hm hn =>
+    push_cast at hN
+    obtain ⟨a, b, ha⟩ := hm (dvd_trans (dvd_mul_right _ _) hN)
+    obtain ⟨c, d, hc⟩ := hn (dvd_trans (dvd_mul_left _ _) hN)
+    exact ⟨a * c - 2 * b * d, b * c + a * d, by push_cast; rw [ha, hc]; ring⟩
+
+/-- **Theorem III, p. 56**: an odd divisor of `pp + 3qq`, with `p`, `q` prime to each other, is of
+the same form. -/
+@[euler "E445, 56"]
+theorem theorem_three {N : ℕ} (hodd : Odd N) {p q : ℤ} (hpq : IsCoprime p q)
+    (hN : (N : ℤ) ∣ p ^ 2 + 3 * q ^ 2) : ∃ a b : ℤ, (N : ℤ) = a ^ 2 + 3 * b ^ 2 := by
+  induction N using Nat.recOnMul with
+  | zero => exact absurd hodd (by decide)
+  | one => exact ⟨1, 0, by norm_num⟩
+  | prime ℓ hℓ =>
+    obtain ⟨t, ht⟩ := neg_isSquare (N := ℓ) hpq hN
+    obtain ⟨a, b, c, hc, hc0, hc3⟩ :=
+      thue hℓ (k := 3) (by norm_num) (t := t) (by rw [sq, ← ht])
+    obtain ⟨m, hm⟩ := hodd
+    have hℓm : (ℓ : ℤ) = 2 * m + 1 := by exact_mod_cast hm
+    interval_cases c
+    · exact ⟨a, b, by rw [mul_one] at hc; exact hc.symm⟩
+    · exfalso
+      rcases Int.even_or_odd' a with ⟨x, rfl | rfl⟩ <;>
+        rcases Int.even_or_odd' b with ⟨y, rfl | rfl⟩
+      all_goals rw [hℓm] at hc; ring_nf at hc; omega
+    · have h3 : (3 : ℤ) ∣ a ^ 2 := ⟨ℓ - b ^ 2, by linarith⟩
+      obtain ⟨a', rfl⟩ := Int.Prime.dvd_pow' (p := 3) (by norm_num) h3
+      exact ⟨b, a', by push_cast at hc; ring_nf at hc ⊢; linarith⟩
+  | mul m n hm hn =>
+    push_cast at hN
+    rw [Nat.odd_mul] at hodd
+    obtain ⟨a, b, ha⟩ := hm hodd.1 (dvd_trans (dvd_mul_right _ _) hN)
+    obtain ⟨c, d, hc⟩ := hn hodd.2 (dvd_trans (dvd_mul_left _ _) hN)
+    exact ⟨a * c - 3 * b * d, a * d + b * c, by push_cast; rw [ha, hc]; ring⟩
+
+/-- **Theorem III**: the case of `2`, which Euler singles out (p. 57): `2` divides `1 + 3 = 4`
+but is not of the form `aa + 3bb`. -/
+@[euler "E445, 57"]
+theorem theorem_three_two :
+    (2 : ℤ) ∣ 1 ^ 2 + 3 * 1 ^ 2 ∧ ¬∃ a b : ℤ, (2 : ℤ) = a ^ 2 + 3 * b ^ 2 := by
+  refine ⟨by norm_num, ?_⟩
+  rintro ⟨a, b, h⟩
+  have ha : a ^ 2 ≤ 2 := by nlinarith [sq_nonneg b]
+  have hb : b ^ 2 ≤ 0 := by nlinarith [sq_nonneg a]
+  have hb0 : b = 0 := by nlinarith [sq_nonneg b]
+  have h1 : -1 ≤ a := by nlinarith
+  have h2 : a ≤ 1 := by nlinarith
+  rw [hb0] at h
+  interval_cases a <;> norm_num at h
+
+/-- **Lemma IV and Theorem IV, pp. 59–61**: the product of two sums of four squares is one
+(Euler's identity, in Mathlib); and every number, so in particular every divisor of a sum of four
+squares, is a sum of four squares (Lagrange's theorem, `Nat.sum_four_squares`). -/
+@[euler "E445, 59"]
+theorem theorem_four (N : ℕ) : ∃ a b c d : ℕ, N = a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 := by
+  obtain ⟨a, b, c, d, h⟩ := Nat.sum_four_squares N
+  exact ⟨a, b, c, d, h.symm⟩
+
+/-- **Theorem V, p. 61**: three squares prime to a prime `N` with a sum divisible by `N` exist
+exactly when `N` is neither `2` nor `5`; Euler's proof does not see these two exceptions. -/
+@[euler "E445, 61-64"]
+theorem theorem_five_three {N : ℕ} (hN : N.Prime) : Represents N 1 1 1 ↔ N ≠ 2 ∧ N ≠ 5 := by
+  constructor
+  · rintro h
+    refine ⟨?_, ?_⟩ <;> rintro rfl
+    exacts [fails_two h, fails_five h]
+  · rintro ⟨h2, h5⟩
+    by_cases h7 : 7 ≤ N
+    · have h1 : ¬(N : ℤ) ∣ 1 := fun h ↦ hN.not_dvd_one (by exact_mod_cast h)
+      exact theorem_six hN h7 1 1 1 h1 h1 h1
+    · have := hN.two_le
+      interval_cases N
+      · exact absurd rfl h2
+      · rw [represents_iff]; decide +kernel
+      · exact absurd hN (by norm_num)
+      · exact absurd rfl h5
+      · exact absurd hN (by norm_num)
+
+/-- **Theorem V**, with four squares: they exist for every prime except `3`, where four squares
+prime to `3` have the sum `4 ≡ 1`. -/
+@[euler "E445, 61-64"]
+theorem theorem_five_four {N : ℕ} (hN : N.Prime) :
+    (∃ x y z w : ℤ, ¬(N : ℤ) ∣ x ∧ ¬(N : ℤ) ∣ y ∧ ¬(N : ℤ) ∣ z ∧ ¬(N : ℤ) ∣ w ∧
+      (N : ℤ) ∣ x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2) ↔ N ≠ 3 := by
+  have h3 : ∀ x y z w : ZMod 3, x ≠ 0 → y ≠ 0 → z ≠ 0 → w ≠ 0 →
+      x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 ≠ 0 := by
+    decide +kernel
+  constructor
+  · rintro ⟨x, y, z, w, hx, hy, hz, hw, h⟩ rfl
+    simp only [← ZMod.intCast_zmod_eq_zero_iff_dvd] at hx hy hz hw h
+    push_cast at h
+    exact h3 _ _ _ _ hx hy hz hw h
+  · intro hne
+    by_cases h7 : 7 ≤ N
+    · have hn (m : ℤ) (hm : m = 1 ∨ m = 2) : ¬(N : ℤ) ∣ m := by
+        rintro hd
+        have := Int.le_of_dvd (by rcases hm with rfl | rfl <;> norm_num) hd
+        rcases hm with rfl | rfl <;> omega
+      obtain ⟨x, y, z, hx, hy, hz, h⟩ :=
+        theorem_six hN h7 1 1 2 (hn 1 (.inl rfl)) (hn 1 (.inl rfl)) (hn 2 (.inr rfl))
+      exact ⟨x, y, z, z, hx, hy, hz, hz, by convert h using 1; ring⟩
+    · have := hN.two_le
+      interval_cases N
+      · exact ⟨1, 1, 1, 1, by decide, by decide, by decide, by decide, by decide⟩
+      · exact absurd rfl hne
+      · exact absurd hN (by norm_num)
+      · exact ⟨1, 1, 2, 2, by decide, by decide, by decide, by decide, by decide⟩
+      · exact absurd hN (by norm_num)
+
+/-- **Corollary, p. 64**: every number is a sum of four squares or fewer (Lagrange). -/
+@[euler "E445, 64"]
+theorem corollary_four_squares (n : ℕ) : ∃ a b c d : ℕ, a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 = n :=
+  Nat.sum_four_squares n
 
 end Euler.E445
