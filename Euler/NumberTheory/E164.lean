@@ -72,12 +72,30 @@ when `N` is a square modulo `x`; for `x = 4u − 1`, exactly when it is not (`an
 for `x = 3, 5, 7, 11` is right, with the figures that the scan loses as the transcription supplies
 them, and the doubtful `5` of `7n + 5` (`annotatio_9_table`).
 
+**The other Annotationes (pp. 163–178).** They are statements on the values `α`, the residues `r`
+modulo `4N` with `J(∓N | r) = 1`, and all follow from one rule: `J(a | x) J(a | y) = J(a | z)` when
+`xy ≡ zxx` modulo `4|a|` (`mul_sq`). For `aa + Nbb`: of `x` and `4N − x` exactly one is a value
+(`annotatio_5`), so that the values are half of the residues prime to `4N` (`annotatio_5_half`) and
+their number is that of the table of Annotatio 6 (`annotatio_6`); `1`, the odd squares and the odd
+`aa + N` are values (`annotatio_7`), and so are products of powers of values (`annotatio_8`); no
+`4Nm − tt` is a divisor (`annotatio_10`); `x` and `2N + x` are values together for `N = 4n − 1`
+(`annotatio_11`), and exactly one of them is for `N = 4n + 1` or `4n + 2` (`annotatio_12`). For
+`aa − Nbb`: `x` and `4N − x` are values together (`annotatio_13`); the squares, the odd `aa − N` and
+`N − aa` and the products are values (`annotatio_16`, `annotatio_8`); `p` is a value when `N` is a
+square modulo `p` (`annotatio_18`), with the table of Annotatio 17 (`annotatio_17_table`, where `−1`
+under `α ≠ 5` and `α ≠ 13` is a misprint for `−2`); `x` and `2N + x` are values together for
+`N = 4n + 1` (`annotatio_19`), and exactly one of them is for `N = 4n + 2` or `4n − 1`
+(`annotatio_20`). No number `2abc ± c + b` is a square when `a` is odd and `b` is `4n + 2` or
+`4n − 1` (`consectarium_20`). Annotatio 14 says that the forms of divisors are always half of them,
+but for `N = 1`; for every square `N` all residues are values (`annotatio_14_square`).
+
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The other Annotationes, as general statements (the counts of Annotatio 6, the rules of
-Annotationes 5, 7, 8, 13–16), are not treated. The proof rests on the law of quadratic reciprocity,
-first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The count of the values of `α` for `aa − Nbb`, half of the residues when `N` is not a
+square (Annotationes 14 and 15, with `48` for `N = 105`), is not proved; for `N = 4n + 2` and
+`4n − 1` the pairing of `annotatio_20` would give it. The proof rests on the law of quadratic
+reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -1894,5 +1912,502 @@ theorem annotatio_9_table :
     obtain rfl | rfl | rfl | rfl | rfl : m = 10 ∨ m = 8 ∨ m = 7 ∨ m = 6 ∨ m = 2 :=
       by push_cast at hm; omega
     all_goals norm_num
+
+/-! ### The values of `α` (Annotationes 3–8, 10–20) -/
+
+/-- The rule behind the Annotationes: if `xy ≡ zxx` modulo `4|a|`, with `x`, `y` odd and `x` prime
+to `a`, then `J(a | x) J(a | y) = J(a | z)`. -/
+theorem mul_sq {a : ℤ} {x y z : ℕ} (hx : Odd x) (hy : Odd y) (hc : a.gcd x = 1)
+    (h : x * y ≡ z * x ^ 2 [MOD 4 * a.natAbs]) : J(a | x) * J(a | y) = J(a | z) := by
+  have hxy : Odd (x * y) := hx.mul hy
+  have hzx : Odd (z * x ^ 2) := by
+    have h2 := (Nat.ModEq.of_dvd (show 2 ∣ 4 * a.natAbs from ⟨2 * a.natAbs, by ring⟩) h)
+    rw [Nat.odd_iff] at hxy ⊢; rw [← h2]; exact hxy
+  have hz : Odd z := (Nat.odd_mul.1 hzx).1
+  rw [← jacobiSym.mul_right' a hx.pos.ne' hy.pos.ne', jacobiSym.mod_right a hxy,
+    show x * y % (4 * a.natAbs) = z * x ^ 2 % (4 * a.natAbs) from h,
+    ← jacobiSym.mod_right a hzx, jacobiSym.mul_right' a hz.pos.ne' (pow_pos hx.pos 2).ne',
+    jacobiSym.pow_right, jacobiSym.sq_one hc, mul_one]
+
+/-- Reflection: `J(a | x) J(a | 4|a| − x) = J(a | 4|a| − 1)`. -/
+theorem mul_reflect {a : ℤ} {x : ℕ} (hx : Odd x) (hc : a.gcd x = 1) (hlt : x < 4 * a.natAbs) :
+    J(a | x) * J(a | 4 * a.natAbs - x) = J(a | 4 * a.natAbs - 1) := by
+  have ho : x % 2 = 1 := Nat.odd_iff.1 hx
+  refine mul_sq hx (Nat.odd_iff.2 (by omega)) hc ?_
+  rw [← Int.natCast_modEq_iff]
+  push_cast [Nat.cast_sub hlt.le, Nat.cast_sub (show 1 ≤ 4 * a.natAbs by omega)]
+  exact Int.modEq_iff_dvd.2 ⟨x ^ 2 - x, by ring⟩
+
+/-- Shift by half the period: `J(a | x) J(a | 2|a| + x) = J(a | 2|a| + 1)`. -/
+theorem mul_shift {a : ℤ} {x : ℕ} (hx : Odd x) (hc : a.gcd x = 1) :
+    J(a | x) * J(a | 2 * a.natAbs + x) = J(a | 2 * a.natAbs + 1) := by
+  have ho : x % 2 = 1 := Nat.odd_iff.1 hx
+  refine mul_sq hx (Nat.odd_iff.2 (by omega)) hc ?_
+  generalize a.natAbs = n
+  rw [← Int.natCast_modEq_iff]
+  obtain ⟨k, rfl⟩ := hx
+  push_cast
+  exact Int.modEq_iff_dvd.2 ⟨k * (2 * k + 1), by ring⟩
+
+/-- `J(−N | 4N − 1) = −1`. -/
+theorem jacobi_four_neg {N : ℕ} (hN : 0 < N) : J(-(N : ℤ) | 4 * N - 1) = -1 := by
+  simpa using jacobi_neg hN one_pos
+
+/-- `J(N | 4N − 1) = 1`. -/
+theorem jacobi_four_pos {N : ℕ} (hN : 0 < N) : J((N : ℤ) | 4 * N - 1) = 1 := by
+  have ho : Odd (4 * N - 1) := Nat.odd_iff.2 (by omega)
+  have := jacobiSym.neg (-(N : ℤ)) ho
+  rw [neg_neg, jacobi_four_neg hN, ZMod.χ₄_nat_three_mod_four (by omega)] at this
+  rw [this]; norm_num
+
+/-- `J(N | 2N + 1)` is `1` for `N = 4n + 1`. -/
+theorem jacobi_two_one {N : ℕ} (h : N % 4 = 1) : J((N : ℤ) | 2 * N + 1) = 1 := by
+  rw [jacobiSym.quadratic_reciprocity_one_mod_four h (Nat.odd_iff.2 (by omega)),
+    jacobiSym.mod_left, show ((2 * N + 1 : ℕ) : ℤ) % (N : ℤ) = 1 % (N : ℤ) from
+      Int.modEq_iff_dvd.mpr ⟨-2, by push_cast; ring⟩, ← jacobiSym.mod_left, jacobiSym.one_left]
+
+/-- `J(N | 2N + 1)` is `−1` for `N = 4n − 1`. -/
+theorem jacobi_two_three {N : ℕ} (h : N % 4 = 3) : J((N : ℤ) | 2 * N + 1) = -1 := by
+  rw [jacobiSym.quadratic_reciprocity_three_mod_four h (by omega),
+    jacobiSym.mod_left, show ((2 * N + 1 : ℕ) : ℤ) % (N : ℤ) = 1 % (N : ℤ) from
+      Int.modEq_iff_dvd.mpr ⟨-2, by push_cast; ring⟩, ← jacobiSym.mod_left, jacobiSym.one_left]
+
+/-- `J(N | 2N + 1)` is `−1` for `N = 4n + 2`. -/
+theorem jacobi_two_two {N : ℕ} (h : N % 4 = 2) : J((N : ℤ) | 2 * N + 1) = -1 := by
+  obtain ⟨M, rfl⟩ : ∃ M, N = 2 * M := ⟨N / 2, by omega⟩
+  have hM : Odd M := Nat.odd_iff.2 (by omega)
+  have h41 : (4 * M + 1) % 4 = 1 := by omega
+  rw [show 2 * (2 * M) + 1 = 4 * M + 1 by ring,
+    show ((2 * M : ℕ) : ℤ) = 2 * (M : ℤ) by push_cast; ring, jacobiSym.mul_left,
+    jacobiSym.quadratic_reciprocity_one_mod_four' hM h41,
+    jacobiSym.mod_left ((4 * M + 1 : ℕ) : ℤ) M,
+    show ((4 * M + 1 : ℕ) : ℤ) % (M : ℤ) = 1 % (M : ℤ) from
+      Int.modEq_iff_dvd.mpr ⟨-4, by push_cast; ring⟩, ← jacobiSym.mod_left, jacobiSym.one_left,
+    mul_one, jacobiSym.mod_right _ (Nat.odd_iff.2 (by omega))]
+  have : (4 * M + 1) % (4 * (2 : ℤ).natAbs) = 5 := by norm_num; omega
+  rw [this]; norm_num
+
+/-- From `u v = s` with `u = ±1`, `v = s u`. -/
+theorem of_mul {u v s : ℤ} (hu : u = 1 ∨ u = -1) (h : u * v = s) : v = s * u := by
+  rcases hu with rfl | rfl <;> linarith
+
+/-- Coprimality, for the symbol of `−N`. -/
+theorem gcd_neg_nat {N x : ℕ} (hc : Nat.Coprime N x) : (-(N : ℤ)).gcd x = 1 := by
+  unfold Int.gcd; simpa using hc
+
+/-- Coprimality, for the symbol of `N`. -/
+theorem gcd_nat {N x : ℕ} (hc : Nat.Coprime N x) : (N : ℤ).gcd x = 1 := by exact_mod_cast hc
+
+/-- **Annotationes 3 and 5, pp. 163–164**: of `x` and `4N − x`, exactly one is a value of `α`
+for `aa + Nbb`. -/
+@[euler "E164, 164"]
+theorem annotatio_5 {N : ℕ} (hN : 0 < N) {x : ℕ} (hx : Odd x) (hc : Nat.Coprime N x)
+    (hlt : x < 4 * N) : J(-(N : ℤ) | 4 * N - x) = -J(-(N : ℤ) | x) := by
+  have hg := gcd_neg_nat hc
+  have h := mul_reflect hx hg (by simpa using hlt)
+  simp only [Int.natAbs_neg, Int.natAbs_natCast, jacobi_four_neg hN] at h
+  rw [of_mul (jacobiSym.eq_one_or_neg_one hg) h]; ring
+
+/-- **Annotatio 13, p. 174**: for `aa − Nbb`, `x` and `4N − x` are values of `α` together. -/
+@[euler "E164, 174"]
+theorem annotatio_13 {N : ℕ} (hN : 0 < N) {x : ℕ} (hx : Odd x) (hc : Nat.Coprime N x)
+    (hlt : x < 4 * N) : J((N : ℤ) | 4 * N - x) = J((N : ℤ) | x) := by
+  have hg := gcd_nat hc
+  have h := mul_reflect hx hg (by simpa using hlt)
+  simp only [Int.natAbs_natCast, jacobi_four_pos hN] at h
+  rw [of_mul (jacobiSym.eq_one_or_neg_one hg) h]; ring
+
+/-- `J(−N | 2N + 1)`: `1` for `N = 4n − 1`, `−1` for `N = 4n + 1` or `4n + 2`. -/
+theorem jacobi_two_neg {N : ℕ} (h : N % 4 = 1 ∨ N % 4 = 2 ∨ N % 4 = 3) :
+    J(-(N : ℤ) | 2 * N + 1) = if N % 4 = 3 then 1 else -1 := by
+  rw [jacobiSym.neg _ (Nat.odd_iff.2 (by omega))]
+  rcases h with h | h | h
+  · rw [jacobi_two_one h, ZMod.χ₄_nat_three_mod_four (by omega)]; simp [h]
+  · rw [jacobi_two_two h, ZMod.χ₄_nat_one_mod_four (by omega)]; simp [h]
+  · rw [jacobi_two_three h, ZMod.χ₄_nat_three_mod_four (by omega)]; simp [h]
+
+/-- **Annotatio 11, p. 167**: for `N = 4n − 1`, `x` and `2N + x` are values of `α` for `aa + Nbb`
+together. -/
+@[euler "E164, 167"]
+theorem annotatio_11 {N : ℕ} (h : N % 4 = 3) {x : ℕ} (hx : Odd x) (hc : Nat.Coprime N x) :
+    J(-(N : ℤ) | 2 * N + x) = J(-(N : ℤ) | x) := by
+  have hg := gcd_neg_nat hc
+  have h' := mul_shift hx hg
+  simp only [Int.natAbs_neg, Int.natAbs_natCast, jacobi_two_neg (Or.inr (Or.inr h)), h,
+    ↓reduceIte] at h'
+  rw [of_mul (jacobiSym.eq_one_or_neg_one hg) h']; ring
+
+/-- **Annotatio 12, p. 168**: for `N = 4n + 1` or `4n + 2`, of `x` and `2N + x` exactly one is a
+value of `α` for `aa + Nbb`. -/
+@[euler "E164, 168"]
+theorem annotatio_12 {N : ℕ} (h : N % 4 = 1 ∨ N % 4 = 2) {x : ℕ} (hx : Odd x)
+    (hc : Nat.Coprime N x) : J(-(N : ℤ) | 2 * N + x) = -J(-(N : ℤ) | x) := by
+  have hg := gcd_neg_nat hc
+  have h' := mul_shift hx hg
+  have h3 : N % 4 ≠ 3 := by omega
+  simp only [Int.natAbs_neg, Int.natAbs_natCast] at h'
+  rw [jacobi_two_neg (by omega)] at h'
+  simp only [h3, ↓reduceIte] at h'
+  rw [of_mul (jacobiSym.eq_one_or_neg_one hg) h']; ring
+
+/-- **Annotatio 19, p. 177**: for `N = 4n + 1`, `x` and `2N + x` are values of `α` for `aa − Nbb`
+together. -/
+@[euler "E164, 177"]
+theorem annotatio_19 {N : ℕ} (h : N % 4 = 1) {x : ℕ} (hx : Odd x) (hc : Nat.Coprime N x) :
+    J((N : ℤ) | 2 * N + x) = J((N : ℤ) | x) := by
+  have hg := gcd_nat hc
+  have h' := mul_shift hx hg
+  simp only [Int.natAbs_natCast, jacobi_two_one h] at h'
+  rw [of_mul (jacobiSym.eq_one_or_neg_one hg) h']; ring
+
+/-- **Annotatio 20, p. 178**: for `N = 4n + 2` or `4n − 1`, of `x` and `2N + x` exactly one is a
+value of `α` for `aa − Nbb`. -/
+@[euler "E164, 178"]
+theorem annotatio_20 {N : ℕ} (h : N % 4 = 2 ∨ N % 4 = 3) {x : ℕ} (hx : Odd x)
+    (hc : Nat.Coprime N x) : J((N : ℤ) | 2 * N + x) = -J((N : ℤ) | x) := by
+  have hg := gcd_nat hc
+  have h' := mul_shift hx hg
+  simp only [Int.natAbs_natCast] at h'
+  rcases h with h | h
+  · rw [jacobi_two_two h] at h'
+    rw [of_mul (jacobiSym.eq_one_or_neg_one hg) h']; ring
+  · rw [jacobi_two_three h] at h'
+    rw [of_mul (jacobiSym.eq_one_or_neg_one hg) h']; ring
+
+/-- **Annotationes 4 and 7, pp. 164–165**: `1`, every odd square `tt` with `t` prime to `N`, and
+every odd `aa + N` with `a` prime to `N`, are values of `α` for `aa + Nbb`. -/
+@[euler "E164, 165"]
+theorem annotatio_7 (N : ℕ) {t a : ℕ} (ht : Nat.Coprime N t) (ha : Nat.Coprime a N)
+    (hodd : Odd (a ^ 2 + N)) :
+    J(-(N : ℤ) | 1) = 1 ∧ J(-(N : ℤ) | t ^ 2) = 1 ∧ J(-(N : ℤ) | a ^ 2 + N) = 1 := by
+  refine ⟨jacobiSym.one_right _, by rw [jacobiSym.pow_right, jacobiSym.sq_one (gcd_neg_nat ht)],
+    ?_⟩
+  have hc : IsCoprime (a : ℤ) N := Nat.isCoprime_iff_coprime.2 ha
+  have := jacobi_divisor (N := N) (isCoprime_one_right (x := (a : ℤ))) (a ^ 2 + N) hodd
+    (by push_cast; simpa using (hc.pow_left (m := 2)).add_mul_right_left 1)
+    ⟨1, by push_cast; ring⟩
+  exact this
+
+/-- **Annotatio 16, pp. 175–176**: every square `tt` with `t` prime to `N`, and every odd `aa − N`
+or `N − aa` with `a` prime to `N`, are values of `α` for `aa − Nbb`. -/
+@[euler "E164, 175"]
+theorem annotatio_16 (N : ℕ) {t a : ℕ} (ht : Nat.Coprime N t) (ha : Nat.Coprime a N)
+    (hodd : Odd ((a : ℤ) ^ 2 - N).natAbs) :
+    J((N : ℤ) | t ^ 2) = 1 ∧ J((N : ℤ) | ((a : ℤ) ^ 2 - N).natAbs) = 1 := by
+  refine ⟨by rw [jacobiSym.pow_right, jacobiSym.sq_one (gcd_nat ht)], ?_⟩
+  have hc : IsCoprime ((a : ℤ) ^ 2 - N) (-(N : ℤ)) := by
+    have : IsCoprime (a : ℤ) (-(N : ℤ)) := (Nat.isCoprime_iff_coprime.2 ha).neg_right
+    simpa [sub_eq_add_neg] using (this.pow_left (m := 2)).add_mul_right_left 1
+  have := jacobi_divisor (N := -(N : ℤ)) (isCoprime_one_right (x := (a : ℤ))) _ hodd
+    (by rw [Int.isCoprime_iff_gcd_eq_one] at hc ⊢; simpa [Int.gcd, Int.natAbs_abs] using hc)
+    (Int.natAbs_dvd.2 ⟨1, by ring⟩)
+  simpa using this
+
+/-- **Annotationes 8 and 16, pp. 165–166, 176**: products of powers of values of `α`, reduced
+modulo `4N`, are values of `α` (for either sign of `N`). -/
+@[euler "E164, 166"]
+theorem annotatio_8 (a : ℤ) {x y : ℕ} (hx : Odd x) (hy : Odd y) (h1 : J(a | x) = 1)
+    (h2 : J(a | y) = 1) (μ ν : ℕ) : J(a | x ^ μ * y ^ ν % (4 * a.natAbs)) = 1 := by
+  rw [← jacobiSym.mod_right a ((hx.pow).mul hy.pow), jacobiSym.mul_right' a
+    (pow_ne_zero _ hx.pos.ne') (pow_ne_zero _ hy.pos.ne'), jacobiSym.pow_right,
+    jacobiSym.pow_right, h1, h2, one_pow, one_pow, one_mul]
+
+/-- **Annotatio 10, p. 167**: no number `4Nm − tt`, with `t` prime to `N`, divides any `aa + Nbb`
+with `a`, `b` prime to each other; its symbol is `−1`. -/
+@[euler "E164, 167"]
+theorem annotatio_10 {N : ℕ} (hN : 0 < N) {t m : ℕ} (ht : Nat.Coprime N t) (hto : Odd t)
+    (hlt : t ^ 2 < 4 * N * m) : J(-(N : ℤ) | 4 * N * m - t ^ 2) = -1 := by
+  have hg : (-(N : ℤ)).gcd (t ^ 2) = 1 := gcd_neg_nat (Nat.Coprime.pow_right 2 ht)
+  have ho : (t ^ 2) % 2 = 1 := Nat.odd_iff.1 hto.pow
+  have e : 4 * N * m = 4 * (N * m) := by ring
+  have hm : t ^ 2 * (4 * N * m - t ^ 2) ≡ (4 * N - 1) * (t ^ 2) ^ 2
+      [MOD 4 * (-(N : ℤ)).natAbs] := by
+    rw [← Int.natCast_modEq_iff]
+    simp only [Int.natAbs_neg, Int.natAbs_natCast]
+    push_cast [Nat.cast_sub hlt.le, Nat.cast_sub (show 1 ≤ 4 * N by omega)]
+    exact Int.modEq_iff_dvd.2 ⟨t ^ 4 - m * t ^ 2, by ring⟩
+  have h := mul_sq hto.pow (Nat.odd_iff.2 (by omega)) hg hm
+  rw [jacobiSym.pow_right, jacobiSym.sq_one (gcd_neg_nat ht), one_mul, jacobi_four_neg hN] at h
+  exact h
+
+/-- **Annotationes 17 and 18, pp. 176–177**: for an odd prime `p` not dividing `N`, `p` is a value
+of `α` for `aa − Nbb` exactly when `N` is a square modulo `p`. -/
+@[euler "E164, 177"]
+theorem annotatio_18 {p : ℕ} (hp : p.Prime) {N : ℤ} (hN : ¬ (p : ℤ) ∣ N) :
+    J(N | p) = 1 ↔ IsSquare (N : ZMod p) := by
+  have := Fact.mk hp
+  rw [← jacobiSym.legendreSym.to_jacobiSym]
+  exact legendreSym.eq_one_iff p (by rwa [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd])
+
+/-- **Annotatio 17, the table, pp. 176–177**: `α = p` for `aa − Nbb`, that is `J(N | p) = 1`, for
+`p = 3, 5, 7, 11, 13` and the residues of `N` modulo `p` that the table gives; `J(N | p) = −1` for
+the others. Under `α ≠ 5` and `α ≠ 13` the print has `−1` for `−2`. -/
+@[euler "E164, 176"]
+theorem annotatio_17_table :
+    (∀ N : ℤ, N % 3 = 1 → J(N | 3) = 1) ∧
+    (∀ N : ℤ, N % 3 = 2 → J(N | 3) = -1) ∧
+    (∀ N : ℤ, N % 5 = 1 ∨ N % 5 = 4 → J(N | 5) = 1) ∧
+    (∀ N : ℤ, N % 5 = 2 ∨ N % 5 = 3 → J(N | 5) = -1) ∧
+    (∀ N : ℤ, N % 7 = 1 ∨ N % 7 = 2 ∨ N % 7 = 4 → J(N | 7) = 1) ∧
+    (∀ N : ℤ, N % 7 = 6 ∨ N % 7 = 5 ∨ N % 7 = 3 → J(N | 7) = -1) ∧
+    (∀ N : ℤ, N % 11 = 1 ∨ N % 11 = 9 ∨ N % 11 = 3 ∨ N % 11 = 4 ∨ N % 11 = 5 → J(N | 11) = 1) ∧
+    (∀ N : ℤ, N % 11 = 10 ∨ N % 11 = 2 ∨ N % 11 = 8 ∨ N % 11 = 7 ∨ N % 11 = 6 → J(N | 11) = -1) ∧
+    (∀ N : ℤ, N % 13 = 1 ∨ N % 13 = 12 ∨ N % 13 = 3 ∨ N % 13 = 10 ∨ N % 13 = 4 ∨ N % 13 = 9 →
+      J(N | 13) = 1) ∧
+    (∀ N : ℤ, N % 13 = 2 ∨ N % 13 = 11 ∨ N % 13 = 5 ∨ N % 13 = 8 ∨ N % 13 = 6 ∨ N % 13 = 7 →
+      J(N | 13) = -1) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rw [h]; norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rw [h]; norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h <;> rw [h] <;> norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h <;> rw [h] <;> norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h | h <;> rw [h] <;> norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h | h <;> rw [h] <;> norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h | h | h | h <;> rw [h] <;> norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h | h | h | h <;> rw [h] <;> norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h | h | h | h | h <;> rw [h] <;> norm_num
+  · intro N h
+    rw [jacobiSym.mod_left]
+    push_cast
+    rcases h with h | h | h | h | h | h <;> rw [h] <;> norm_num
+
+/-- The values of `α` for `aa + Nbb`: the residues `r < 4N` prime to `4N` with `J(−N | r) = 1`. -/
+def alphas (N : ℕ) : Finset ℕ :=
+  {r ∈ Finset.range (4 * N) | (4 * N).Coprime r ∧ J(-(N : ℤ) | r) = 1}
+
+/-- **Annotatio 5, p. 164**: the values of `α` are half of the odd numbers below `4N` prime
+to `N`. -/
+@[euler "E164, 164"]
+theorem annotatio_5_half {N : ℕ} (hN : 0 < N) : 2 * (alphas N).card = Nat.totient (4 * N) := by
+  have key : ∀ r, r < 4 * N → (4 * N).Coprime r → 0 < r ∧
+      J(-(N : ℤ) | 4 * N - r) = -J(-(N : ℤ) | r) ∧
+      (J(-(N : ℤ) | r) = 1 ∨ J(-(N : ℤ) | r) = -1) := by
+    intro r hr hc
+    have hodd : Odd r := by
+      rw [Nat.odd_iff]; by_contra h
+      have : 2 ∣ Nat.gcd (4 * N) r := Nat.dvd_gcd ⟨2 * N, by ring⟩ (by omega)
+      rw [hc] at this; norm_num at this
+    have hcN : Nat.Coprime N r := Nat.Coprime.coprime_dvd_left (dvd_mul_left N 4) hc
+    exact ⟨hodd.pos, annotatio_5 hN hodd hcN hr, jacobiSym.eq_one_or_neg_one (gcd_neg_nat hcN)⟩
+  have hA : alphas N = {r ∈ Finset.range (4 * N) | (4 * N).Coprime r}.filter
+      (fun r ↦ J(-(N : ℤ) | r) = 1) := by
+    ext r; simp [alphas, and_assoc]
+  have hs := Finset.card_filter_add_card_filter_not
+    (s := {r ∈ Finset.range (4 * N) | (4 * N).Coprime r}) (fun r ↦ J(-(N : ℤ) | r) = 1)
+  rw [Nat.totient_eq_card_coprime, ← hs, hA, two_mul]
+  congr 1
+  apply Finset.card_nbij' (fun r ↦ 4 * N - r) (fun r ↦ 4 * N - r)
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr ⊢
+    obtain ⟨⟨hr, hc⟩, hj⟩ := hr
+    obtain ⟨h0, hs, -⟩ := key r hr hc
+    exact ⟨⟨by omega, (Nat.coprime_self_sub_right hr.le).2 hc⟩, by rw [hs, hj]; norm_num⟩
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr ⊢
+    obtain ⟨⟨hr, hc⟩, hj⟩ := hr
+    obtain ⟨h0, hs, h1⟩ := key r hr hc
+    exact ⟨⟨by omega, (Nat.coprime_self_sub_right hr.le).2 hc⟩, by
+      rw [hs, h1.resolve_left hj]; norm_num⟩
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr
+    have := (key r hr.1.1 hr.1.2).1
+    dsimp only
+    omega
+  · intro r hr
+    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr
+    have := (key r hr.1.1 hr.1.2).1
+    dsimp only
+    omega
+
+/-- For `N` odd there are `φ(N)` values of `α`. -/
+theorem alphas_odd {N : ℕ} (hN : Odd N) : (alphas N).card = Nat.totient N := by
+  have h := annotatio_5_half hN.pos
+  rw [show 4 * N = 2 ^ 2 * N by ring,
+    Nat.totient_mul (Nat.Coprime.pow_left 2 (Nat.coprime_two_left.2 hN)),
+    show Nat.totient (2 ^ 2) = 2 by decide] at h
+  omega
+
+/-- For `N = 2M`, `M` odd, there are `2φ(M)` values of `α`. -/
+theorem alphas_even {M : ℕ} (hM : Odd M) : (alphas (2 * M)).card = 2 * Nat.totient M := by
+  have h := annotatio_5_half (show 0 < 2 * M by have := hM.pos; omega)
+  rw [show 4 * (2 * M) = 2 ^ 3 * M by ring,
+    Nat.totient_mul (Nat.Coprime.pow_left 3 (Nat.coprime_two_left.2 hM)),
+    show Nat.totient (2 ^ 3) = 4 by decide] at h
+  omega
+
+/-- **Annotatio 6, pp. 164–165**: the number of values of `α`, for `p`, `q`, `r` odd primes
+different from each other, is as the table gives it. -/
+@[euler "E164, 165"]
+theorem annotatio_6 {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime) (hp2 : p ≠ 2)
+    (hq2 : q ≠ 2) (hr2 : r ≠ 2) (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r) :
+    (alphas 1).card = 1 ∧ (alphas 2).card = 2 ∧ (alphas p).card = p - 1 ∧
+      (alphas (2 * p)).card = 2 * (p - 1) ∧ (alphas (p * q)).card = (p - 1) * (q - 1) ∧
+      (alphas (2 * (p * q))).card = 2 * ((p - 1) * (q - 1)) ∧
+      (alphas (p * q * r)).card = (p - 1) * (q - 1) * (r - 1) ∧
+      (alphas (2 * (p * q * r))).card = 2 * ((p - 1) * (q - 1) * (r - 1)) := by
+  have op := hp.odd_of_ne_two hp2
+  have oq := hq.odd_of_ne_two hq2
+  have or := hr.odd_of_ne_two hr2
+  have cpq : Nat.Coprime p q := (Nat.coprime_primes hp hq).2 hpq
+  have cpqr : Nat.Coprime (p * q) r :=
+    Nat.Coprime.mul_left ((Nat.coprime_primes hp hr).2 hpr) ((Nat.coprime_primes hq hr).2 hqr)
+  have tpq : Nat.totient (p * q) = (p - 1) * (q - 1) := by
+    rw [Nat.totient_mul cpq, Nat.totient_prime hp, Nat.totient_prime hq]
+  have tpqr : Nat.totient (p * q * r) = (p - 1) * (q - 1) * (r - 1) := by
+    rw [Nat.totient_mul cpqr, tpq, Nat.totient_prime hr]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [alphas_odd odd_one]; rfl
+  · rw [show (2 : ℕ) = 2 * 1 from rfl, alphas_even odd_one]; rfl
+  · rw [alphas_odd op, Nat.totient_prime hp]
+  · rw [alphas_even op, Nat.totient_prime hp]
+  · rw [alphas_odd (op.mul oq), tpq]
+  · rw [alphas_even (op.mul oq), tpq]
+  · rw [alphas_odd ((op.mul oq).mul or), tpqr]
+  · rw [alphas_even ((op.mul oq).mul or), tpqr]
+
+/-- If `uv ≡ e` modulo `m`, then `J(u | m) J(v | m) = J(e | m)`. -/
+theorem mul_left_mod {u v e : ℤ} {m : ℕ} (h : (m : ℤ) ∣ e - u * v) :
+    J(u | m) * J(v | m) = J(e | m) := by
+  rw [← jacobiSym.mul_left, jacobiSym.mod_left,
+    show u * v % (m : ℤ) = e % m from Int.modEq_iff_dvd.2 h, ← jacobiSym.mod_left]
+
+/-- `J(−2a | 2ab + 1) = −1` when `a` is odd and `b` is `4m + 2` or `4m + 3`. -/
+theorem jacobi_20p {a b : ℕ} (ha : a % 2 = 1) (hb : b % 4 = 2 ∨ b % 4 = 3) :
+    J(-(2 * a : ℤ) | 2 * a * b + 1) = -1 := by
+  have hodd : Odd (2 * a * b + 1) := by
+    have e : 2 * a * b = 2 * (a * b) := by ring
+    rw [Nat.odd_iff]; omega
+  rw [jacobiSym.mod_right _ hodd, show (-(2 * a : ℤ)).natAbs = 2 * a by omega]
+  rcases hb with hb | hb
+  · obtain ⟨k, rfl⟩ : ∃ k, b = 4 * k + 2 := ⟨b / 4, by omega⟩
+    rw [show 2 * a * (4 * k + 2) + 1 = (4 * a + 1) + 4 * (2 * a) * k by ring,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    have ho : Odd (4 * a + 1) := by rw [Nat.odd_iff]; omega
+    have h1 := mul_left_mod (u := -(2 * a : ℤ)) (v := -2) (e := -1) (m := 4 * a + 1)
+      ⟨-1, by push_cast; ring⟩
+    have h2 : J((-2 : ℤ) | 4 * a + 1) = -1 := by
+      rw [jacobiSym.mod_right _ ho,
+        show (4 * a + 1) % (4 * (-2 : ℤ).natAbs) = 5 by norm_num; omega]
+      norm_num
+    rw [h2, jacobiSym.at_neg_one ho, ZMod.χ₄_nat_one_mod_four (by omega)] at h1
+    linarith
+  · obtain ⟨k, rfl⟩ : ∃ k, b = 4 * k + 3 := ⟨b / 4, by omega⟩
+    rw [show 2 * a * (4 * k + 3) + 1 = (6 * a + 1) + 4 * (2 * a) * k by ring,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    have ho : Odd (6 * a + 1) := by rw [Nat.odd_iff]; omega
+    have h1 := mul_left_mod (u := -(2 * a : ℤ)) (v := -3) (e := -1) (m := 6 * a + 1)
+      ⟨-1, by push_cast; ring⟩
+    have h2 : J((-3 : ℤ) | 6 * a + 1) = 1 := by
+      rw [jacobiSym.mod_right _ ho,
+        show (6 * a + 1) % (4 * (-3 : ℤ).natAbs) = 7 by norm_num; omega]
+      norm_num
+    rw [h2, jacobiSym.at_neg_one ho, ZMod.χ₄_nat_three_mod_four (by omega)] at h1
+    linarith
+
+/-- `J(2a | 2ab − 1) = −1` when `a` is odd and `b` is `4m + 2` or `4m + 3`. -/
+theorem jacobi_20m {a b : ℕ} (ha : a % 2 = 1) (hb : b % 4 = 2 ∨ b % 4 = 3) :
+    J((2 * a : ℤ) | 2 * a * b - 1) = -1 := by
+  have hab : 0 < a * b := Nat.mul_pos (by omega) (by omega)
+  have hodd : Odd (2 * a * b - 1) := by
+    have e : 2 * a * b = 2 * (a * b) := by ring
+    rw [Nat.odd_iff]; omega
+  rw [jacobiSym.mod_right _ hodd, show (2 * a : ℤ).natAbs = 2 * a by omega]
+  rcases hb with hb | hb
+  · obtain ⟨k, rfl⟩ : ∃ k, b = 4 * k + 2 := ⟨b / 4, by omega⟩
+    rw [show 2 * a * (4 * k + 2) - 1 = (4 * a - 1) + 4 * (2 * a) * k by
+        have : 1 ≤ a := by omega
+        zify [this, show 1 ≤ 2 * a * (4 * k + 2) by nlinarith, show 1 ≤ 4 * a by omega]; ring,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    have ho : Odd (4 * a - 1) := by rw [Nat.odd_iff]; omega
+    have h1 := mul_left_mod (u := (2 * a : ℤ)) (v := 2) (e := 1) (m := 4 * a - 1)
+      ⟨-1, by push_cast [show 1 ≤ 4 * a by omega]; ring⟩
+    have h2 : J((2 : ℤ) | 4 * a - 1) = -1 := by
+      rw [jacobiSym.mod_right _ ho,
+        show (4 * a - 1) % (4 * (2 : ℤ).natAbs) = 3 by norm_num; omega]
+      norm_num
+    rw [h2, jacobiSym.one_left] at h1
+    linarith
+  · obtain ⟨k, rfl⟩ : ∃ k, b = 4 * k + 3 := ⟨b / 4, by omega⟩
+    rw [show 2 * a * (4 * k + 3) - 1 = (6 * a - 1) + 4 * (2 * a) * k by
+        have : 1 ≤ a := by omega
+        zify [this, show 1 ≤ 2 * a * (4 * k + 3) by nlinarith, show 1 ≤ 6 * a by omega]; ring,
+      Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+    have ho : Odd (6 * a - 1) := by rw [Nat.odd_iff]; omega
+    have h1 := mul_left_mod (u := (2 * a : ℤ)) (v := 3) (e := 1) (m := 6 * a - 1)
+      ⟨-1, by push_cast [show 1 ≤ 6 * a by omega]; ring⟩
+    have h2 : J((3 : ℤ) | 6 * a - 1) = -1 := by
+      rw [jacobiSym.mod_right _ ho,
+        show (6 * a - 1) % (4 * (3 : ℤ).natAbs) = 5 by norm_num; omega]
+      norm_num
+    rw [h2, jacobiSym.one_left] at h1
+    linarith
+
+/-- **Consectarium of Annotatio 20, p. 178**: no number `2abc ± c + b` is a square when `a` is odd
+and `b` is `4n + 2` or `4n − 1`, for any `c`. -/
+@[euler "E164, 178"]
+theorem consectarium_20 {a b : ℕ} (ha : a % 2 = 1) (hb : b % 4 = 2 ∨ b % 4 = 3) (c y : ℤ) :
+    (2 * a * b * c + c + b : ℤ) ≠ y ^ 2 ∧ (2 * a * b * c - c + b : ℤ) ≠ y ^ 2 := by
+  constructor
+  · intro h
+    have hM : ((2 * a * b + 1 : ℕ) : ℤ) = 2 * a * b + 1 := by push_cast; ring
+    have key : (2 * a * b + 1 : ℤ) * (2 * a * c + 1) = 2 * a * y ^ 2 + 1 := by
+      linear_combination 2 * a * h
+    have hd : ((2 * a * b + 1 : ℕ) : ℤ) ∣ (2 * a * y) ^ 2 - (-(2 * a : ℤ)) :=
+      ⟨2 * a * (2 * a * c + 1), by rw [hM]; linear_combination (-2 * a) * key⟩
+    have hz : IsCoprime (2 * a * y) ((2 * a * b + 1 : ℕ) : ℤ) :=
+      ⟨-y, 2 * a * c + 1, by rw [hM]; linear_combination key⟩
+    have := jacobi_of_sq hd hz
+    rw [jacobi_20p ha hb] at this
+    norm_num at this
+  · intro h
+    have hM : ((2 * a * b - 1 : ℕ) : ℤ) = 2 * a * b - 1 := by
+      have : 1 ≤ 2 * a * b := by
+        have : 0 < a * b := Nat.mul_pos (by omega) (by omega)
+        rw [mul_assoc]; omega
+      push_cast [this]; ring
+    have key : (2 * a * b - 1 : ℤ) * (2 * a * c + 1) = 2 * a * y ^ 2 - 1 := by
+      linear_combination 2 * a * h
+    have hd : ((2 * a * b - 1 : ℕ) : ℤ) ∣ (2 * a * y) ^ 2 - (2 * a : ℤ) :=
+      ⟨2 * a * (2 * a * c + 1), by rw [hM]; linear_combination (-2 * a) * key⟩
+    have hz : IsCoprime (2 * a * y) ((2 * a * b - 1 : ℕ) : ℤ) :=
+      ⟨y, -(2 * a * c + 1), by rw [hM]; linear_combination -key⟩
+    have := jacobi_of_sq hd hz
+    rw [jacobi_20m ha hb] at this
+    norm_num at this
+
+/-- **Annotatio 14, p. 175**, where `N` is a square: then every odd residue prime to `N` is a value
+of `α` for `aa − Nbb`, so that the forms of divisors are not half of them, for `N = 4, 9, …` as for
+`N = 1`. -/
+@[euler "E164, 175"]
+theorem annotatio_14_square (k : ℕ) {r : ℕ} (hc : Nat.Coprime k r) :
+    J(((k ^ 2 : ℕ) : ℤ) | r) = 1 := by
+  push_cast; exact jacobiSym.sq_one' (gcd_nat hc)
 
 end Euler.E164
