@@ -25,7 +25,14 @@ same factors for `n` even. § 163: `(cos v + cos g)/(1 + cos g)` is the product 
 `c` and `x` with `4cx + 4xx ≤ ππ + cc` (`printed`). The product of § 163 is right as printed
 (`cosines`); the wrong sign, which recurs on the way to it, has no effect on it.
 
-**Limits.** The products by pairs of pp. 124–126, where the same sign returns, are not written out.
+The products by pairs of pp. 124–125, where the same sign returns: with `2cy − yy` in the factors
+the page gives with `−(2cy + yy)`, the four combinations are right (`combination_one` to
+`combination_four`). So are those of § 163 for the circle, `(sin g + sin v)/sin g` and
+`(cos v − cos g)/(1 − cos g)`, with `2gv + vv` in the factors the page gives with `−(2gv − vv)`
+(`circle_second`, `circle_fourth`); the third comes from the second with `−v`.
+
+**Limits.** The factors of § 163 taken one by one, `1 ± v/(nπ ∓ g)`, are not treated, nor the
+expressions of § 164.
 -/
 
 namespace Euler.E101Products
@@ -336,6 +343,246 @@ theorem cosines {g : ℝ} (hg : Real.cos (g / 2) ≠ 0) (v : ℝ) :
   generalize (2 * (j : ℝ) + 1) * π = N at *
   have h3 : 1 - 4 * (g / 2) ^ 2 / N ^ 2 = (N - g) * (N + g) / N ^ 2 := by field_simp; ring
   rw [h3]
+  field_simp
+  ring
+
+/-! ### The products by pairs (pp. 124–126) -/
+
+/-- The exponentials of the combinations, in the letters `a = e^(y/2)` and `b = e^c`. -/
+theorem exp_letters (c y : ℝ) : Real.exp y = Real.exp (y / 2) ^ 2 ∧
+    Real.exp (-y) = (Real.exp (y / 2) ^ 2)⁻¹ ∧ Real.exp (-c) = (Real.exp c)⁻¹ ∧
+    Real.exp (-(y / 2)) = (Real.exp (y / 2))⁻¹ := by
+  refine ⟨?_, ?_, Real.exp_neg c, Real.exp_neg _⟩
+  · rw [← Real.exp_natCast_mul]; congr 1; push_cast; ring
+  · rw [Real.exp_neg, ← Real.exp_natCast_mul]; congr 2; push_cast; ring
+
+/-- **p. 124**, the first form by the third: `y = 2x`, with `2cy − yy` where the page repeats
+the sign `+`. -/
+@[euler "E101, 124"]
+theorem combination_one (c y : ℝ) :
+    Tendsto (fun n : ℕ ↦ ∏ j ∈ Finset.range n,
+      ((1 - (2 * c * y - y ^ 2) / ((2 * j + 1) ^ 2 * π ^ 2 + c ^ 2)) *
+        (1 + (2 * c * y + y ^ 2) / ((2 * j + 1) ^ 2 * π ^ 2 + c ^ 2)))) atTop
+      (𝓝 ((Real.exp y + Real.exp (-y) + Real.exp c + Real.exp (-c)) /
+        (2 + Real.exp c + Real.exp (-c)))) := by
+  convert (odd c (y / 2)).mul (odd (-c) (y / 2)) using 2 with n
+  · rw [← Finset.prod_mul_distrib]
+    refine Finset.prod_congr rfl fun j _ ↦ ?_
+    rw [neg_sq]; ring
+  · obtain ⟨e1, e2, e3, e4⟩ := exp_letters c y
+    rw [e1, e2, e3, e4]
+    have ha := Real.exp_pos (y / 2)
+    have hb := Real.exp_pos c
+    generalize Real.exp (y / 2) = a at *
+    generalize Real.exp c = b at *
+    field_simp
+    ring
+
+/-- **p. 124**, the first form by the fourth. -/
+@[euler "E101, 124"]
+theorem combination_two {c : ℝ} (hc : c ≠ 0) (y : ℝ) :
+    Tendsto (fun n : ℕ ↦ (1 + y / c) * ∏ j ∈ Finset.range n,
+      ((1 - (2 * c * y - y ^ 2) / ((2 * j + 1) ^ 2 * π ^ 2 + c ^ 2)) *
+        (1 + (2 * c * y + y ^ 2) / ((2 * (j + 1)) ^ 2 * π ^ 2 + c ^ 2)))) atTop
+      (𝓝 ((Real.exp y - Real.exp (-y) + Real.exp c - Real.exp (-c)) /
+        (Real.exp c - Real.exp (-c)))) := by
+  convert (odd c (y / 2)).mul (even (neg_ne_zero.2 hc) (y / 2)) using 2 with n
+  · rw [mul_left_comm, ← Finset.prod_mul_distrib]
+    congr 1
+    · field_simp; ring
+    refine Finset.prod_congr rfl fun j _ ↦ ?_
+    rw [neg_sq]; ring
+  · obtain ⟨e1, e2, e3, e4⟩ := exp_letters c y
+    rw [e1, e2, e3, e4]
+    have ha := Real.exp_pos (y / 2)
+    have hb : Real.exp c ≠ 1 := fun h ↦ hc (Real.exp_eq_one_iff c |>.1 h)
+    have hb0 := Real.exp_pos c
+    generalize Real.exp (y / 2) = a at *
+    generalize Real.exp c = b at *
+    have hb1 : b - 1 ≠ 0 := sub_ne_zero.2 hb
+    have hb2 : b + 1 ≠ 0 := by positivity
+    have i1 : 1 - b⁻¹ = (b - 1) / b := by field_simp
+    have i2 : b - b⁻¹ = (b - 1) * (b + 1) / b := by field_simp; ring
+    have i3 : 2 - b - b⁻¹ = -((b - 1) * (b - 1)) / b := by field_simp; ring
+    have h3 : 1 - b = -(b - 1) := by ring
+    simp only [i1, i2]
+    field_simp
+    ring
+
+/-- **p. 124**, the second form by the third. -/
+@[euler "E101, 124"]
+theorem combination_three {c : ℝ} (hc : c ≠ 0) (y : ℝ) :
+    Tendsto (fun n : ℕ ↦ (1 - y / c) * ∏ j ∈ Finset.range n,
+      ((1 + (2 * c * y + y ^ 2) / ((2 * j + 1) ^ 2 * π ^ 2 + c ^ 2)) *
+        (1 - (2 * c * y - y ^ 2) / ((2 * (j + 1)) ^ 2 * π ^ 2 + c ^ 2)))) atTop
+      (𝓝 ((Real.exp c - Real.exp (-c) - Real.exp y + Real.exp (-y)) /
+        (Real.exp c - Real.exp (-c)))) := by
+  convert (odd (-c) (y / 2)).mul (even hc (y / 2)) using 2 with n
+  · rw [mul_left_comm, ← Finset.prod_mul_distrib]
+    congr 1
+    · field_simp
+    refine Finset.prod_congr rfl fun j _ ↦ ?_
+    rw [neg_sq]; ring
+  · obtain ⟨e1, e2, e3, e4⟩ := exp_letters c y
+    rw [e1, e2, e3, e4]
+    have ha := Real.exp_pos (y / 2)
+    have hb : Real.exp c ≠ 1 := fun h ↦ hc (Real.exp_eq_one_iff c |>.1 h)
+    have hb0 := Real.exp_pos c
+    generalize Real.exp (y / 2) = a at *
+    generalize Real.exp c = b at *
+    have hb1 : b - 1 ≠ 0 := sub_ne_zero.2 hb
+    have hb2 : b + 1 ≠ 0 := by positivity
+    have i1 : 1 - b⁻¹ = (b - 1) / b := by field_simp
+    have i2 : b - b⁻¹ = (b - 1) * (b + 1) / b := by field_simp; ring
+    have i3 : 2 - b - b⁻¹ = -((b - 1) * (b - 1)) / b := by field_simp; ring
+    have h3 : 1 - b = -(b - 1) := by ring
+    simp only [i2, h3]
+    field_simp
+    ring
+
+/-- **p. 125**, the second form by the fourth. -/
+@[euler "E101, 125"]
+theorem combination_four {c : ℝ} (hc : c ≠ 0) (y : ℝ) :
+    Tendsto (fun n : ℕ ↦ (1 - y ^ 2 / c ^ 2) * ∏ j ∈ Finset.range n,
+      ((1 - (2 * c * y - y ^ 2) / ((2 * (j + 1)) ^ 2 * π ^ 2 + c ^ 2)) *
+        (1 + (2 * c * y + y ^ 2) / ((2 * (j + 1)) ^ 2 * π ^ 2 + c ^ 2)))) atTop
+      (𝓝 ((Real.exp y + Real.exp (-y) - Real.exp c - Real.exp (-c)) /
+        (2 - Real.exp c - Real.exp (-c)))) := by
+  convert (even hc (y / 2)).mul (even (neg_ne_zero.2 hc) (y / 2)) using 2 with n
+  · rw [mul_mul_mul_comm, ← Finset.prod_mul_distrib]
+    congr 1
+    · field_simp; ring
+    refine Finset.prod_congr rfl fun j _ ↦ ?_
+    rw [neg_sq]; ring
+  · obtain ⟨e1, e2, e3, e4⟩ := exp_letters c y
+    rw [e1, e2, e3, e4]
+    have ha := Real.exp_pos (y / 2)
+    have hb : Real.exp c ≠ 1 := fun h ↦ hc (Real.exp_eq_one_iff c |>.1 h)
+    have hb0 := Real.exp_pos c
+    generalize Real.exp (y / 2) = a at *
+    generalize Real.exp c = b at *
+    have hb1 : b - 1 ≠ 0 := sub_ne_zero.2 hb
+    have hb2 : b + 1 ≠ 0 := by positivity
+    have i1 : 1 - b⁻¹ = (b - 1) / b := by field_simp
+    have i2 : b - b⁻¹ = (b - 1) * (b + 1) / b := by field_simp; ring
+    have i3 : 2 - b - b⁻¹ = -((b - 1) * (b - 1)) / b := by field_simp; ring
+    have h3 : 1 - b = -(b - 1) := by ring
+    simp only [i1, i3, h3]
+    field_simp
+    ring
+
+/-- The product for the sine. -/
+theorem sin_prod (z : ℝ) :
+    Tendsto (fun n : ℕ ↦ z * ∏ j ∈ Finset.range n, (1 - z ^ 2 / ((j + 1) * π) ^ 2)) atTop
+      (𝓝 (Real.sin z)) := by
+  have h := Real.tendsto_euler_sin_prod (z / π)
+  rw [mul_div_cancel₀ z Real.pi_ne_zero] at h
+  refine h.congr fun n ↦ ?_
+  congr 1
+  refine Finset.prod_congr rfl fun j _ ↦ ?_
+  rw [div_pow, div_div, ← mul_pow, mul_comm π]
+
+/-- A factor of the second combination. -/
+theorem factor_second {g : ℝ} (hs : Real.sin (g / 2) ≠ 0) (hc : Real.cos (g / 2) ≠ 0) (j : ℕ)
+    (v : ℝ) :
+    (1 - ((g + v) / 2) ^ 2 / (((j : ℝ) + 1) * π) ^ 2) /
+        (1 - (g / 2) ^ 2 / (((j : ℝ) + 1) * π) ^ 2) *
+      ((1 - 4 * ((g - v) / 2) ^ 2 / ((2 * (j : ℝ) + 1) * π) ^ 2) /
+        (1 - 4 * (g / 2) ^ 2 / ((2 * (j : ℝ) + 1) * π) ^ 2)) =
+    (1 + (2 * g * v - v ^ 2) / ((2 * (j : ℝ) + 1) ^ 2 * π ^ 2 - g ^ 2)) *
+      (1 - (2 * g * v + v ^ 2) / ((2 * ((j : ℝ) + 1)) ^ 2 * π ^ 2 - g ^ 2)) := by
+  have hM : 0 < ((j : ℝ) + 1) * π := by positivity
+  have hN : 0 < (2 * (j : ℝ) + 1) * π := by positivity
+  have hs1 : 2 * (((j : ℝ) + 1) * π) - g ≠ 0 := fun h ↦ hs (Real.sin_eq_zero_iff.2
+    ⟨j + 1, by push_cast; linarith⟩)
+  have hs2 : 2 * (((j : ℝ) + 1) * π) + g ≠ 0 := fun h ↦ hs (Real.sin_eq_zero_iff.2
+    ⟨-(j + 1), by push_cast; linarith⟩)
+  have hc1 : (2 * (j : ℝ) + 1) * π - g ≠ 0 := fun h ↦ hc (Real.cos_eq_zero_iff.2
+    ⟨j, by push_cast; linarith⟩)
+  have hc2 : (2 * (j : ℝ) + 1) * π + g ≠ 0 := fun h ↦ hc (Real.cos_eq_zero_iff.2
+    ⟨-j - 1, by push_cast; linarith⟩)
+  rw [show (2 * (j : ℝ) + 1) ^ 2 * π ^ 2 - g ^ 2 =
+      ((2 * (j : ℝ) + 1) * π - g) * ((2 * (j : ℝ) + 1) * π + g) by ring,
+    show (2 * ((j : ℝ) + 1)) ^ 2 * π ^ 2 - g ^ 2 =
+      (2 * (((j : ℝ) + 1) * π) - g) * (2 * (((j : ℝ) + 1) * π) + g) by ring]
+  generalize ((j : ℝ) + 1) * π = M at *
+  generalize (2 * (j : ℝ) + 1) * π = N at *
+  have r1 : 1 - (g / 2) ^ 2 / M ^ 2 = (2 * M - g) * (2 * M + g) / (4 * M ^ 2) := by
+    field_simp; ring
+  have r2 : 1 - 4 * (g / 2) ^ 2 / N ^ 2 = (N - g) * (N + g) / N ^ 2 := by
+    field_simp; ring
+  rw [r1, r2]
+  field_simp
+  ring
+
+/-- **p. 126**, § 163, the second combination: `(sin g + sin v)/sin g`, with `2gv + vv` where the
+page repeats the sign `−`. -/
+@[euler "E101, 126"]
+theorem circle_second {g : ℝ} (hg : Real.sin g ≠ 0) (v : ℝ) :
+    Tendsto (fun n : ℕ ↦ (1 + v / g) * ∏ j ∈ Finset.range n,
+      ((1 + (2 * g * v - v ^ 2) / ((2 * j + 1) ^ 2 * π ^ 2 - g ^ 2)) *
+        (1 - (2 * g * v + v ^ 2) / ((2 * (j + 1)) ^ 2 * π ^ 2 - g ^ 2)))) atTop
+      (𝓝 ((Real.sin g + Real.sin v) / Real.sin g)) := by
+  have hs : Real.sin (g / 2) ≠ 0 := fun h ↦ hg (by
+    rw [show g = 2 * (g / 2) by ring, Real.sin_two_mul, h, mul_zero, zero_mul])
+  have hc : Real.cos (g / 2) ≠ 0 := fun h ↦ hg (by
+    rw [show g = 2 * (g / 2) by ring, Real.sin_two_mul, h, mul_zero])
+  have hg0 : g ≠ 0 := by rintro rfl; simp at hg
+  have e : (Real.sin g + Real.sin v) / Real.sin g =
+      Real.sin ((g + v) / 2) / Real.sin (g / 2) * (Real.cos ((g - v) / 2) / Real.cos (g / 2)) := by
+    rw [Real.sin_add_sin, show g = 2 * (g / 2) by ring, Real.sin_two_mul]
+    rw [show 2 * (g / 2) = g by ring]
+    field_simp
+  rw [e]
+  refine (((sin_prod _).div (sin_prod _) hs).mul ((cos_prod _).div (cos_prod _) hc)).congr
+    fun n ↦ ?_
+  simp only [Pi.div_apply]
+  rw [mul_div_mul_comm, ← Finset.prod_div_distrib, ← Finset.prod_div_distrib, mul_assoc,
+    ← Finset.prod_mul_distrib]
+  congr 1
+  · field_simp
+  refine Finset.prod_congr rfl fun j _ ↦ ?_
+  exact factor_second hs hc j v
+
+/-- **p. 126**, § 163, the fourth combination: `(cos v − cos g)/(1 − cos g)`, with `2gv + vv`
+where the page repeats the sign `−`. -/
+@[euler "E101, 126"]
+theorem circle_fourth {g : ℝ} (hs : Real.sin (g / 2) ≠ 0) (v : ℝ) :
+    Tendsto (fun n : ℕ ↦ (1 - v ^ 2 / g ^ 2) * ∏ j ∈ Finset.range n,
+      ((1 + (2 * g * v - v ^ 2) / ((2 * (j + 1)) ^ 2 * π ^ 2 - g ^ 2)) *
+        (1 - (2 * g * v + v ^ 2) / ((2 * (j + 1)) ^ 2 * π ^ 2 - g ^ 2)))) atTop
+      (𝓝 ((Real.cos v - Real.cos g) / (1 - Real.cos g))) := by
+  have hg0 : g ≠ 0 := by rintro rfl; simp at hs
+  have e : (Real.cos v - Real.cos g) / (1 - Real.cos g) =
+      Real.sin ((g + v) / 2) / Real.sin (g / 2) * (Real.sin ((g - v) / 2) / Real.sin (g / 2)) := by
+    have h1 : 1 - Real.cos g = 2 * Real.sin (g / 2) ^ 2 := by
+      have := Real.cos_sq (g / 2)
+      have := Real.sin_sq_add_cos_sq (g / 2)
+      rw [show 2 * (g / 2) = g by ring] at *
+      linarith
+    rw [Real.cos_sub_cos, h1, show (v + g) / 2 = (g + v) / 2 by ring,
+      show (v - g) / 2 = -((g - v) / 2) by ring, Real.sin_neg]
+    field_simp
+  rw [e]
+  refine (((sin_prod _).div (sin_prod _) hs).mul ((sin_prod _).div (sin_prod _) hs)).congr
+    fun n ↦ ?_
+  simp only [Pi.div_apply]
+  rw [mul_div_mul_comm, mul_div_mul_comm ((g - v) / 2), ← Finset.prod_div_distrib,
+    ← Finset.prod_div_distrib, mul_mul_mul_comm, ← Finset.prod_mul_distrib]
+  congr 1
+  · field_simp; ring
+  refine Finset.prod_congr rfl fun j _ ↦ ?_
+  have hM : 0 < ((j : ℝ) + 1) * π := by positivity
+  have hs1 : 2 * (((j : ℝ) + 1) * π) - g ≠ 0 := fun h ↦ hs (Real.sin_eq_zero_iff.2
+    ⟨j + 1, by push_cast; linarith⟩)
+  have hs2 : 2 * (((j : ℝ) + 1) * π) + g ≠ 0 := fun h ↦ hs (Real.sin_eq_zero_iff.2
+    ⟨-(j + 1), by push_cast; linarith⟩)
+  rw [show (2 * ((j : ℝ) + 1)) ^ 2 * π ^ 2 - g ^ 2 =
+    (2 * (((j : ℝ) + 1) * π) - g) * (2 * (((j : ℝ) + 1) * π) + g) by ring]
+  generalize ((j : ℝ) + 1) * π = M at *
+  have r1 : 1 - (g / 2) ^ 2 / M ^ 2 = (2 * M - g) * (2 * M + g) / (4 * M ^ 2) := by
+    field_simp; ring
+  rw [r1]
   field_simp
   ring
 
