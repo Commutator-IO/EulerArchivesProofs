@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 import Euler.Attr
+import Euler.NumberTheory.E774
 
 @[expose] public section
 
@@ -27,7 +28,11 @@ problem. P. 43: a second solution. P. 49: `A = (pp + qq)²/(2pq(pp − qq))` for
 one with `169` where the page prints `160` (`page_43`; with `160` it fails, `misprint_43`), and the
 equal numbers (`page_49`).
 
-**Limits.** That infinitely many solutions exist (§ 16) is not proved.
+That infinitely many solutions exist (§ 16) follows from E774, where the chain of values of `t`
+found by Euler's later method never ends (`infinitely_many`, from `Euler.E774.infinite_good`).
+
+**Limits.** The infinity of the solutions is proved through E774, with the group law on an elliptic
+curve, not by Euler's argument of § 16.
 -/
 
 namespace Euler.E405
@@ -96,5 +101,17 @@ theorem page_49 {p q : ℚ} (hp : p ≠ 0) (hq : q ≠ 0) (h : p ^ 2 - q ^ 2 ≠
     ⟨(p ^ 2 + q ^ 2) * (p ^ 2 - q ^ 2 - 2 * p * q) / (2 * p * q * (p ^ 2 - q ^ 2)), ?_⟩⟩
   · field_simp; ring
   · field_simp; ring
+
+/-- **§ 16**: there are infinitely many solutions, from the chain of E774 (`E774.infinite_good`).
+-/
+@[euler "E405, 38"]
+theorem infinitely_many : Set.Infinite {AB : ℚ × ℚ | Good AB.1 AB.2} := by
+  refine Euler.E774.infinite_good.mono fun ⟨A, B⟩ h ↦ ?_
+  obtain ⟨h1, h2, h3, h4⟩ := h
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · simpa [add_assoc] using h1
+  · simpa [add_sub_assoc] using h3
+  · convert h4 using 1; ring
+  · convert h2 using 1; ring
 
 end Euler.E405
