@@ -37,8 +37,13 @@ two factors put together the other way give a second representation. For `3xx + 
 `21 = 3·4 + 9` in this way only (`twenty_one`). Up to `200000` the exceptions for `3xx + yy` are
 the numbers `3p`, `p` a prime, by a search that is not part of the proofs.
 
-**Limits.** The formulas `nxx + yy` with `n > 3` are not treated in this second sense, nor is the
-statement for `3xx + yy` with the numbers `3p` allowed.
+For `4xx + yy` it is right again, `8 = 4·1 + 4` alone excepted (`put_right_four`), since `4xx + yy`
+is `xx + yy` with an even `x`. For `n = 5, 6, 7, 8, 10, 11, 12` it fails at `30`, `15`, `8`, `12`,
+`35`, `12` and `21` (`fails_small`). For `n = 9` a search up to `3000`, not part of the proofs,
+finds only `18 = 9·1 + 9`.
+
+**Limits.** The formulas `nxx + yy` with `n = 9` and `n > 12` are not treated in this second sense,
+nor is the statement for `3xx + yy` with the numbers `3p` allowed.
 -/
 
 namespace Euler.E498
@@ -398,5 +403,81 @@ theorem twenty_one : Nat.Coprime 2 3 ∧ 3 * 2 ^ 2 + 3 ^ 2 = 21 ∧
   have hx : x < 3 := by nlinarith
   have hy : y < 5 := by nlinarith
   interval_cases x <;> interval_cases y <;> simp_all
+
+/-! ### The formulas `nxx + yy` with `n > 3` -/
+
+/-- **p. 337**, put right for `4xx + yy`: the statement holds again, `8 = 4·1 + 4` alone
+excepted, which is `4xx + yy` in no other way. -/
+@[euler "E498, 337"]
+theorem put_right_four {N a b : ℕ} (hN : 1 < N) (hab : a.Coprime b) (h : 4 * a ^ 2 + b ^ 2 = N)
+    (hu : ∃! q : ℕ × ℕ, 4 * q.1 ^ 2 + q.2 ^ 2 = N) (h8 : N ≠ 8) :
+    N.Prime ∨ ∃ p : ℕ, p.Prime ∧ N = 2 * p := by
+  rcases Nat.even_or_odd b with ⟨c, rfl⟩ | hb
+  · exfalso
+    have hc := hu.unique (y₁ := (a, c + c)) (y₂ := (c, 2 * a)) h (by rw [← h]; ring)
+    simp only [Prod.mk.injEq] at hc
+    obtain ⟨rfl, -⟩ := hc
+    have : a = 1 := by simpa [← two_mul, Nat.Coprime] using hab
+    subst this
+    exact h8 (by rw [← h]; norm_num)
+  have hc : (2 * a).Coprime b := Nat.Coprime.mul_left (Nat.coprime_two_left.2 hb) hab
+  refine put_right hN hc (by rw [← h]; ring) ?_
+  have hNo : Odd N := h ▸ Even.add_odd ⟨2 * a ^ 2, by ring⟩ hb.pow
+  have key : ∀ x y : ℕ, x ^ 2 + y ^ 2 = N → (x = 2 * a ∧ y = b) ∨ (x = b ∧ y = 2 * a) := by
+    intro x y hxy
+    rcases Nat.even_or_odd x with ⟨x', rfl⟩ | hx
+    · have := hu.unique (y₁ := (x', y)) (y₂ := (a, b)) (by rw [← hxy]; ring) h
+      simp only [Prod.mk.injEq] at this
+      exact .inl ⟨by omega, this.2⟩
+    rcases Nat.even_or_odd y with ⟨y', rfl⟩ | hy
+    · have := hu.unique (y₁ := (y', x)) (y₂ := (a, b)) (by rw [← hxy]; ring) h
+      simp only [Prod.mk.injEq] at this
+      exact .inr ⟨this.2, by omega⟩
+    · exact absurd (hxy ▸ Odd.add_odd hx.pow hy.pow) (Nat.not_even_iff_odd.2 hNo)
+  have hne : 2 * a ≠ b := fun e ↦ Nat.not_even_iff_odd.2 hb ⟨a, by omega⟩
+  rcases le_total (2 * a) b with hl | hl
+  · refine ⟨(2 * a, b), ⟨hl, by rw [← h]; ring⟩, fun ⟨x, y⟩ ⟨hxy, e⟩ ↦ ?_⟩
+    rcases key x y e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rfl
+    · exact absurd (le_antisymm hl hxy) hne
+  · refine ⟨(b, 2 * a), ⟨hl, by rw [← h]; ring⟩, fun ⟨x, y⟩ ⟨hxy, e⟩ ↦ ?_⟩
+    rcases key x y e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact absurd (le_antisymm hxy hl) hne
+    · rfl
+
+/-- The statement for `nxx + yy`, in the second sense, at `N`: `N = n·xx + yy` with `x`, `y` prime
+to each other, in no other way (`0` and common factors counted), and `N` neither a prime nor the
+double of one. -/
+def Fails (n N : ℕ) : Prop :=
+  (∃ x y : ℕ, x.Coprime y ∧ n * x ^ 2 + y ^ 2 = N) ∧ (∃! q : ℕ × ℕ, n * q.1 ^ 2 + q.2 ^ 2 = N) ∧
+    ¬ N.Prime ∧ ¬ ∃ p : ℕ, p.Prime ∧ N = 2 * p
+
+theorem fails_of {n N x y : ℕ} (hn : 0 < n) (hc : x.Coprime y) (h : n * x ^ 2 + y ^ 2 = N)
+    (hs : ∀ x' ∈ Finset.range (N + 1), ∀ y' ∈ Finset.range (N + 1),
+      n * x' ^ 2 + y' ^ 2 = N → x' = x ∧ y' = y)
+    (hp : ¬ N.Prime) (h2 : ∀ p ∈ Finset.range (N + 1), N = 2 * p → ¬ p.Prime) : Fails n N := by
+  refine ⟨⟨x, y, hc, h⟩, ⟨(x, y), h, fun ⟨x', y'⟩ e ↦ ?_⟩, hp, fun ⟨p, hp, e⟩ ↦ ?_⟩
+  · have h1 : x' ≤ N := by
+      have : x' ≤ x' ^ 2 := Nat.le_self_pow two_ne_zero x'
+      nlinarith
+    have h2 : y' ≤ N := by
+      have : y' ≤ y' ^ 2 := Nat.le_self_pow two_ne_zero y'
+      nlinarith
+    obtain ⟨rfl, rfl⟩ := hs x' (Finset.mem_range.2 (by omega)) y' (Finset.mem_range.2 (by omega))
+      e
+    rfl
+  · exact h2 p (Finset.mem_range.2 (by omega)) e hp
+
+/-- **p. 337**: in the second sense the statement fails for `n = 5, 6, 7, 8, 10, 11, 12`: at
+`30 = 5·1 + 25`, `15 = 6·1 + 9`, `8 = 7·1 + 1`, `12 = 8·1 + 4`, `35 = 10·1 + 25`,
+`12 = 11·1 + 1` and `21 = 12·1 + 9`. -/
+@[euler "E498, 337"]
+theorem fails_small : Fails 5 30 ∧ Fails 6 15 ∧ Fails 7 8 ∧ Fails 8 12 ∧ Fails 10 35 ∧
+    Fails 11 12 ∧ Fails 12 21 := by
+  refine ⟨fails_of (x := 1) (y := 5) ?_ ?_ ?_ ?_ ?_ ?_,
+    fails_of (x := 1) (y := 3) ?_ ?_ ?_ ?_ ?_ ?_, fails_of (x := 1) (y := 1) ?_ ?_ ?_ ?_ ?_ ?_,
+    fails_of (x := 1) (y := 2) ?_ ?_ ?_ ?_ ?_ ?_, fails_of (x := 1) (y := 5) ?_ ?_ ?_ ?_ ?_ ?_,
+    fails_of (x := 1) (y := 1) ?_ ?_ ?_ ?_ ?_ ?_, fails_of (x := 1) (y := 3) ?_ ?_ ?_ ?_ ?_ ?_⟩ <;>
+    decide
 
 end Euler.E498
