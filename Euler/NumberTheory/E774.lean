@@ -31,7 +31,12 @@ fifteen values and the fifteenth, `503/329`, with the other sign: `−503/329` (
 and carried into the result. The right number is `37²·577²/(2·528·599²)` (`put_right_44`); with the
 printed one the first condition fails (`third_44`).
 
-**Limits.** The method of §§ 14–16, which derives new values from known ones, is not formalised.
+The method of §§ 14–16: on the curve `−3tt + 10t + 21 = 2vtt + 10tv + vv` the quartic is the
+square of `tt + 5t + v` (`section_14`), and the other root in `t`, or in `v`, is again on it
+(`curve_nextT`, `curve_nextV`). The chains of §§ 16–19 are right (`section_16` to `section_19`),
+except the last `v` of § 17, which is `−27537/5408`, and the `5 4` of § 19, which is `514/49`.
+
+**Limits.** That the operations go on without end, giving new values each time, is not proved.
 -/
 
 namespace Euler.E774
@@ -134,5 +139,74 @@ theorem page_45 :
       (313 ^ 2 * 1312897 ^ 2 / (3 * 11 * 13 * 8 ^ 2 * 59 * 65519 ^ 2)) := by
   unfold Good
   decide +kernel
+
+/-! ### New values from known ones (§§ 14–19) -/
+
+/-- **§ 14, p. 37**: the equation in `t` and `v`, `−3tt + 10t + 21 = 2vtt + 10tv + vv`. -/
+def Curve (t v : ℚ) : Prop := -3 * t ^ 2 + 10 * t + 21 = 2 * v * t ^ 2 + 10 * t * v + v ^ 2
+
+/-- **§ 14**: on it `(t + 3)(t + 7)(tt + 1)` is the square of `tt + 5t + v`. -/
+@[euler "E774, 37"]
+theorem section_14 {t v : ℚ} (h : Curve t v) :
+    (t + 3) * (t + 7) * (t ^ 2 + 1) = (t ^ 2 + 5 * t + v) ^ 2 := by
+  unfold Curve at h
+  linear_combination h
+
+/-- **§ 16**: the other value of `t` for the same `v`. -/
+def nextT (t v : ℚ) : ℚ := 10 * (1 - v) / (2 * v + 3) - t
+
+/-- **§ 16**: the other value of `v` for the same `t`. -/
+def nextV (t v : ℚ) : ℚ := -2 * t * (t + 5) - v
+
+/-- **§ 14**: `t + t′ = 10(1 − v)/(2v + 3)`: the new `t` is on the curve. -/
+@[euler "E774, 37"]
+theorem curve_nextT {t v : ℚ} (h : Curve t v) (hv : 2 * v + 3 ≠ 0) : Curve (nextT t v) v := by
+  unfold Curve nextT at *
+  set s := 10 * (1 - v) / (2 * v + 3)
+  have hs : s * (2 * v + 3) = 10 * (1 - v) := div_mul_cancel₀ _ hv
+  linear_combination h - (s - 2 * t) * hs
+
+/-- **§ 14**: `v + v′ = −2t(t + 5)`: the new `v` is on the curve. -/
+@[euler "E774, 37"]
+theorem curve_nextV {t v : ℚ} (h : Curve t v) : Curve t (nextV t v) := by
+  unfold Curve nextV at *
+  linear_combination h
+
+/-- **§ 15, pp. 37–38**: the known values, `t = 2, 1, −2, −3, −7` with their `v`, and
+`v = −3/2`, `t = −3/4` for `t` infinite. -/
+@[euler "E774, 37"]
+theorem section_15 : Curve 2 1 ∧ Curve 2 (-29) ∧ Curve 1 2 ∧ Curve 1 (-14) ∧ Curve (-2) 1 ∧
+    Curve (-2) 11 ∧ Curve (-3 / 4) (-3 / 2) ∧ Curve (-3) 6 ∧ Curve (-7) (-14) := by
+  unfold Curve; norm_num
+
+/-- **§ 16, p. 38**: from `t = 2`, `v = 1`: `t = −2, −2, 2, −82/11, 262/649` and
+`v = 11, 1, −29, −919/121`. -/
+@[euler "E774, 38"]
+theorem section_16 : nextT 2 1 = -2 ∧ nextV (-2) 1 = 11 ∧ nextT (-2) 11 = -2 ∧
+    nextV (-2) 11 = 1 ∧ nextT (-2) 1 = 2 ∧ nextV 2 1 = -29 ∧ nextT 2 (-29) = -82 / 11 ∧
+    nextV (-82 / 11) (-29) = -919 / 121 ∧ nextT (-82 / 11) (-919 / 121) = 262 / 649 := by
+  unfold nextT nextV; norm_num
+
+/-- **§ 17, p. 38**: from `v = −3/2`, `t = −3/4`: `v = 63/8, 77/18` and `t = −35/12, 25/312`. The
+last `v` is `−27537/5408`, not the printed `−164·27/(11·11)`. -/
+@[euler "E774, 38"]
+theorem section_17 : nextV (-3 / 4) (-3 / 2) = 63 / 8 ∧ nextT (-3 / 4) (63 / 8) = -35 / 12 ∧
+    nextV (-35 / 12) (63 / 8) = 77 / 18 ∧ nextT (-35 / 12) (77 / 18) = 25 / 312 ∧
+    nextV (25 / 312) (77 / 18) = -27537 / 5408 ∧ -27537 / 5408 ≠ (-(164 * 27) / (11 * 11) : ℚ) := by
+  unfold nextT nextV; norm_num
+
+/-- **§ 18, p. 38**: from `t = −3`, `v = 6`: `t = −1/3, −41/3, 267/31` and `v = −26/9, −9·26`. -/
+@[euler "E774, 38"]
+theorem section_18 : nextT (-3) 6 = -1 / 3 ∧ nextV (-1 / 3) 6 = -26 / 9 ∧
+    nextT (-1 / 3) (-26 / 9) = -41 / 3 ∧ nextV (-41 / 3) (-26 / 9) = -9 * 26 ∧
+    nextT (-41 / 3) (-9 * 26) = 267 / 31 := by
+  unfold nextT nextV; norm_num
+
+/-- **§ 19, p. 39**: from `t = −7`, `v = −14`: `t = 1, −17/7` and `v = 2, 514/49`, where the
+print has `5 4`; the next `t` is `−503/329`, the value XV with its sign put right. -/
+@[euler "E774, 39"]
+theorem section_19 : nextT (-7) (-14) = 1 ∧ nextV 1 (-14) = 2 ∧ nextT 1 2 = -17 / 7 ∧
+    nextV (-17 / 7) 2 = 514 / 49 ∧ nextT (-17 / 7) (514 / 49) = -503 / 329 := by
+  unfold nextT nextV; norm_num
 
 end Euler.E774
