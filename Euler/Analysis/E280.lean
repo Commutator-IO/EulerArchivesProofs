@@ -38,11 +38,11 @@ The general theorem on continued fractions (§§ 15–18): the fractions `1/0`, 
 `c(BB + 𝔅𝔅)` (`section_18`), and `A tang. 1/z` is the alternating sum of the arcs, exactly at
 each fraction (`section_17`) and in the limit (`section_17_limit`). For `√2` (§ 19) the
 denominators are `1, 5, 31, 179, 1045`, which confirms the doubtful reading `179`
-(`section_19`). The converse of § 21, the first step of its continued fraction (`section_21`).
+(`section_19`). For `√3` (§ 20) the alternating sum of the arcs with the tangents `1`, `−1/3`,
+`1/13`, `−1/47`, … tends to `π/6` (`section_20`, `section_20_numbers`). The converse of § 21,
+the first step of its continued fraction (`section_21`).
 
-**Limits.** The alternating series of § 20 for `π/6` (only its denominators are checked; the
-limit would follow from `section_17_limit` once the fractions of `√3` are shown to tend to `√3`)
-and the whole continued fraction of § 21 are not formalised.
+**Limits.** Of § 21 only the first step of the continued fraction is formalised.
 -/
 
 namespace Euler.E280
@@ -502,6 +502,90 @@ theorem section_19 : (arcDen sqrtTwo 0, arcDen sqrtTwo 1, arcDen sqrtTwo 2, arcD
   norm_num
 
 end ContinuedFraction
+
+/-- The indices `1, 1, 2, 1, 2, 1, 2, …` of `√3` (§ 20). -/
+noncomputable def sqrtThree (k : ℕ) : ℝ := if k ≠ 0 ∧ Even k then 2 else 1
+
+theorem step3_one_one (n : ℕ) : step3^[n] (1, 1) =
+    ((step3^[n] (1, 0)).fst + 3 * (step3^[n] (1, 0)).snd,
+      (step3^[n] (1, 0)).fst + (step3^[n] (1, 0)).snd) := by
+  induction n with
+  | zero => rfl
+  | succ n ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
+    simp only [step3, Prod.mk.injEq]
+    constructor <;> ring
+
+/-- The fractions of § 20 are those of `step3`: from `(1, 0)` at the even places and from
+`(1, 1)` at the odd ones. -/
+theorem num_den_sqrtThree (n : ℕ) :
+    num sqrtThree (2 * n) = (step3^[n] (1, 0)).fst ∧
+      den sqrtThree (2 * n) = (step3^[n] (1, 0)).snd ∧
+      num sqrtThree (2 * n + 1) = (step3^[n] (1, 1)).fst ∧
+      den sqrtThree (2 * n + 1) = (step3^[n] (1, 1)).snd := by
+  induction n with
+  | zero => simp [num, den, sqrtThree]
+  | succ n ih =>
+    obtain ⟨h1, h2, h3, h4⟩ := ih
+    have o : sqrtThree (2 * n + 1) = 1 := by
+      simp [sqrtThree]
+    have e : sqrtThree (2 * n + 2) = 2 := by
+      simp [sqrtThree, show Even (2 * n + 2) from ⟨n + 1, by ring⟩]
+    have hE : num sqrtThree (2 * (n + 1)) = num sqrtThree (2 * n + 1) + num sqrtThree (2 * n) ∧
+        den sqrtThree (2 * (n + 1)) = den sqrtThree (2 * n + 1) + den sqrtThree (2 * n) := by
+      rw [show 2 * (n + 1) = 2 * n + 2 by ring, num_add_two, den_add_two, o]
+      constructor <;> ring
+    have hO : num sqrtThree (2 * (n + 1) + 1) =
+          2 * num sqrtThree (2 * (n + 1)) + num sqrtThree (2 * n + 1) ∧
+        den sqrtThree (2 * (n + 1) + 1) =
+          2 * den sqrtThree (2 * (n + 1)) + den sqrtThree (2 * n + 1) := by
+      rw [show 2 * (n + 1) + 1 = 2 * n + 1 + 2 by ring, num_add_two, den_add_two,
+        show 2 * n + 1 + 1 = 2 * (n + 1) by ring, show 2 * (n + 1) = 2 * n + 2 by ring, e]
+      exact ⟨rfl, rfl⟩
+    rw [step3_one_one] at h3 h4 ⊢
+    rw [Function.iterate_succ_apply']
+    simp only [step3] at hE hO ⊢
+    rw [hO.1, hO.2, hE.1, hE.2, h1, h2, h3, h4]
+    push_cast
+    refine ⟨by ring, by ring, by ring, by ring⟩
+
+/-- **§ 20, p. 50**: `A tang. 1/√3 = π/6` is the alternating sum of the arcs with the tangents
+`1`, `−1/3`, `1/13`, `−1/47`, `1/177`, `−1/659`, …. -/
+@[euler "E280, 50"]
+theorem section_20 : Tendsto (fun n ↦ ∑ k ∈ range n, (-1) ^ k * arctan (1 / arcDen sqrtThree k))
+    atTop (𝓝 (π / 6)) := by
+  have hpos : ∀ k, 0 < sqrtThree k := fun k ↦ by unfold sqrtThree; split_ifs <;> norm_num
+  have hE : Tendsto (fun n ↦ den sqrtThree (2 * n) / num sqrtThree (2 * n)) atTop
+      (𝓝 (√(1 / 3))) := by
+    refine (tendsto_step3 (1, 0) one_pos).congr fun n ↦ ?_
+    rw [(num_den_sqrtThree n).1, (num_den_sqrtThree n).2.1]
+  have hO : Tendsto (fun n ↦ den sqrtThree (2 * n + 1) / num sqrtThree (2 * n + 1)) atTop
+      (𝓝 (√(1 / 3))) := by
+    refine (tendsto_step3 (1, 1) one_pos).congr fun n ↦ ?_
+    rw [(num_den_sqrtThree n).2.2.1, (num_den_sqrtThree n).2.2.2]
+  have hAll : Tendsto (fun n ↦ den sqrtThree n / num sqrtThree n) atTop (𝓝 (√(1 / 3))) := by
+    rw [Metric.tendsto_atTop] at hE hO ⊢
+    intro ε hε
+    obtain ⟨N1, hN1⟩ := hE ε hε
+    obtain ⟨N2, hN2⟩ := hO ε hε
+    refine ⟨2 * (N1 + N2) + 1, fun n hn ↦ ?_⟩
+    obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+    · exact hN1 m (by omega)
+    · exact hN2 m (by omega)
+  have h6 : arctan (√(1 / 3)) = π / 6 := by
+    rw [show √(1 / 3) = 1 / √3 by rw [sqrt_div zero_le_one, sqrt_one], ← tan_pi_div_six]
+    exact arctan_tan (by linarith [pi_pos]) (by linarith [pi_pos])
+  rw [← h6, ← tendsto_add_atTop_iff_nat 1]
+  refine (((continuous_arctan.tendsto _).comp hAll).comp (tendsto_add_atTop_nat 1)).congr
+    fun n ↦ ?_
+  exact section_17 sqrtThree hpos n
+
+/-- **§ 20**: the denominators of the arcs as printed, `1, 3, 13, 47, 177, 659`. -/
+@[euler "E280, 50"]
+theorem section_20_numbers : (arcDen sqrtThree 0, arcDen sqrtThree 1, arcDen sqrtThree 2,
+    arcDen sqrtThree 3, arcDen sqrtThree 4, arcDen sqrtThree 5) = (1, 3, 13, 47, 177, 659) := by
+  simp only [arcDen, num, den, sqrtThree]
+  norm_num
 
 /-- **§ 21, pp. 51–52**: the converse. If `A tang. 1/z = A tang. 1/a − A tang. 1/B`, then
 `z = (aB + 1)/(B − a) = a + (aa + 1)/(−a + B)`, the first step of the continued fraction. -/
