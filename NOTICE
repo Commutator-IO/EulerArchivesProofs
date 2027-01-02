@@ -2,16 +2,14 @@ EulerArchivesProofs
 Copyright 2026 Michel Hua. Licensed under the Apache License, Version 2.0 (LICENSE).
 
 This repository builds on Mathlib, https://github.com/leanprover-community/mathlib4 (Apache-2.0),
-required as a Lake dependency at commit 6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9 (Lean v4.36.0);
+required as a Lake dependency at commit b19a33db3379b26e9dd8e640ee93c4f0548fca0a (Lean v4.37.0);
 not copied. Euler's works are in the public domain; the statements are those of the
 transcriptions of the companion repository euler-project.
 
 It also requires LeanPool/lean-pool, https://github.com/LeanPool/lean-pool (Apache-2.0), at commit
-665f7344c24b9bd14b1f0e403ee93a9a8cb955db; not copied. Its module EulerOfficers, used for E530, holds
+8f925f38deb5529bf4ac339c4dc4272341f85cf3; not copied. Its module EulerOfficers, used for E530, holds
 definitions and proofs of Google DeepMind, taken from google-deepmind/formal-papers,
 https://github.com/google-deepmind/formal-papers (Apache-2.0), release v4.36.0.
 
 It also requires TauCetiProject/TauCeti, https://github.com/TauCetiProject/TauCeti (Apache-2.0),
-through the fork https://github.com/mycaule/TauCeti, branch v4.36-linter-fixes, commit
-b65ca01f2f86b1fd284b84912e922af9118b61cf (names of Mathlib v4.36.0, one linter
-option added); not copied.
+at commit 8da081f38942c3b2b4930ac863f772106d6ef9d8; not copied.

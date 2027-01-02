@@ -11,33 +11,27 @@ warningAsError = true
 # RamanujanNagell for E683; EulerOfficers for E530 (Google DeepMind's proofs of the theorems of
 # Tarry and of Bose, Shrikhande and Parker); Polytopes for E230; IsTranscendentalPi for E102;
 # LinearAlgebraCombinatoricsAndAnalysis.EulerPartitionCounts for E191.
-# Pinned to lean-pool's main after PRs 1731 and 1733, which add EulerPartitionCounts; PRs 1714,
-# 1726 and 1733 gave the named projections that let these modules pass Mathlib 6c9a0a0's
-# numericProjections linter.
-# lean-pool is on Lean v4.36.0 with Mathlib fc4f59e; a workspace has one Mathlib, the one below,
-# and only the modules imported here are compiled, with lean-pool's own options
-# (PrimesBelowProduct builds one Tau Ceti module).
+# Pinned to lean-pool's main on Lean v4.37.0; this workspace uses the same Mathlib and Tau Ceti as
+# lean-pool, and only the modules imported here are compiled, with lean-pool's own options.
 [[require]]
 name = "lean-pool"
 git = "https://github.com/LeanPool/lean-pool"
-rev = "f0702aaad32569604fed5a0d01b9d3343e456b9e"
+rev = "8f925f38deb5529bf4ac339c4dc4272341f85cf3"
 
 # TauCeti (Apache-2.0, https://github.com/TauCetiProject/TauCeti): the theorem of Gelfond and
 # Schneider, for E101 and E423, and the one module that lean-pool's PrimesBelowProduct takes.
-# lean-pool requires Tau Ceti aa3cfad; this requirement replaces it, for the whole workspace, by the
-# branch v4.36-linter-fixes of the fork mycaule/TauCeti, which follows the names of Mathlib 6c9a0a0
-# and turns off its numericProjections linter. Only the modules imported are compiled.
+# At the commit lean-pool requires.
 [[require]]
 name = "TauCeti"
-git = "https://github.com/mycaule/TauCeti"
-rev = "b65ca01f2f86b1fd284b84912e922af9118b61cf"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "8da081f38942c3b2b4930ac863f772106d6ef9d8"
 
-# Mathlib at the commit of QuillenArchivesProofs and GrothendieckArchivesProofs (Lean v4.36.0).
-# Declared last, so that this pin is the workspace's.
+# Mathlib v4.37.0, the commit lean-pool requires. Declared last, so that this pin is the
+# workspace's.
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "6c9a0a07bbbce9b0205b16c83a17b8458f4bcdf9"
+rev = "b19a33db3379b26e9dd8e640ee93c4f0548fca0a"
 
 # Leonhard Euler's works, by Eneström number: one file per work, in topic directories as in Mathlib.
 [[lean_lib]]

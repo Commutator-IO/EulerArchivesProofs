@@ -26,8 +26,8 @@ lake exe cache get
 lake build
 ```
 
-Lean v4.36.0, Mathlib `6c9a0a0` (`lakefile.toml`), the pin of QuillenArchivesProofs and
-GrothendieckArchivesProofs. Every warning is an error, so a `sorry` fails the build.
+Lean v4.37.0, Mathlib `b19a33d` (`lakefile.toml`), the Mathlib and Tau Ceti of lean-pool's main.
+Every warning is an error, so a `sorry` fails the build.
 
 The general lemmas first proved here for E026, E036, E041, E072 and E798 (Legendre symbol at 3,
 the two-modulus Chinese remainder criterion, odd reciprocal powers, perfect powers, the product of

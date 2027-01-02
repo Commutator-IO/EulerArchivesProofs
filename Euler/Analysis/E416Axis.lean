@@ -162,7 +162,7 @@ theorem continuous_pt {X : Type*} [TopologicalSpace X] {s t : X → ℝ} (hs : C
 theorem mFourier_pt (m : Fin 2 → ℤ) (s t : ℝ) : UnitAddTorus.mFourier m (pt s t) =
     Complex.exp ((2 * π * (m 0 * s + m 1 * t) : ℝ) * Complex.I) := by
   simp only [UnitAddTorus.mFourier, ContinuousMap.coe_mk, Fin.prod_univ_two, pt,
-    Matrix.cons_val_zero, Matrix.cons_val_one, fourier_coe_apply]
+    Matrix.cons_val_zero, Matrix.cons_val_one, AddCircle.fourier_coe_apply]
   rw [← Complex.exp_add]
   congr 1
   push_cast
@@ -299,13 +299,13 @@ theorem mean_flow {α β : ℝ} (hαβ : ∀ m n : ℤ, m * α + n * β = 0 → 
         have i2 (k : C(UnitAddTorus (Fin 2), ℂ)) :
             IntervalIntegrable (fun t => ∫ s in (0 : ℝ)..1, k (pt s t)) volume 0 1 :=
           (continuous_inner (k.continuous.comp c2)).intervalIntegrable _ _
-        simp only [mean₂, ContinuousMap.add_apply]
+        simp only [mean₂, add_apply]
         rw [← intervalIntegral.integral_add (i2 g) (i2 h)]
         refine intervalIntegral.integral_congr fun t _ => ?_
         exact intervalIntegral.integral_add (i1 g t) (i1 h t)
       rw [e1]
       refine (hg.add hh).congr fun T => ?_
-      simp only [mean, ContinuousMap.add_apply]
+      simp only [mean, add_apply]
       rw [intervalIntegral.integral_add (ig g T) (ig h T), add_div]
     | smul c g _ hg =>
       have e1 : mean₂ (fun s t => (c • g) (pt s t)) = c * mean₂ (fun s t => g (pt s t)) := by
@@ -331,7 +331,7 @@ theorem mean_flow {α β : ℝ} (hαβ : ∀ m n : ℤ, m * α + n * β = 0 → 
   have b2 : mean (fun t => (f - g) (pt (α * t + a) (β * t + b))) T =
       mean (fun t => f (pt (α * t + a) (β * t + b))) T -
         mean (fun t => g (pt (α * t + a) (β * t + b))) T := by
-    simp only [mean, ContinuousMap.sub_apply]
+    simp only [mean, sub_apply]
     rw [intervalIntegral.integral_sub (ig f T) (ig g T), sub_div]
   have b3 : mean₂ (fun s t => (f - g) (pt s t)) =
       mean₂ (fun s t => f (pt s t)) - mean₂ (fun s t => g (pt s t)) := by
@@ -341,7 +341,7 @@ theorem mean_flow {α β : ℝ} (hαβ : ∀ m n : ℤ, m * α + n * β = 0 → 
     have i2 (k : C(UnitAddTorus (Fin 2), ℂ)) :
         IntervalIntegrable (fun t => ∫ s in (0 : ℝ)..1, k (pt s t)) volume 0 1 :=
       (continuous_inner (k.continuous.comp c2)).intervalIntegrable _ _
-    simp only [mean₂, ContinuousMap.sub_apply]
+    simp only [mean₂, sub_apply]
     rw [← intervalIntegral.integral_sub (i2 f) (i2 g)]
     refine intervalIntegral.integral_congr fun t _ => ?_
     exact intervalIntegral.integral_sub (i1 f t) (i1 g t)
