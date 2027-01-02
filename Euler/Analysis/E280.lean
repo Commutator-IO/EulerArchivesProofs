@@ -33,8 +33,16 @@ From the fractions of `√3` (§ 20, pp. 50–51): the series of arcs with the t
 for `π/12` (`page_51_twelfth`), and the numbers of the page, which confirm the two doubtful
 readings `659` and `900` (`page_51_numbers`).
 
-**Limits.** The general theorem on continued fractions (§§ 15–18), the alternating series of § 20
-for `π/6` (only its denominators are checked) and the last sections are not formalised.
+The general theorem on continued fractions (§§ 15–18): the fractions `1/0`, `a/1`,
+`(ab + 1)/b`, … have the determinant `±1` (`det`), the denominators of the arcs grow by
+`c(BB + 𝔅𝔅)` (`section_18`), and `A tang. 1/z` is the alternating sum of the arcs, exactly at
+each fraction (`section_17`) and in the limit (`section_17_limit`). For `√2` (§ 19) the
+denominators are `1, 5, 31, 179, 1045`, which confirms the doubtful reading `179`
+(`section_19`). The converse of § 21, the first step of its continued fraction (`section_21`).
+
+**Limits.** The alternating series of § 20 for `π/6` (only its denominators are checked; the
+limit would follow from `section_17_limit` once the fractions of `√3` are shown to tend to `√3`)
+and the whole continued fraction of § 21 are not formalised.
 -/
 
 namespace Euler.E280
@@ -382,5 +390,135 @@ theorem page_51_numbers :
     (List.range 5).map (fun i ↦ (step3^[i] (1, 0)).fst + (step3^[i] (1, 0)).snd) =
       [1, 3, 11, 41, 153] := by
   decide +kernel
+
+/-! ### The general theorem on continued fractions (§§ 15–19) -/
+
+section ContinuedFraction
+
+variable (a : ℕ → ℝ)
+
+/-- **§§ 15–16, p. 47**: the numerators of the fractions `1/0`, `a/1`, `(ab + 1)/b`, …. -/
+noncomputable def num : ℕ → ℝ
+  | 0 => 1
+  | 1 => a 0
+  | k + 2 => a (k + 1) * num (k + 1) + num k
+
+/-- **§§ 15–16, p. 47**: the denominators. -/
+noncomputable def den : ℕ → ℝ
+  | 0 => 0
+  | 1 => 1
+  | k + 2 => a (k + 1) * den (k + 1) + den k
+
+theorem num_add_two (k : ℕ) : num a (k + 2) = a (k + 1) * num a (k + 1) + num a k := rfl
+
+theorem den_add_two (k : ℕ) : den a (k + 2) = a (k + 1) * den a (k + 1) + den a k := rfl
+
+/-- The denominator of the `k`-th arc of § 17: `p_k p_{k+1} + q_k q_{k+1}`. -/
+noncomputable def arcDen (k : ℕ) : ℝ := num a k * num a (k + 1) + den a k * den a (k + 1)
+
+/-- **§ 17**: the numerators of the tangents are `±1`. -/
+theorem det (k : ℕ) : den a k * num a (k + 1) - num a k * den a (k + 1) = (-1) ^ (k + 1) := by
+  induction k with
+  | zero => simp [num, den]
+  | succ k ih =>
+    rw [num_add_two, den_add_two, pow_succ, ← ih]
+    ring
+
+theorem pos (h : ∀ k, 0 < a k) (k : ℕ) :
+    0 < num a k ∧ 0 < num a (k + 1) ∧ 0 ≤ den a k ∧ 0 < den a (k + 1) := by
+  induction k with
+  | zero => exact ⟨by simp [num], by simp [num, h 0], by simp [den], by simp [den]⟩
+  | succ k ih =>
+    obtain ⟨h1, h2, h3, h4⟩ := ih
+    refine ⟨h2, ?_, h4.le, ?_⟩
+    · rw [num_add_two]; have := h (k + 1); positivity
+    · rw [den_add_two]; have := h (k + 1); positivity
+
+/-- **§ 18, pp. 48–49**: the denominators of the arcs are `a`, `a + b(aa + 1)`,
+`a + b(aa + 1) + c(BB + 𝔅𝔅)`, …: each adds the next index times the sum of the squares. -/
+@[euler "E280, 49"]
+theorem section_18 (k : ℕ) :
+    arcDen a 0 = a 0 ∧
+      arcDen a (k + 1) = arcDen a k + a (k + 1) * (num a (k + 1) ^ 2 + den a (k + 1) ^ 2) := by
+  refine ⟨by simp [arcDen, num, den], ?_⟩
+  rw [arcDen, arcDen, show k + 1 + 1 = k + 2 from rfl, num_add_two, den_add_two]
+  ring
+
+theorem arctan_neg_one_pow (m : ℕ) (x : ℝ) : arctan ((-1) ^ m * x) = (-1) ^ m * arctan x := by
+  rcases Nat.even_or_odd m with hm | hm
+  · rw [hm.neg_one_pow, one_mul, one_mul]
+  · rw [hm.neg_one_pow, neg_one_mul, neg_one_mul, arctan_neg]
+
+/-- **§ 17, p. 48**: for a continued fraction `z = a + 1/(b + 1/(c + ⋯))` with positive indices,
+cut after `n + 1` of them, `A tang. 1/z` is the sum of the arcs with the tangents
+`1/a`, `−1/(a + b(aa + 1))`, `+1/(a + b(aa + 1) + c(BB + 𝔅𝔅))`, …. -/
+@[euler "E280, 48"]
+theorem section_17 (h : ∀ k, 0 < a k) (n : ℕ) :
+    arctan (den a (n + 1) / num a (n + 1)) =
+      ∑ k ∈ range (n + 1), (-1) ^ k * arctan (1 / arcDen a k) := by
+  have hu : ∀ i, -1 < den a i / num a i * (den a (i + 1) / num a (i + 1)) := fun i ↦ by
+    obtain ⟨h1, h2, h3, h4⟩ := pos a h i
+    have : 0 ≤ den a i / num a i * (den a (i + 1) / num a (i + 1)) := by positivity
+    linarith
+  have h42 := page_42_finite (fun i ↦ den a i / num a i) hu (n + 1)
+  simp only [den, num, div_one, arctan_zero, zero_sub] at h42
+  rw [← neg_neg (arctan _), ← h42, ← sum_neg_distrib]
+  refine sum_congr rfl fun k _ ↦ ?_
+  obtain ⟨h1, h2, h3, h4⟩ := pos a h k
+  have hS : 0 < arcDen a k := by unfold arcDen; positivity
+  have e : (den a k / num a k - den a (k + 1) / num a (k + 1)) /
+      (den a k / num a k * (den a (k + 1) / num a (k + 1)) + 1) =
+        (-1) ^ (k + 1) * (1 / arcDen a k) := by
+    rw [← det a k, arcDen]
+    field_simp
+    ring
+  rw [e, arctan_neg_one_pow, pow_succ]
+  ring
+
+/-- **§ 17**: when the fractions tend to `z > 0`, the series of arcs tends to `A tang. 1/z`. -/
+@[euler "E280, 48"]
+theorem section_17_limit (h : ∀ k, 0 < a k) {z : ℝ} (hz : 0 < z)
+    (hl : Tendsto (fun n ↦ num a n / den a n) atTop (𝓝 z)) :
+    Tendsto (fun n ↦ ∑ k ∈ range n, (-1) ^ k * arctan (1 / arcDen a k)) atTop
+      (𝓝 (arctan (1 / z))) := by
+  rw [← tendsto_add_atTop_iff_nat 1]
+  have h1 : Tendsto (fun n ↦ (num a (n + 1) / den a (n + 1))⁻¹) atTop (𝓝 z⁻¹) :=
+    ((tendsto_add_atTop_iff_nat 1).2 hl).inv₀ hz.ne'
+  have h2 := (continuous_arctan.tendsto _).comp h1
+  rw [one_div]
+  refine h2.congr fun n ↦ ?_
+  simp only [Function.comp_apply, inv_div]
+  exact section_17 a h n
+
+/-- The indices of § 19: `1, 2, 2, 2, …`, for `√2`. -/
+noncomputable def sqrtTwo (k : ℕ) : ℝ := if k = 0 then 1 else 2
+
+/-- **§ 19, p. 49**: for `√2` the arcs have the tangents `1`, `−1/5`, `1/31`, `−1/179`, `1/1045`,
+which confirms the doubtful reading `179`. -/
+@[euler "E280, 49"]
+theorem section_19 : (arcDen sqrtTwo 0, arcDen sqrtTwo 1, arcDen sqrtTwo 2, arcDen sqrtTwo 3,
+    arcDen sqrtTwo 4) = (1, 5, 31, 179, 1045) := by
+  simp only [arcDen, num, den, sqrtTwo]
+  norm_num
+
+end ContinuedFraction
+
+/-- **§ 21, pp. 51–52**: the converse. If `A tang. 1/z = A tang. 1/a − A tang. 1/B`, then
+`z = (aB + 1)/(B − a) = a + (aa + 1)/(−a + B)`, the first step of the continued fraction. -/
+@[euler "E280, 51"]
+theorem section_21 {a B : ℝ} (ha : 0 < a) (hB : a < B) :
+    arctan (1 / a) - arctan (1 / B) = arctan (1 / ((a * B + 1) / (B - a))) ∧
+      (a * B + 1) / (B - a) = a + (a ^ 2 + 1) / (-a + B) := by
+  have hB0 : 0 < B := ha.trans hB
+  have hBa : B - a ≠ 0 := (sub_pos.2 hB).ne'
+  have hBa' : -a + B ≠ 0 := by rwa [neg_add_eq_sub]
+  refine ⟨?_, ?_⟩
+  · rw [arctan_sub_eq (by have : 0 < 1 / a * (1 / B) := by positivity
+                          linarith)]
+    congr 1
+    field_simp
+    ring
+  · field_simp
+    ring
 
 end Euler.E280
