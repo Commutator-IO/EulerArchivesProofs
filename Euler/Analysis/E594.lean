@@ -27,6 +27,12 @@ to prove the agreement (p. 216).
 **What this file proves.** For `0 < m` and `b < m`:
 
 * `tendsto_limit`: the fraction converges, to a quotient of two positive series;
+* `tendsto_besselI`: the value is `I_(-b/m)(2/m) / I_(1-b/m)(2/m)`, a quotient of modified Bessel
+  functions, defined here by their series `I_ν(x) = ∑ (x/2)^(2k + ν) / (k! Γ(k + ν + 1))`
+  (`besselI`; it converges for every `ν` and `x > 0`, `summable_besselTerm`). The two series of
+  `tendsto_limit` are `Γ(s) m^(s - 1) I_(s-1)(2/m)` (`series_eq_besselI`), and the recurrence
+  `I_(ν-1)(x) - I_(ν+1)(x) = (2ν/x) I_ν(x)` that makes the fraction is proved from the series
+  (`besselI_sub`).
 * `not_tendsto_neg`: it does not converge to `-A/B`, which is negative; nor with the exponents
   `-1 - b/m` and `-b/m`, which a slip in `dv` (p. 214) has changed into the printed ones, nor with
   any others;
@@ -36,9 +42,10 @@ to prove the agreement (p. 216).
   `J_half`: there the corrected integrals are equal, so that `-A/B = -1` for every `n`; as
   printed, `A/B = 1 + n` (`J_printed`).
 
-**Limits.** The true value is known: S. Khrushchev, *Orthogonal Polynomials and Continued Fractions:
-From Euler's Point of View* (2008), Theorems 4.36 and 4.38. That the two series are Bessel functions
-is not proved here.
+**Limits.** The value is also given by S. Khrushchev, *Orthogonal Polynomials and Continued
+Fractions: From Euler's Point of View* (2008), Theorems 4.36 and 4.38. The Bessel functions are
+defined here by their series only: their integral representations, and any link with Euler's
+integrals `A` and `B`, are not proved.
 -/
 
 open Real Set Filter Topology MeasureTheory
@@ -413,5 +420,139 @@ theorem J_printed {n : ℝ} (hn : 0 < n) :
     show (-(1 / 2) : ℝ) - 1 = -(3 / 2) by norm_num, ← J_half] at h
   rw [h, div_eq_iff (J_pos (show 0 < 2 * n by linarith) _).ne']
   ring
+
+/-! ### The two series are Bessel functions -/
+
+/-- The term `(x/2)^(2k + ν) / (k! Γ(k + ν + 1))` of the modified Bessel function. -/
+noncomputable def besselTerm (ν x : ℝ) (k : ℕ) : ℝ :=
+  (x / 2) ^ (2 * k + ν) / (k.factorial * Gamma (k + ν + 1))
+
+/-- The modified Bessel function of the first kind,
+`I_ν(x) = ∑ (x/2)^(2k + ν) / (k! Γ(k + ν + 1))`. -/
+noncomputable def besselI (ν x : ℝ) : ℝ := ∑' k, besselTerm ν x k
+
+/-- `1/Γ(s) = s/Γ(s + 1)`, also at `s = 0`, where both sides vanish. -/
+theorem inv_Gamma (s : ℝ) : (Gamma s)⁻¹ = s * (Gamma (s + 1))⁻¹ := by
+  by_cases hs : s = 0
+  · simp [hs, Gamma_zero]
+  · rw [Gamma_add_one hs, mul_inv, ← mul_assoc, mul_inv_cancel₀ hs, one_mul]
+
+/-- `Γ(k + a) = Γ(a) a (a + 1) ⋯ (a + k - 1)` for `a > 0`. -/
+theorem Gamma_nat_add {a : ℝ} (ha : 0 < a) (k : ℕ) :
+    Gamma (k + a) = Gamma a * ∏ i ∈ Finset.range k, (a + i) := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.prod_range_succ, ← mul_assoc, ← ih, Nat.cast_succ,
+      show (k : ℝ) + 1 + a = k + a + 1 by ring, Gamma_add_one (by positivity)]
+    ring
+
+/-- For `ν > -1` the Bessel term is a multiple of the term of `series`. -/
+theorem besselTerm_eq {ν x : ℝ} (hx : 0 < x) (hν : -1 < ν) (k : ℕ) :
+    besselTerm ν x k = (x / 2) ^ ν / Gamma (ν + 1) * term (x ^ 2 / 4) (ν + 1) k := by
+  have hx2 : 0 < x / 2 := by positivity
+  have hG := Gamma_pos_of_pos (show 0 < ν + 1 by linarith)
+  rw [besselTerm, term, rpow_add hx2, show (2 * (k : ℝ)) = ((2 * k : ℕ) : ℝ) by push_cast; ring,
+    rpow_natCast, pow_mul, show (k : ℝ) + ν + 1 = k + (ν + 1) by ring,
+    Gamma_nat_add (by linarith) k, show (x / 2) ^ 2 = x ^ 2 / 4 by ring]
+  field_simp
+
+/-- `I_ν(x) = (x/2)^ν / Γ(ν + 1) · series (x²/4) (ν + 1)` for `ν > -1`. -/
+theorem besselI_eq {ν x : ℝ} (hx : 0 < x) (hν : -1 < ν) :
+    besselI ν x = (x / 2) ^ ν / Gamma (ν + 1) * series (x ^ 2 / 4) (ν + 1) := by
+  rw [besselI, series, ← tsum_mul_left]
+  exact tsum_congr (besselTerm_eq hx hν)
+
+/-- `I_ν(x) > 0` for `ν > -1`, `x > 0`. -/
+theorem besselI_pos {ν x : ℝ} (hx : 0 < x) (hν : -1 < ν) : 0 < besselI ν x := by
+  rw [besselI_eq hx hν]
+  have := Gamma_pos_of_pos (show 0 < ν + 1 by linarith)
+  exact mul_pos (by positivity) (series_pos (by positivity) (by linarith))
+
+/-- **The Bessel series converges**, for every order `ν` and every `x > 0`. -/
+theorem summable_besselTerm {x : ℝ} (hx : 0 < x) (ν : ℝ) : Summable (besselTerm ν x) := by
+  obtain ⟨N, hN⟩ := exists_nat_gt (-1 - ν)
+  have hx2 : 0 < x / 2 := by positivity
+  have hs : Summable (fun k ↦ (x / 2) ^ (N : ℝ) * besselTerm (ν + N) x k) := by
+    refine Summable.mul_left _ ?_
+    have h := (summable_term (show 0 < x ^ 2 / 4 by positivity)
+      (show 0 < ν + N + 1 by linarith)).mul_left ((x / 2) ^ (ν + N) / Gamma (ν + N + 1))
+    exact h.congr fun k ↦ (besselTerm_eq hx (by linarith) k).symm
+  refine (summable_nat_add_iff N).1 (Summable.of_norm_bounded hs fun k ↦ ?_)
+  have hG : 0 < Gamma ((k + N : ℕ) + ν + 1) := Gamma_pos_of_pos (by push_cast; linarith)
+  have hF : (k.factorial : ℝ) ≤ (k + N).factorial := by exact_mod_cast Nat.factorial_le (by omega)
+  have hk : (0 : ℝ) < k.factorial := by positivity
+  rw [besselTerm, besselTerm, Real.norm_of_nonneg (by positivity),
+    show ((k + N : ℕ) : ℝ) + ν + 1 = k + (ν + N) + 1 by push_cast; ring] at *
+  rw [show 2 * ((k + N : ℕ) : ℝ) + ν = N + (2 * k + (ν + N)) by push_cast; ring,
+    rpow_add hx2, mul_div_assoc]
+  gcongr
+
+/-- **The recurrence of the Bessel functions**, `I_(ν-1)(x) - I_(ν+1)(x) = (2ν/x) I_ν(x)`, from
+their series; it is what makes the fraction. -/
+theorem besselI_sub {x : ℝ} (hx : 0 < x) (ν : ℝ) :
+    besselI (ν - 1) x - besselI (ν + 1) x = 2 * ν / x * besselI ν x := by
+  have hx2 : 0 < x / 2 := by positivity
+  have h1 := summable_besselTerm hx (ν - 1)
+  have h2 := summable_besselTerm hx (ν + 1)
+  have h0 := summable_besselTerm hx ν
+  rw [besselI, besselI, besselI, h1.tsum_eq_zero_add, h0.tsum_eq_zero_add, add_sub_assoc,
+    ← ((summable_nat_add_iff 1).2 h1).tsum_sub h2, mul_add, ← tsum_mul_left]
+  have hp (a : ℝ) : (x / 2) ^ (a + 1) = (x / 2) ^ a * (x / 2) := rpow_add_one hx2.ne' a
+  congr 1
+  · simp only [besselTerm, Nat.factorial_zero, Nat.cast_one, one_mul, Nat.cast_zero, mul_zero,
+      zero_add]
+    rw [sub_add_cancel, show (x / 2) ^ ν = (x / 2) ^ (ν - 1) * (x / 2) by
+      rw [← hp, sub_add_cancel], div_eq_mul_inv, inv_Gamma ν]
+    field_simp
+  · refine tsum_congr fun k ↦ ?_
+    simp only [besselTerm]
+    push_cast
+    rw [show 2 * ((k : ℝ) + 1) + (ν - 1) = 2 * k + ν + 1 by ring,
+      show 2 * (k : ℝ) + (ν + 1) = 2 * k + ν + 1 by ring,
+      show 2 * ((k : ℝ) + 1) + ν = 2 * k + ν + 1 + 1 by ring, hp (2 * k + ν + 1),
+      show (k : ℝ) + 1 + (ν - 1) + 1 = k + ν + 1 by ring,
+      show (k : ℝ) + (ν + 1) + 1 = k + ν + 1 + 1 by ring,
+      show (k : ℝ) + 1 + ν + 1 = k + ν + 1 + 1 by ring, Nat.factorial_succ]
+    simp only [div_eq_mul_inv, mul_inv]
+    rw [inv_Gamma (k + ν + 1)]
+    push_cast
+    generalize (Gamma (k + ν + 1 + 1))⁻¹ = g
+    generalize (x / 2) ^ (2 * (k : ℝ) + ν + 1) = P
+    have : (0 : ℝ) < k.factorial := by positivity
+    field_simp
+    ring
+
+/-- `series (1/m²) s = Γ(s) m^(s - 1) I_(s-1)(2/m)`. -/
+theorem series_eq_besselI {m s : ℝ} (hm : 0 < m) (hs : 0 < s) :
+    series (m ^ 2)⁻¹ s = Gamma s * m ^ (s - 1) * besselI (s - 1) (2 / m) := by
+  have hG := Gamma_pos_of_pos hs
+  rw [besselI_eq (by positivity) (by linarith), sub_add_cancel,
+    show (2 / m) ^ 2 / 4 = (m ^ 2)⁻¹ by field_simp; norm_num, show 2 / m / 2 = m⁻¹ by field_simp,
+    inv_rpow hm.le]
+  have : 0 < m ^ (s - 1) := by positivity
+  field_simp
+
+/-- **The value of the fraction of § 47 is a quotient of Bessel functions**:
+`m - b + 1/(2m - b + 1/(3m - b + ⋯)) = I_(-b/m)(2/m) / I_(1-b/m)(2/m)`, for `0 < m`, `b < m`. -/
+@[euler "E594, 215"]
+theorem tendsto_besselI {m b : ℝ} (hm : 0 < m) (hb : b < m) :
+    Tendsto (fun n ↦ (fraction m b).convs n) atTop
+      (𝓝 (besselI (-(b / m)) (2 / m) / besselI (1 - b / m) (2 / m))) := by
+  convert tendsto_limit hm hb using 2
+  have h1 : b / m < 1 := (div_lt_one hm).2 hb
+  have hs : 0 < 1 - b / m := by linarith
+  have hG := Gamma_pos_of_pos hs
+  have hI := besselI_pos (show 0 < 2 / m by positivity) (show -1 < 1 - b / m by linarith)
+  have hI0 := besselI_pos (show 0 < 2 / m by positivity) (show -1 < -(b / m) by linarith)
+  have hM : 0 < m ^ (-(b / m)) := by positivity
+  rw [limit, series_eq_besselI hm hs, series_eq_besselI hm (by linarith),
+    show (2 : ℝ) - b / m = 1 - b / m + 1 by ring, Gamma_add_one hs.ne', add_sub_cancel_right,
+    show (1 : ℝ) - b / m - 1 = -(b / m) by ring, show (1 : ℝ) - b / m = -(b / m) + 1 by ring,
+    rpow_add_one hm.ne']
+  rw [show (-(b / m) + 1 : ℝ) = 1 - b / m by ring]
+  have hb' : m - b = m * (1 - b / m) := by field_simp
+  rw [hb']
+  field_simp
 
 end Euler.E594
