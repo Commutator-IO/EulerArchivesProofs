@@ -19,12 +19,21 @@ commentarii academiae scientiarum Petropolitanae 11 (1765, printed 1767), pp. 10
 
 **What the pages state.** A triangle is to be found from its orthocentre `H`, its incentre `I` and
 its circumcentre `O`. With `e = HI`, `f = IO`, `k = HO`, § 31 requires `2ee + ff < kk < 2ee + 2ff`
-and a third condition, which `Euler.Geometry.E325` shows to be wrong.
+and a third condition, which `Euler.Geometry.E325` shows to be wrong. In § 2 (p. 103) Euler says
+that three of the four centres determine the triangle, unless they coincide, as in an equilateral
+triangle, and then every equilateral triangle serves (again § 28, p. 119).
 
 **What this file proves.** When `H` and `O` are different, a triangle exists exactly when the first
 two conditions hold (`exists_triangle_iff`), and it is the only one (`triangle_unique`). In terms of
 the circle on the diameter `GH`: `I` may be any point inside it but the nine-point centre
-(`exists_triangle_iff_circle`). The centres are those of Mathlib.
+(`exists_triangle_iff_circle`). When `H = O`, § 2 is right: the orthocentre is the circumcentre
+exactly when the triangle is equilateral (`orthocenter_eq_circumcenter_iff`), and then the incentre
+is the same point (`incenter_eq_circumcenter_iff`); a triangle with the centres `O`, `O`, `I` exists
+exactly when `I = O` (`exists_triangle_iff_of_eq`), every equilateral triangle about `O`, of any
+size and turned any way, has these centres (`exists_equilateral`), and the triangle twice as large
+has the same centres (`triangle_not_unique`). Both cases together: a triangle exists exactly when
+Euler's two conditions hold or `H = I = O` (`exists_triangle_iff_all`), and the centres determine it
+exactly when `H ≠ O` (`triangle_unique_iff`). The centres are those of Mathlib.
 
 **The proof.** The conditions say that `D = H + O − 2I` is not zero and is shorter than `I − O`. The
 radius must be `R = IO²/‖D‖`. The corners are `O + Ra²`, `O + Rb²`, `O + Rc²`, where `a`, `b`, `c`
@@ -38,8 +47,7 @@ American Mathematical Monthly 91, 1984, pp. 290–300), not consulted. J. Stern,
 determination problem », Forum Geometricorum 7 (2007), pp. 1–9, treats the same problem; not
 consulted, so that the likeness of the proofs is not known.
 
-**Limits.** The plane is `ℂ`. When `H = O` the triangle is equilateral and nothing gives its size;
-this case is left out.
+**Limits.** The plane is `ℂ`.
 -/
 
 open Complex ComplexConjugate Affine
@@ -646,5 +654,203 @@ theorem triangle_unique {T T' : Triangle ℝ ℂ} (hne : T.orthocenter ≠ T.cir
   · simpa only [Fin.zero_eta, h0'] using hin (z := a') (by ring)
   · simpa only [Fin.mk_one, h1'] using hin (z := b') (by ring)
   · simpa only [Fin.reduceFinMk, h2'] using hin (z := c') (by ring)
+
+
+/-! ### The case `H = O`: the equilateral triangles -/
+
+/-- Three points of the unit circle with the sum zero: the sum of their products in pairs is
+zero. -/
+theorem pairs_eq_zero {u v w : ℂ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1)
+    (h : u + v + w = 0) : u * v + v * w + w * u = 0 := by
+  rw [pairs_eq hu hv hw, h, map_zero, mul_zero]
+
+/-- Three different points of the unit circle are the corners of an equilateral triangle exactly
+when their sum is zero. -/
+theorem equal_sides_iff {u v w : ℂ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) (hw : ‖w‖ = 1)
+    (huv : u ≠ v) (huw : u ≠ w) (hvw : v ≠ w) :
+    (‖u - v‖ = ‖v - w‖ ∧ ‖v - w‖ = ‖w - u‖) ↔ u + v + w = 0 := by
+  have cu := mul_conj_one hu
+  have cv := mul_conj_one hv
+  have cw := mul_conj_one hw
+  constructor
+  · have sq {x y : ℂ} (h : ‖x‖ = ‖y‖) : x * conj x = y * conj y := by
+      rw [mul_conj, mul_conj, normSq_eq_norm_sq, normSq_eq_norm_sq, h]
+    rintro ⟨h1, h2⟩
+    have k1 := sq h1
+    have k2 := sq h2
+    simp only [map_sub] at k1 k2
+    have e1 : (u - w) * (u * w - v ^ 2) = 0 := by
+      linear_combination (-(u * v * w)) * k1 + (u * v * w - v ^ 2 * w) * cu +
+        (u * w ^ 2 - u ^ 2 * w) * cv + (u * v ^ 2 - u * v * w) * cw
+    have e2 : (v - u) * (v * u - w ^ 2) = 0 := by
+      linear_combination (-(u * v * w)) * k2 + (u * v * w - w ^ 2 * u) * cv +
+        (v * u ^ 2 - v ^ 2 * u) * cw + (v * w ^ 2 - u * v * w) * cu
+    have f1 : u * w - v ^ 2 = 0 := (mul_eq_zero.1 e1).resolve_left (sub_ne_zero.2 huw)
+    have f2 : v * u - w ^ 2 = 0 := (mul_eq_zero.1 e2).resolve_left (sub_ne_zero.2 huv.symm)
+    have f3 : v ^ 2 + v * w + w ^ 2 = 0 := by
+      refine (mul_eq_zero.1 (?_ : (v - w) * (v ^ 2 + v * w + w ^ 2) = 0)).resolve_left
+        (sub_ne_zero.2 hvw)
+      linear_combination (-v) * f1 + w * f2
+    have w0 : w ≠ 0 := by rintro rfl; simp at hw
+    apply mul_left_cancel₀ w0
+    linear_combination f3 + f1
+  · intro h
+    have p := pairs_eq_zero hu hv hw h
+    have g1 : (v - w) * u = v * (u - v) := by
+      linear_combination v * h - p
+    have g2 : (w - u) * v = u * (u - v) := by
+      linear_combination (-u) * h + p
+    have n1 := congrArg norm g1
+    have n2 := congrArg norm g2
+    simp only [norm_mul, hu, hv, mul_one, one_mul] at n1 n2
+    exact ⟨n1.symm, n1.trans n2.symm⟩
+
+/-- The corners of a triangle, the circumcentre being `O`, and its orthocentre and incentre. -/
+theorem form_centres (T : Triangle ℝ ℂ) : ∃ u v w : ℂ, ‖u‖ = 1 ∧ ‖v‖ = 1 ∧ ‖w‖ = 1 ∧
+    T.points 0 = T.circumcenter + T.circumradius * u ∧
+    T.points 1 = T.circumcenter + T.circumradius * v ∧
+    T.points 2 = T.circumcenter + T.circumradius * w ∧
+    T.orthocenter = T.circumcenter + T.circumradius * (u + v + w) ∧
+    (T.incenter = T.circumcenter ↔ u + v + w = 0) := by
+  obtain ⟨a, b, c, ha, hb, hc, h0, h1, h2, hs⟩ := exists_form T
+  have hR := T.circumradius_pos
+  obtain ⟨-, eH, eI⟩ := centres hR ha hb hc h0 h1 h2 hs
+  refine ⟨a ^ 2, b ^ 2, c ^ 2, by simp [ha], by simp [hb], by simp [hc], h0, h1, h2, eH, ?_⟩
+  have R0 : (T.circumradius : ℂ) ≠ 0 := ofReal_ne_zero.2 hR.ne'
+  have np := norm_pairs ha hb hc
+  rw [eI, sub_eq_self, mul_eq_zero, or_iff_right R0]
+  constructor
+  · intro h
+    have s0 : a + b + c = 0 := by rwa [h, norm_zero, eq_comm, norm_eq_zero] at np
+    linear_combination (a + b + c) * s0 - 2 * h
+  · intro h
+    have k : (a + b + c) ^ 2 = 2 * (a * b + b * c + c * a) := by linear_combination h
+    have n := congrArg norm k
+    rw [norm_pow, norm_mul, np] at n
+    have : ‖a + b + c‖ = 0 := by norm_num at n; nlinarith [norm_nonneg (a + b + c)]
+    rw [norm_eq_zero] at this
+    rw [this] at k
+    linear_combination -k / 2
+
+/-- **p. 103, § 2; p. 119, § 28**: the orthocentre is the circumcentre exactly when the triangle is
+equilateral. -/
+@[euler "E325, 103"]
+theorem orthocenter_eq_circumcenter_iff (T : Triangle ℝ ℂ) :
+    T.orthocenter = T.circumcenter ↔ dist (T.points 0) (T.points 1) =
+      dist (T.points 1) (T.points 2) ∧ dist (T.points 1) (T.points 2) =
+        dist (T.points 2) (T.points 0) := by
+  obtain ⟨u, v, w, hu, hv, hw, h0, h1, h2, eH, -⟩ := form_centres T
+  have hR := T.circumradius_pos
+  have R0 : (T.circumradius : ℂ) ≠ 0 := ofReal_ne_zero.2 hR.ne'
+  have hd (x y : ℂ) : dist (T.circumcenter + T.circumradius * x)
+      (T.circumcenter + T.circumradius * y) = T.circumradius * ‖x - y‖ := by
+    rw [dist_eq, show T.circumcenter + T.circumradius * x -
+      (T.circumcenter + T.circumradius * y) = T.circumradius * (x - y) by ring, norm_mul,
+      norm_real, Real.norm_of_nonneg hR.le]
+  have hne {i j : Fin 3} {x y : ℂ} (hij : i ≠ j) (hi : T.points i = T.circumcenter +
+      T.circumradius * x) (hj : T.points j = T.circumcenter + T.circumradius * y) : x ≠ y := by
+    rintro rfl; exact hij (T.independent.injective (hi.trans hj.symm))
+  rw [eH, add_eq_left, mul_eq_zero, or_iff_right R0, ← equal_sides_iff hu hv hw
+    (hne (by decide) h0 h1) (hne (by decide) h0 h2) (hne (by decide) h1 h2), h0, h1, h2, hd, hd,
+    hd]
+  simp only [mul_right_inj' hR.ne']
+
+/-- **p. 103, § 2; p. 119, § 28**: the incentre is the circumcentre exactly when the orthocentre
+is; then all the centres are one point. -/
+@[euler "E325, 103"]
+theorem incenter_eq_circumcenter_iff (T : Triangle ℝ ℂ) :
+    T.incenter = T.circumcenter ↔ T.orthocenter = T.circumcenter := by
+  obtain ⟨u, v, w, -, -, -, -, -, -, eH, eI⟩ := form_centres T
+  have R0 : (T.circumradius : ℂ) ≠ 0 := ofReal_ne_zero.2 T.circumradius_pos.ne'
+  rw [eI, eH, add_eq_left, mul_eq_zero, or_iff_right R0]
+
+/-- The equilateral triangle with the centre `O`, the radius `R` and the corner `O + Ru`: its
+three centres are `O`. -/
+theorem exists_equilateral (O : ℂ) {R : ℝ} (hR : 0 < R) {u : ℂ} (hu : ‖u‖ = 1) :
+    ∃ T : Triangle ℝ ℂ, T.points 0 = O + R * u ∧ T.circumradius = R ∧
+      T.circumcenter = O ∧ T.orthocenter = O ∧ T.incenter = O := by
+  obtain ⟨ω, hω⟩ : ∃ ω : ℂ, ω = -1 / 2 + (√3 / 2 : ℝ) * Complex.I := ⟨_, rfl⟩
+  have h3 : ((√3 : ℝ) : ℂ) ^ 2 = 3 := by
+    rw [← ofReal_pow, Real.sq_sqrt (by norm_num)]; norm_num
+  have e : ω ^ 2 + ω + 1 = 0 := by
+    rw [hω]; push_cast
+    linear_combination (Complex.I ^ 2 / 4) * h3 + (3 / 4) * I_sq
+  have e3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * e
+  have nω : ‖ω‖ = 1 := by
+    have : ‖ω‖ ^ 3 = 1 := by rw [← norm_pow, e3, norm_one]
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg ω) (by norm_num)).1 this
+  obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq u two_pos
+  have ns : ‖s‖ = 1 := by
+    have : ‖s‖ ^ 2 = 1 := by rw [← norm_pow, hs, hu]
+    exact (pow_eq_one_iff_of_nonneg (norm_nonneg s) two_ne_zero).1 this
+  have sum0 : s + s * ω + s * ω ^ 2 = 0 := by linear_combination s * e
+  have hsum : ‖s + s * ω + s * ω ^ 2‖ < 1 := by rw [sum0, norm_zero]; norm_num
+  have nb : ‖s * ω‖ = 1 := by rw [norm_mul, ns, nω, one_mul]
+  have nc : ‖s * ω ^ 2‖ = 1 := by rw [norm_mul, norm_pow, ns, nω, one_pow, one_mul]
+  obtain ⟨T, t0, t1, t2⟩ := exists_triangle O hR ns nb nc hsum
+  obtain ⟨g1, g2, g3⟩ := centres hR ns nb nc t0 t1 t2 hsum
+  have hrad : T.circumradius = R := by
+    have := T.dist_circumcenter_eq_circumradius 0
+    rw [t0, g1] at this
+    rw [← this]; simp [ns, abs_of_pos hR]
+  refine ⟨T, by rw [t0, hs], hrad, g1, ?_, ?_⟩
+  · rw [g2]; linear_combination (R : ℂ) * s ^ 2 * e + (R : ℂ) * s ^ 2 * ω * e3
+  · rw [g3]; linear_combination (-(R : ℂ) * s ^ 2) * e - (R : ℂ) * s ^ 2 * e3
+
+/-- **p. 103, § 2: all equilateral triangles satisfy the problem alike.** When `H = O`, there is a
+triangle with the centres `O`, `H`, `I` exactly when `I = O`; and every triangle with these
+centres is equilateral. -/
+@[euler "E325, 103"]
+theorem exists_triangle_iff_of_eq {O I : ℂ} :
+    (∃ T : Triangle ℝ ℂ, T.circumcenter = O ∧ T.orthocenter = O ∧ T.incenter = I) ↔ I = O := by
+  constructor
+  · rintro ⟨T, hO, hH, hI⟩
+    rw [← hI, ← hO]
+    exact (incenter_eq_circumcenter_iff T).2 (hH.trans hO.symm)
+  · rintro rfl
+    obtain ⟨T, -, -, h⟩ := exists_equilateral I one_pos (u := 1) (by simp)
+    exact ⟨T, h⟩
+
+/-- **Euler's problem, all cases**: there is a triangle with the circumcentre `O`, the
+orthocentre `H` and the incentre `I` exactly when the first two conditions of § 31 hold, or when
+the three points are one. -/
+@[euler "E325, 120-121"]
+theorem exists_triangle_iff_all {O H I : ℂ} :
+    (∃ T : Triangle ℝ ℂ, T.circumcenter = O ∧ T.orthocenter = H ∧ T.incenter = I) ↔
+      (2 * dist H I ^ 2 + dist I O ^ 2 < dist H O ^ 2 ∧
+        dist H O ^ 2 < 2 * dist H I ^ 2 + 2 * dist I O ^ 2) ∨ (H = O ∧ I = O) := by
+  rcases eq_or_ne H O with rfl | hne
+  · rw [exists_triangle_iff_of_eq, dist_self]
+    have : ¬ 2 * dist H I ^ 2 + dist I H ^ 2 < 0 ^ 2 := by
+      rw [not_lt, zero_pow two_ne_zero]; positivity
+    simp only [this, false_and, true_and, false_or]
+  · rw [exists_triangle_iff hne]
+    simp only [hne, false_and, or_false]
+
+/-- **p. 103, § 2: when `H = O` the triangle is not determined**: there is another triangle, twice
+as large, with the same three centres. -/
+@[euler "E325, 103"]
+theorem triangle_not_unique {T : Triangle ℝ ℂ} (h : T.orthocenter = T.circumcenter) :
+    ∃ T' : Triangle ℝ ℂ, T'.circumcenter = T.circumcenter ∧ T'.orthocenter = T.orthocenter ∧
+      T'.incenter = T.incenter ∧ Set.range T'.points ≠ Set.range T.points := by
+  have hR := T.circumradius_pos
+  obtain ⟨T', t0, -, g1, g2, g3⟩ :=
+    exists_equilateral T.circumcenter (R := 2 * T.circumradius) (by positivity) (u := 1) (by simp)
+  refine ⟨T', g1, by rw [g2, h], by rw [g3, (incenter_eq_circumcenter_iff T).2 h], fun he ↦ ?_⟩
+  obtain ⟨i, hi⟩ : T'.points 0 ∈ Set.range T.points := he ▸ ⟨0, rfl⟩
+  have := T.dist_circumcenter_eq_circumradius i
+  rw [hi, t0] at this
+  simp [abs_of_pos hR] at this
+  linarith
+
+/-- **Uniqueness, all cases**: the three centres determine the triangle exactly when `H ≠ O`. -/
+@[euler "E325, 120-121"]
+theorem triangle_unique_iff (T : Triangle ℝ ℂ) :
+    (∀ T' : Triangle ℝ ℂ, T'.circumcenter = T.circumcenter → T'.orthocenter = T.orthocenter →
+      T'.incenter = T.incenter → Set.range T'.points = Set.range T.points) ↔
+      T.orthocenter ≠ T.circumcenter := by
+  refine ⟨fun hu h ↦ ?_, fun hne T' ↦ triangle_unique hne⟩
+  obtain ⟨T', g1, g2, g3, hne⟩ := triangle_not_unique h
+  exact hne (hu T' g1 g2 g3)
 
 end Euler.E325
