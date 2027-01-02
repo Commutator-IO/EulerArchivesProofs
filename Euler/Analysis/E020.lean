@@ -20,10 +20,14 @@ Petropolitanae 5 (1730/31, printed 1738), pp. 91–105.
 `y + yy/4 + y³/9 + ⋯` and `z + zz/4 + z³/9 + ⋯` and of `log y · log z`. For `y = z = 1/2` this gives
 a series whose terms fall as the powers of `1/2`, and the square of `log 2`.
 
-**What this file proves.** Both statements (`split`, `half`). Euler integrates and determines the
-constant; here the derivative of the right side is `0`, and its limit for `y = 0` is the sum.
+**What this file proves.** Both statements (`split`, `half`), and Euler's three numbers
+`1,164481`, `0,480453` and `1,644934`, to the printed decimals (`decimals_series`,
+`decimals_log_sq`, `decimals_sum`), from `π²/6` and bounds of `π` and `log 2` in Mathlib.
+Euler integrates and determines the constant; here the derivative of the right side is `0`, and
+its limit for `y = 0` is the sum.
 
-**Limits.** The decimals `1,644934` are not recomputed.
+**Limits.** That a thousand terms are not enough is proved (`thousand_terms`); how many terms
+Euler's six decimals would need is not determined.
 -/
 
 namespace Euler.E020
@@ -160,5 +164,74 @@ theorem half : ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2 =
     rw [pow_succ, one_div_pow]
     field_simp
     norm_num
+
+/-- `1 + 1/4 + 1/9 + ⋯ = π²/6`, from Mathlib (`hasSum_zeta_two`). -/
+theorem tsum_eq_pi_sq : ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2 = π ^ 2 / 6 := by
+  have h := (hasSum_nat_add_iff' 1).mpr hasSum_zeta_two
+  simp only [Finset.sum_range_one, Nat.cast_zero, ne_eq, OfNat.ofNat_ne_zero,
+    not_false_eq_true, zero_pow, div_zero, sub_zero, Nat.cast_add, Nat.cast_one] at h
+  exact h.tsum_eq
+
+/-- **p. 104, § 22**: the sum is `1,644934` to six decimals, as printed. -/
+@[euler "E20, 104"]
+theorem decimals_sum :
+    1.644934 < ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2 ∧
+      ∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2 < 1.6449345 := by
+  rw [tsum_eq_pi_sq]
+  have h1 := pi_gt_d20
+  have h2 := pi_lt_d20
+  constructor <;> nlinarith
+
+/-- **p. 104, § 22**: `(log 2)² = 0,480453`, as printed. -/
+@[euler "E20, 104"]
+theorem decimals_log_sq : 0.480453 < log 2 ^ 2 ∧ log 2 ^ 2 < 0.4804535 := by
+  have h1 := log_two_gt_d9
+  have h2 := log_two_lt_d9
+  constructor <;> nlinarith
+
+/-- **p. 104, § 22**: `1 + 1/8 + 1/36 + ⋯ = 1,164481`, as printed. -/
+@[euler "E20, 104"]
+theorem decimals_series :
+    1.164481 < ∑' n : ℕ, 1 / (((n : ℝ) + 1) ^ 2 * 2 ^ n) ∧
+      ∑' n : ℕ, 1 / (((n : ℝ) + 1) ^ 2 * 2 ^ n) < 1.1644815 := by
+  have e := half
+  rw [tsum_eq_pi_sq] at e
+  have h1 := pi_gt_d20
+  have h2 := pi_lt_d20
+  have h3 := log_two_gt_d9
+  have h4 := log_two_lt_d9
+  constructor <;> nlinarith
+
+/-- The partial sums, with `1/(N + 1)` added, increase to `π²/6`. -/
+theorem partial_add_le (N : ℕ) :
+    ∑ n ∈ Finset.range N, 1 / ((n : ℝ) + 1) ^ 2 + 1 / ((N : ℝ) + 1) ≤ π ^ 2 / 6 := by
+  set f : ℕ → ℝ := fun N ↦
+    ∑ n ∈ Finset.range N, 1 / ((n : ℝ) + 1) ^ 2 + 1 / ((N : ℝ) + 1)
+  have hmono : Monotone f := by
+    refine monotone_nat_of_le_succ fun N ↦ ?_
+    simp only [f, Finset.sum_range_succ, Nat.cast_add, Nat.cast_one]
+    have h0 : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+    have key : 1 / ((N : ℝ) + 1) ≤ 1 / ((N : ℝ) + 1) ^ 2 + 1 / ((N : ℝ) + 1 + 1) := by
+      rw [div_add_div _ _ (by positivity) (by positivity), div_le_div_iff₀ h0 (by positivity)]
+      nlinarith
+    linarith
+  have hlim : Tendsto f atTop (𝓝 (π ^ 2 / 6 + 0)) := by
+    have h := ((hasSum_nat_add_iff' 1).mpr hasSum_zeta_two).tendsto_sum_nat
+    simp only [Finset.sum_range_one, Nat.cast_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, div_zero, sub_zero, Nat.cast_add, Nat.cast_one] at h
+    exact h.add tendsto_one_div_add_atTop_nhds_zero_nat
+  rw [add_zero] at hlim
+  exact hmono.ge_of_tendsto hlim N
+
+/-- **p. 105, § 22**: a thousand terms, added one by one, do not give the sum even to the third
+decimal; Euler says that more than a thousand would be needed. -/
+@[euler "E20, 105"]
+theorem thousand_terms {N : ℕ} (hN : N ≤ 1000) :
+    ∑ n ∈ Finset.range N, 1 / ((n : ℝ) + 1) ^ 2 < 1.644 := by
+  have h := partial_add_le N
+  have hN' : (N : ℝ) + 1 ≤ 1001 := by exact_mod_cast Nat.succ_le_succ hN
+  have : 1 / (1001 : ℝ) ≤ 1 / ((N : ℝ) + 1) := one_div_le_one_div_of_le (by positivity) hN'
+  have h2 := pi_lt_d20
+  nlinarith [pi_pos]
 
 end Euler.E020

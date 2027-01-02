@@ -27,10 +27,12 @@ rational numbers, with a rule for splitting `A tang 1/p`. E705 transforms the se
 
 **What this file proves.** The splittings and the rule of E74 (`splittings`, `split_rule`); the
 transformed series, for every real `t` (`hasSum_arctan`); the values of `u` (`ratios`); the formula
-for `π` (`pi_eq`); and that the first five terms of the series for `3/79` make a decimal that
-stops at the 26th place (`five_terms`).
+for `π` (`pi_eq`); that the first five terms of the series for `3/79` make a decimal that stops at
+the 26th place (`five_terms`); and the figures of `π` that E705 prints (`eight_figures`,
+`sixteen_figures`).
 
-**Limits.** The decimals of `π` that Euler prints are not recomputed. The proof of the series is not
+**Limits.** The figures of `π` are checked against Mathlib's bounds of `π`, not recomputed from
+Euler's terms, and the 127 figures quoted in E74 are not checked. The proof of the series is not
 his: the coefficients are the integrals of `(1 − ss)ᵏ` from `0` to `1`.
 -/
 
@@ -166,5 +168,18 @@ theorem five_terms :
       + 2 / 3 * (4 / 5) * (6 / 7) * (8 / 9) * (144 / 100000) ^ 4))
     (s * 10 ^ 26).isInt ∧ ¬ (s * 10 ^ 25).isInt := by
   norm_num [Rat.isInt]
+
+/-- **E705, p. 146, § 15**: eight terms give `π = 3,14159265`, « where not even the last figure is
+wrong ». -/
+@[euler "E705, 146"]
+theorem eight_figures : 3.14159265 < π ∧ π < 3.14159266 :=
+  ⟨by linarith [pi_gt_d20], by linarith [pi_lt_d20]⟩
+
+/-- **E705, p. 147**: of the value `3,14159265358979315` that Euler draws from the series, the
+first sixteen figures are right. The next is not: `π` has `2` where the print has `1`. -/
+@[euler "E705, 147"]
+theorem sixteen_figures :
+    3.141592653589793 < π ∧ π < 3.141592653589794 ∧ 3.1415926535897932 < π :=
+  ⟨by linarith [pi_gt_d20], by linarith [pi_lt_d20], by linarith [pi_gt_d20]⟩
 
 end Euler.E705
