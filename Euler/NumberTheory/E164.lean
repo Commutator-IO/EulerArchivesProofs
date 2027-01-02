@@ -86,17 +86,19 @@ square modulo `p` (`annotatio_18`), with the table of Annotatio 17 (`annotatio_1
 under `α ≠ 5` and `α ≠ 13` is a misprint for `−2`); `x` and `2N + x` are values together for
 `N = 4n + 1` (`annotatio_19`), and exactly one of them is for `N = 4n + 2` or `4n − 1`
 (`annotatio_20`). No number `2abc ± c + b` is a square when `a` is odd and `b` is `4n + 2` or
-`4n − 1` (`consectarium_20`). For `aa − Nbb` the values are half of the residues prime to `4N` when
-`N` is `4n + 2` or `4n − 1` (`annotatio_14_half`), and there are `48` of them for `N = 105`
-(`annotatio_15`); but Annotatio 14 says that they are always half of them, but for `N = 1`, and for
-every square `N` all residues are values (`annotatio_14_square`).
+`4n − 1` (`consectarium_20`). For `aa − Nbb` the values are half of the residues prime to `4N` for
+every `N` that is not a square (`annotatio_14`; for `N = 4n + 2` or `4n − 1` also by the shift
+`x ↦ 2N + x`, `annotatio_14_half`), and there are `48` of them for `N = 105` (`annotatio_15`). Some
+prime `p` divides `N` to an odd power (`odd_factorization`); writing `N = p^e C`, a number `α ≡ 1`
+modulo `4C` with `J(p | α) = −1` (`exists_prime_neg`, by the Chinese remainder theorem) has
+`J(N | α) = −1` (`exists_alpha_neg`), and `r ↦ αr` modulo `4N` exchanges the two halves. Annotatio
+14 excepts only `N = 1`: for every square `N` all residues are values (`annotatio_14_square`).
 
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** That the values of `α` for `aa − Nbb` are half of the residues for every `N = 4n + 1` or
-`4n` not a square is not proved, only for `N = 105`. The proof rests on the law of quadratic
-reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The proof rests on the law of quadratic reciprocity, first proved by Gauss, in the form
+Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -2507,5 +2509,139 @@ theorem annotatio_14_half {N : ℕ} (h : N % 4 = 2 ∨ N % 4 = 3) :
   · intro r hr
     simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hr
     exact (key r hr.1.1 hr.1.2).2.2.2.1
+
+/-- A number that is not a square has a prime factor to an odd power. -/
+theorem odd_factorization {N : ℕ} (hN : ∀ k : ℕ, k ^ 2 ≠ N) :
+    ∃ p : ℕ, p.Prime ∧ Odd (N.factorization p) := by
+  obtain ⟨b, a, hab, hsf⟩ := exists_sq_mul_squarefree N
+  have hN0 : N ≠ 0 := fun h ↦ hN 0 (by simp [h])
+  have ha1 : a ≠ 1 := by rintro rfl; exact hN b (by simpa using hab)
+  have ha0 : a ≠ 0 := by rintro rfl; exact hN0 (by simp [← hab])
+  have hb0 : b ≠ 0 := by rintro rfl; exact hN0 (by simp [← hab])
+  obtain ⟨p, hp, hpa⟩ := Nat.exists_prime_and_dvd ha1
+  refine ⟨p, hp, ?_⟩
+  have h1 : a.factorization p = 1 :=
+    le_antisymm (hsf.natFactorization_le_one p) (hp.factorization_pos_of_dvd ha0 hpa)
+  rw [← hab, Nat.factorization_mul (pow_ne_zero 2 hb0) ha0, Nat.factorization_pow]
+  simp only [add_apply, smul_apply, smul_eq_mul, h1]
+  exact odd_two_mul_add_one _
+
+/-- For a prime `p`, some `α ≡ 1` modulo `4C`, prime to `p`, has `J(p | α) = −1`, when `C` is prime
+to `p`. -/
+theorem exists_prime_neg {p C : ℕ} (hp : p.Prime) (hpC : Nat.Coprime p C) :
+    ∃ α : ℕ, Nat.Coprime p α ∧ α ≡ 1 [MOD 4 * C] ∧ J((p : ℤ) | α) = -1 := by
+  rcases hp.eq_two_or_odd' with rfl | hpo
+  · have hC : Nat.Coprime 8 C := by
+      rw [show (8 : ℕ) = 2 ^ 3 by rfl]; exact Nat.Coprime.pow_left 3 hpC
+    obtain ⟨k, hk8, hkC⟩ := Nat.chineseRemainder hC 5 1
+    have h8 : k % 8 = 5 := hk8
+    have hko : Odd k := Nat.odd_iff.2 (by omega)
+    refine ⟨k, Nat.coprime_two_left.2 hko, ?_, ?_⟩
+    · have h4 : k ≡ 1 [MOD 4] := by unfold Nat.ModEq; omega
+      exact (Nat.modEq_and_modEq_iff_modEq_mul
+        (Nat.Coprime.pow_left 2 hpC : Nat.Coprime (2 ^ 2) C)).1 ⟨h4, hkC⟩
+    · rw [show ((2 : ℕ) : ℤ) = 2 by rfl, jacobiSym.at_two hko, ← ZMod.natCast_mod, h8]
+      rfl
+  · have := Fact.mk hp
+    have hp2 : p ≠ 2 := by rintro rfl; norm_num at hpo
+    obtain ⟨g, hg⟩ := FiniteField.exists_nonsquare (F := ZMod p)
+      (by rw [ZMod.ringChar_zmod_n]; exact hp2)
+    have h4C : Nat.Coprime p (4 * C) := by
+      refine Nat.Coprime.mul_right ?_ hpC
+      rw [show (4 : ℕ) = 2 ^ 2 by rfl]
+      exact Nat.Coprime.pow_right 2 ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
+    obtain ⟨k, hkp, hkC⟩ := Nat.chineseRemainder h4C g.val 1
+    have hkg : (k : ZMod p) = g := by
+      rw [(ZMod.natCast_eq_natCast_iff _ _ _).2 hkp, ZMod.natCast_zmod_val]
+    have hk4 : k % 4 = 1 := by
+      have := Nat.ModEq.of_mul_right C hkC
+      exact this
+    refine ⟨k, ?_, hkC, ?_⟩
+    · rw [Nat.Prime.coprime_iff_not_dvd hp]
+      intro hd
+      apply hg
+      rw [← hkg, (ZMod.natCast_eq_zero_iff k p).2 hd]
+      exact ⟨0, by simp⟩
+    · rw [jacobiSym.quadratic_reciprocity_one_mod_four' hpo hk4,
+        ← jacobiSym.legendreSym.to_jacobiSym, legendreSym.eq_neg_one_iff]
+      push_cast; rw [hkg]; exact hg
+
+/-- Reduction modulo `m` keeps a number prime to `m`. -/
+theorem coprime_mod {m k : ℕ} (h : Nat.Coprime m k) : Nat.Coprime m (k % m) := by
+  rw [Nat.coprime_comm, Nat.Coprime, (Nat.mod_modEq k m).gcd_eq]
+  exact Nat.coprime_comm.1 h
+
+/-- When `N` is not a square, some residue `α` prime to `4N` has `J(N | α) = −1`. -/
+theorem exists_alpha_neg {N : ℕ} (hN : ∀ k : ℕ, k ^ 2 ≠ N) :
+    ∃ α : ℕ, α < 4 * N ∧ (4 * N).Coprime α ∧ J((N : ℤ) | α) = -1 := by
+  obtain ⟨p, hp, he⟩ := odd_factorization hN
+  have hN0 : N ≠ 0 := fun h ↦ hN 0 (by simp [h])
+  have hNC := Nat.ordProj_mul_ordCompl_eq_self N p
+  set C := N / p ^ N.factorization p
+  have hC0 : C ≠ 0 := by rintro h; rw [h, mul_zero] at hNC; exact hN0 hNC.symm
+  obtain ⟨k, hkp, hkC, hkJ⟩ := exists_prime_neg hp (Nat.coprime_ordCompl hp hN0)
+  have hk4C : Nat.Coprime (4 * C) k := by
+    rw [Nat.coprime_comm, Nat.Coprime, hkC.gcd_eq, Nat.gcd_one_left]
+  have hko : Odd k := by
+    have := Nat.Coprime.coprime_dvd_left (show 2 ∣ 4 * C from ⟨2 * C, by ring⟩) hk4C
+    exact Nat.coprime_two_left.1 this
+  have hc : (4 * N).Coprime k := by
+    rw [← hNC, show 4 * (p ^ N.factorization p * C) = p ^ N.factorization p * (4 * C) by ring]
+    exact Nat.coprime_mul_iff_left.2 ⟨Nat.Coprime.pow_left _ hkp, hk4C⟩
+  have hJC : J((C : ℤ) | k) = 1 := by
+    rw [jacobiSym.mod_right _ hko, Int.natAbs_natCast, hkC, Nat.mod_eq_of_lt (by omega),
+      jacobiSym.one_right]
+  have hJ : J((N : ℤ) | k) = -1 := by
+    rw [← hNC]; push_cast
+    rw [jacobiSym.mul_left, jacobiSym.pow_left, hkJ, hJC, he.neg_one_pow, mul_one]
+  refine ⟨k % (4 * N), Nat.mod_lt _ (by omega), coprime_mod hc, ?_⟩
+  rw [← hJ, jacobiSym.mod_right _ hko, Int.natAbs_natCast]
+
+/-- **Annotatio 14, p. 175**: when `N` is not a square, the values of `α` for `aa − Nbb` are half of
+the residues prime to `4N`, whatever the form of `N`, `4n`, `4n + 1`, `4n + 2` or `4n − 1`. Euler
+excepts only `N = 1`; every square `N` must be excepted (`annotatio_14_square`). -/
+@[euler "E164, 175"]
+theorem annotatio_14 {N : ℕ} (hN : ∀ k : ℕ, k ^ 2 ≠ N) :
+    2 * (alphasNeg N).card = Nat.totient (4 * N) := by
+  obtain ⟨α, -, hαc, hαJ⟩ := exists_alpha_neg hN
+  set S := {r ∈ Finset.range (4 * N) | (4 * N).Coprime r}
+  have hN0 : 0 < N := Nat.pos_of_ne_zero fun h ↦ hN 0 (by simp [h])
+  let f : ℕ → ℕ := fun r ↦ α * r % (4 * N)
+  have key : ∀ r ∈ S, f r ∈ S ∧ J((N : ℤ) | f r) = -J((N : ℤ) | r) ∧
+      (J((N : ℤ) | r) = 1 ∨ J((N : ℤ) | r) = -1) := by
+    intro r hr
+    simp only [S, Finset.mem_filter, Finset.mem_range] at hr
+    obtain ⟨-, hrc⟩ := hr
+    have hrc' := hαc.mul_right hrc
+    have hro : Odd r := Nat.odd_iff.2 (coprime_four_mul.1 hrc).1
+    have hαo : Odd α := Nat.odd_iff.2 (coprime_four_mul.1 hαc).1
+    refine ⟨?_, ?_, jacobiSym.eq_one_or_neg_one (gcd_nat (coprime_four_mul.1 hrc).2)⟩
+    · simp only [S, Finset.mem_filter, Finset.mem_range]
+      exact ⟨Nat.mod_lt _ (by omega), coprime_mod hrc'⟩
+    · have := jacobiSym.mod_right (N : ℤ) (hαo.mul hro)
+      rw [Int.natAbs_natCast] at this
+      simp only [f]
+      rw [← this, jacobiSym.mul_right' _ hαo.pos.ne' hro.pos.ne', hαJ, neg_one_mul]
+  have inj : Set.InjOn f S := by
+    intro r hr r' hr' h
+    simp only [S, Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hr hr'
+    have := Nat.ModEq.cancel_left_of_coprime hαc h
+    rwa [Nat.ModEq, Nat.mod_eq_of_lt hr.1, Nat.mod_eq_of_lt hr'.1] at this
+  have hA : alphasNeg N = S.filter (fun r ↦ J((N : ℤ) | r) = 1) := by
+    ext r; simp [S, alphasNeg, and_assoc]
+  have hs := Finset.card_filter_add_card_filter_not (s := S) (fun r ↦ J((N : ℤ) | r) = 1)
+  rw [Nat.totient_eq_card_coprime, ← hs, hA, two_mul]
+  congr 1
+  have hsub : ∀ q : ℕ → Prop, [DecidablePred q] → ((S.filter q : Finset ℕ) : Set ℕ) ⊆ S :=
+    fun q _ ↦ Finset.coe_subset.2 (Finset.filter_subset _ _)
+  apply le_antisymm
+  · refine Finset.card_le_card_of_injOn f (fun r hr ↦ ?_) (inj.mono (hsub _))
+    simp only [Finset.mem_coe, Finset.mem_filter] at hr ⊢
+    obtain ⟨h1, h2, -⟩ := key r hr.1
+    exact ⟨h1, by rw [h2, hr.2]; norm_num⟩
+  · refine Finset.card_le_card_of_injOn f (fun r hr ↦ ?_) (inj.mono (hsub _))
+    simp only [Finset.mem_coe, Finset.mem_filter] at hr ⊢
+    obtain ⟨h1, h2, h3⟩ := key r hr.1
+    exact ⟨h1, by rw [h2, h3.resolve_left hr.2]; norm_num⟩
 
 end Euler.E164
