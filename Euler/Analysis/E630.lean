@@ -37,17 +37,23 @@ integrates `xⁿ⁺ᵖ` three times with respect to `p`. The integral from `0` t
 `weighted_two`), and Examples V–XI as printed (`example_five` … `example_eleven`), the last with the
 factor `2` its print loses. For Example XII, the value with `− ¾pp`, for real `n, p ≥ 0`
 (`example_twelve`); the printed one is false for every `p > 0` (`printed_false`). Problem I,
-Examples I–IV, for every real `n + p` (`problem_one_examples`). Problem II for every `ν` and
-`n + p > 0` (`integral_pow_log`, `problem_two_examples`), and Examples V–VIII through the weight
-`(1 − x)ᵏ` (`weighted_log`, `problem_two_iterated`). Problem III, Examples I–VI, as limits at
-`x → 1` (`R_tendsto`, `problem_three_examples`, `problem_three_one`, `problem_three_five`,
+Examples I–IV, for every real `n + p` (`problem_one_examples`). The Corollarium for every `μ` and
+`ν`: at `x = 1`, `∂^μ (x^(n + p) (lx)^ν)/∂x^μ = ∂^ν M/∂p^ν` with
+`M = (n + p)(n + p − 1)⋯(n + p − μ + 1)` (`corollarium`). The Scholion with `V = xᵖX`, for every
+`μ`, `ν` and every `X` of class `C^μ` near `1`: `M = Σ C(μ, i) p(p − 1)⋯(p − i + 1) A⁽μ⁻ⁱ⁾`
+(`scholion`), the value `0` when `ν > μ` (`scholion_vanish`), and the six values of p. 27
+(`scholion_values`). Euler's « always `0` except for `ν = 1` » for the first derivative supposes
+`ν ≥ 1`; for `ν = 0` the value is `pA + A'`. Problem II for every `ν` and `n + p > 0`
+(`integral_pow_log`, `problem_two_examples`), and Examples V–VIII through the weight `(1 − x)ᵏ`
+(`weighted_log`, `problem_two_iterated`). Problem III, Examples I–VI, as limits at `x → 1`
+(`R_tendsto`, `problem_three_examples`, `problem_three_one`, `problem_three_five`,
 `problem_three_six`). Example I of Problem II prints `(n + p − 1)²` for `(n + p + 1)²`, Example VIII
 `(n + p + 2)` for `(n + p + 3)` in its last term, and Example VI of Problem III lacks the factor `2`
 of its last term.
 
-**Limits.** Problem I is proved for `ν ≤ 2` and the first two derivatives, not its Corollarium for
-every `μ` and `ν`, nor the Scholion with `V = xᵖX`. Problem II needs `n + p > 0`. The integrals of
-pp. 49–54 are not treated.
+**Limits.** Of Problem I, the Solutio for an arbitrary `V(x, p)` (the exchange of the
+differentiations in `x` and `p`) is proved only through the cases `V = x^(n + p)` and `V = xᵖX`.
+Problem II needs `n + p > 0`. The integrals of pp. 49–54 are not treated.
 -/
 
 namespace Euler.E630
@@ -785,5 +791,204 @@ theorem problem_three_six (n p : ℝ) (ν : ℕ) :
     push_cast
     field_simp
     ring
+
+/-! ### Problem I, Corollarium and Scholion: every `μ` and `ν` -/
+
+/-- The operator `Q ↦ aQ + Q'`: `d/dx (xᵃ Q(lx)) = xᵃ⁻¹ (aQ + Q')(lx)`. -/
+noncomputable def stepOp (a : ℝ) : Polynomial ℝ →ₗ[ℝ] Polynomial ℝ :=
+  a • LinearMap.id + Polynomial.derivative
+
+/-- The operator taking `Q` to the polynomial of the `μ`-th derivative of `xᵃ Q(lx)`. -/
+noncomputable def chainOp : ℕ → ℝ → Polynomial ℝ →ₗ[ℝ] Polynomial ℝ
+  | 0, _ => LinearMap.id
+  | μ + 1, a => (chainOp μ (a - 1)).comp (stepOp a)
+
+theorem hasDerivAt_rpow_mul_eval (a : ℝ) (Q : Polynomial ℝ) {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun x ↦ x ^ a * Q.eval (log x))
+      (x ^ (a - 1) * (stepOp a Q).eval (log x)) x := by
+  refine ((hasDerivAt_rpow_const (p := a) (Or.inl hx.ne')).mul
+    ((Q.hasDerivAt (log x)).comp x (hasDerivAt_log hx.ne'))).congr_deriv ?_
+  simp only [stepOp, LinearMap.add_apply, LinearMap.smul_apply, LinearMap.id_apply,
+    Polynomial.eval_add, Polynomial.eval_smul, smul_eq_mul, Function.comp_apply]
+  rw [rpow_sub_one hx.ne']
+  field_simp
+
+theorem iteratedDeriv_rpow_mul_eval (μ : ℕ) : ∀ (a : ℝ) (Q : Polynomial ℝ),
+    iteratedDeriv μ (fun x ↦ x ^ a * Q.eval (log x)) 1 = (chainOp μ a Q).eval 0 := by
+  induction μ with
+  | zero => intro a Q; simp [chainOp]
+  | succ μ ih =>
+    intro a Q
+    have h : deriv (fun x ↦ x ^ a * Q.eval (log x)) =ᶠ[nhds 1]
+        fun x ↦ x ^ (a - 1) * (stepOp a Q).eval (log x) :=
+      (eventually_gt_nhds one_pos).mono fun x hx ↦ (hasDerivAt_rpow_mul_eval a Q hx).deriv
+    rw [iteratedDeriv_succ', h.iteratedDeriv_eq μ, ih]
+    rfl
+
+theorem iterate_derivative_X_mul (q : Polynomial ℝ) (ν : ℕ) :
+    Polynomial.derivative^[ν + 1] (Polynomial.X * q) =
+      Polynomial.C ((ν : ℝ) + 1) * Polynomial.derivative^[ν] q +
+        Polynomial.X * Polynomial.derivative^[ν + 1] q := by
+  induction ν generalizing q with
+  | zero => simp [Polynomial.derivative_mul]
+  | succ ν ih =>
+    rw [Function.iterate_succ_apply, Polynomial.derivative_mul, Polynomial.derivative_X,
+      one_mul, iterate_map_add, ih, ← Function.iterate_succ_apply,
+      ← Function.iterate_succ_apply]
+    simp only [Nat.succ_eq_add_one, Nat.cast_add, Nat.cast_one, Polynomial.C_add,
+      Polynomial.C_1]
+    ring
+
+theorem iterate_derivative_comp_X_add_C (p : Polynomial ℝ) (c : ℝ) (k : ℕ) :
+    Polynomial.derivative^[k] (p.comp (Polynomial.X + Polynomial.C c)) =
+      (Polynomial.derivative^[k] p).comp (Polynomial.X + Polynomial.C c) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', ih, Polynomial.derivative_comp,
+      Function.iterate_succ_apply']
+    simp
+
+theorem chainOp_X_pow (μ : ℕ) : ∀ (s : ℝ) (ν : ℕ),
+    (chainOp μ s (Polynomial.X ^ ν)).eval 0 =
+      (Polynomial.derivative^[ν] (descPochhammer ℝ μ)).eval s := by
+  induction μ with
+  | zero =>
+    intro s ν
+    rcases ν with _ | ν
+    · simp [chainOp]
+    · simp [chainOp, Function.iterate_succ_apply]
+  | succ μ ih =>
+    intro s ν
+    have e : chainOp (μ + 1) s (Polynomial.X ^ ν) =
+        chainOp μ (s - 1) (s • Polynomial.X ^ ν + Polynomial.derivative (Polynomial.X ^ ν)) :=
+      rfl
+    rw [e, Polynomial.derivative_X_pow, ← Polynomial.smul_eq_C_mul, map_add, map_smul, map_smul,
+      Polynomial.eval_add, Polynomial.eval_smul, Polynomial.eval_smul, ih, ih,
+      descPochhammer_succ_left]
+    rcases ν with _ | ν
+    · simp [Polynomial.eval_comp]
+    · have hX : (Polynomial.X - 1 : Polynomial ℝ) = Polynomial.X + Polynomial.C (-1) := by
+        simp [sub_eq_add_neg]
+      rw [iterate_derivative_X_mul, hX,
+        iterate_derivative_comp_X_add_C, iterate_derivative_comp_X_add_C]
+      simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+        Polynomial.eval_X, Polynomial.eval_comp, smul_eq_mul, Nat.add_sub_cancel]
+      push_cast
+      ring_nf
+
+theorem iteratedDeriv_eval (P : Polynomial ℝ) (ν : ℕ) :
+    iteratedDeriv ν (fun p ↦ P.eval p) = fun p ↦ (Polynomial.derivative^[ν] P).eval p := by
+  induction ν with
+  | zero => simp
+  | succ ν ih =>
+    rw [iteratedDeriv_succ, ih, Function.iterate_succ_apply']
+    ext p
+    exact Polynomial.deriv _
+
+/-- At `x = 1`, the `μ`-th derivative of `xˢ (lx)^ν` is the `ν`-th derivative of the falling
+factorial `s(s − 1)⋯(s − μ + 1)`, as polynomials. -/
+theorem iteratedDeriv_rpow_log (s : ℝ) (μ ν : ℕ) :
+    iteratedDeriv μ (fun x ↦ x ^ s * log x ^ ν) 1 =
+      (Polynomial.derivative^[ν] (descPochhammer ℝ μ)).eval s := by
+  have h1 := iteratedDeriv_rpow_mul_eval μ s (Polynomial.X ^ ν)
+  simp only [Polynomial.eval_pow, Polynomial.eval_X] at h1
+  rw [h1, chainOp_X_pow]
+
+/-- **Problem I, Corollarium, p. 25**: for all `μ` and `ν`, at `x = 1`,
+`∂^μ (x^(n + p) (lx)^ν)/∂x^μ = ∂^ν M/∂p^ν` with `M = (n + p)(n + p − 1)⋯(n + p − μ + 1)`. -/
+@[euler "E630, 25"]
+theorem corollarium (n p : ℝ) (μ ν : ℕ) :
+    iteratedDeriv μ (fun x ↦ x ^ (n + p) * log x ^ ν) 1 =
+      iteratedDeriv ν (fun p ↦ ∏ j ∈ Finset.range μ, (n + p - j)) p := by
+  have h2 : (fun p ↦ ∏ j ∈ Finset.range μ, (n + p - j)) =
+      fun p ↦ ((descPochhammer ℝ μ).comp (Polynomial.X + Polynomial.C n)).eval p := by
+    ext p
+    simp [Polynomial.eval_comp, descPochhammer_eval_eq_prod_range, add_comm]
+  rw [iteratedDeriv_rpow_log, h2, iteratedDeriv_eval, iterate_derivative_comp_X_add_C]
+  simp [Polynomial.eval_comp, add_comm]
+
+/-- The Scholion through Leibniz's rule: the `μ`-th derivative of `xᵖ X (lx)^ν` at `x = 1`. -/
+theorem scholion_sum (p : ℝ) (μ ν : ℕ) {X : ℝ → ℝ} (hX : ContDiffAt ℝ μ X 1) :
+    iteratedDeriv μ (fun x ↦ x ^ p * X x * log x ^ ν) 1 =
+      ∑ i ∈ Finset.range (μ + 1), (μ.choose i : ℝ) *
+        (Polynomial.derivative^[ν] (descPochhammer ℝ i)).eval p * iteratedDeriv (μ - i) X 1 := by
+  have e : (fun x ↦ x ^ p * X x * log x ^ ν) = (fun x ↦ x ^ p * log x ^ ν) * X := by
+    ext x
+    simp only [Pi.mul_apply]
+    ring
+  have hf : ContDiffAt ℝ μ (fun x ↦ x ^ p * log x ^ ν) 1 :=
+    (contDiffAt_id.rpow_const_of_ne one_ne_zero).mul ((contDiffAt_log.2 one_ne_zero).pow ν)
+  rw [e, iteratedDeriv_mul hf hX]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [iteratedDeriv_rpow_log]
+
+/-- **Problem I, Scholion, pp. 25–27**: for `V = xᵖX`, with `A⁽ᵏ⁾` the `k`-th derivative of `X`
+at `x = 1`, `∂^μ (xᵖ X (lx)^ν)/∂x^μ = ∂^ν M/∂p^ν` at `x = 1`, where
+`M = Σ C(μ, i) p(p − 1)⋯(p − i + 1) A⁽ᵏ⁾` with `k = μ − i`
+(`pA + A'`, `p(p − 1)A + 2pA' + A''`, …). -/
+@[euler "E630, 25–27"]
+theorem scholion (p : ℝ) (μ ν : ℕ) {X : ℝ → ℝ} (hX : ContDiffAt ℝ μ X 1) :
+    iteratedDeriv μ (fun x ↦ x ^ p * X x * log x ^ ν) 1 =
+      iteratedDeriv ν (fun p : ℝ ↦ ∑ i ∈ Finset.range (μ + 1),
+        (μ.choose i : ℝ) * (∏ j ∈ Finset.range i, (p - j)) * iteratedDeriv (μ - i) X 1) p := by
+  have h : (fun p : ℝ ↦ ∑ i ∈ Finset.range (μ + 1),
+      (μ.choose i : ℝ) * (∏ j ∈ Finset.range i, (p - j)) * iteratedDeriv (μ - i) X 1) =
+      fun p ↦ (∑ i ∈ Finset.range (μ + 1), Polynomial.C ((μ.choose i : ℝ) *
+        iteratedDeriv (μ - i) X 1) * descPochhammer ℝ i).eval p := by
+    ext p
+    rw [Polynomial.eval_finsetSum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [Polynomial.eval_mul, Polynomial.eval_C, descPochhammer_eval_eq_prod_range]
+    ring
+  rw [scholion_sum p μ ν hX, h, iteratedDeriv_eval, Polynomial.iterate_derivative_sum]
+  dsimp only
+  rw [Polynomial.eval_finsetSum]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Polynomial.iterate_derivative_C_mul, Polynomial.eval_mul, Polynomial.eval_C]
+  ring
+
+/-- **Problem I, Scholion, p. 26**: the `μ`-th derivative of `xᵖ X (lx)^ν` vanishes at `x = 1`
+when `ν > μ` (Euler says so for `μ = 1, 2, 3`). -/
+@[euler "E630, 26"]
+theorem scholion_vanish (p : ℝ) {μ ν : ℕ} (h : μ < ν) {X : ℝ → ℝ} (hX : ContDiffAt ℝ μ X 1) :
+    iteratedDeriv μ (fun x ↦ x ^ p * X x * log x ^ ν) 1 = 0 := by
+  rw [scholion_sum p μ ν hX]
+  refine Finset.sum_eq_zero fun i hi ↦ ?_
+  rw [Polynomial.iterate_derivative_eq_zero (by
+    rw [descPochhammer_natDegree]
+    have := Finset.mem_range.1 hi
+    omega)]
+  simp
+
+/-- **Problem I, Scholion, pp. 26–27**: the values Euler lists at `x = 1`, with `A = X(1)`,
+`A' = X'(1)`, `A'' = X''(1)`: `d(xᵖX lx)/dx = A`; `dd(xᵖX lx)/dx² = (2p − 1)A + 2A'` and
+`dd(xᵖX (lx)²)/dx² = 2A`; `d³(xᵖX lx)/dx³ = (3pp − 6p + 2)A + 3(2p − 1)A' + 3A''`,
+`d³(xᵖX (lx)²)/dx³ = (6p − 6)A + 6A'` and `d³(xᵖX (lx)³)/dx³ = 6A`. -/
+@[euler "E630, 26–27"]
+theorem scholion_values (p : ℝ) {X : ℝ → ℝ} (hX : ContDiffAt ℝ 3 X 1) :
+    deriv (fun x ↦ x ^ p * X x * log x) 1 = X 1 ∧
+    iteratedDeriv 2 (fun x ↦ x ^ p * X x * log x) 1 = (2 * p - 1) * X 1 + 2 * deriv X 1 ∧
+    iteratedDeriv 2 (fun x ↦ x ^ p * X x * log x ^ 2) 1 = 2 * X 1 ∧
+    iteratedDeriv 3 (fun x ↦ x ^ p * X x * log x) 1 =
+      (3 * p ^ 2 - 6 * p + 2) * X 1 + 3 * (2 * p - 1) * deriv X 1 + 3 * iteratedDeriv 2 X 1 ∧
+    iteratedDeriv 3 (fun x ↦ x ^ p * X x * log x ^ 2) 1 = (6 * p - 6) * X 1 + 6 * deriv X 1 ∧
+    iteratedDeriv 3 (fun x ↦ x ^ p * X x * log x ^ 3) 1 = 6 * X 1 := by
+  have h1 := scholion_sum p 1 1 (hX.of_le (by norm_num))
+  have h2 := scholion_sum p 2 1 (hX.of_le (by norm_num))
+  have h3 := scholion_sum p 2 2 (hX.of_le (by norm_num))
+  have h4 := scholion_sum p 3 1 hX
+  have h5 := scholion_sum p 3 2 hX
+  have h6 := scholion_sum p 3 3 hX
+  simp only [pow_one] at h1 h2 h4
+  simp [Finset.sum_range_succ, descPochhammer_succ_right, Polynomial.derivative_mul]
+    at h1 h2 h3 h4 h5 h6
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact h1
+  · rw [h2]; ring
+  · rw [h3]; ring
+  · rw [h4]; ring
+  · rw [h5]; ring
+  · rw [h6]; ring
 
 end Euler.E630
