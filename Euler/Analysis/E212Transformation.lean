@@ -20,7 +20,8 @@ serierum », Petersburg, 1755, part II, chapter I, « De transformatione serieru
 `S = ax + bx² + cx³ + …` becomes `x/(1 − x)·a + x²/(1 − x)²·Δa + x³/(1 − x)³·ΔΔa + …` (§ 3), which
 breaks off when the differences do (§ 4). For `a − b + c − d + …` this gives
 `S = ½a − ¼Δa + ⅛ΔΔa − …` (§ 8), whether the series diverges, the sum being then the value of the
-expression from which the series arises (§ 9), or converges slowly (§ 11).
+expression from which the series arises (§ 9), diverges more, when the new series is transformed
+again (§ 10), or converges slowly (§ 11).
 
 **What this file proves.**
 
@@ -31,13 +32,22 @@ expression from which the series arises (§ 9), or converges slowly (§ 11).
   too, and to the same sum.
 * The two first examples of § 11 are right: for the logarithm of `2` (`example_log_two`) and for the
   quarter of the circle (`example_circle`).
+* The series which diverge more, of § 10. For `1 − 2 + 4 − 8 + …` the new series has the sum `⅓`
+  of `1/(1 + 2)` (`section_10_geometric`). For `1 − 2 + 5 − 12 + 29 − …` the differences begin
+  with `1, 1, 2, 2, 4, 4, …` (`pell_diff`) and the new series has the sum `½` of
+  `1/(1 + 2 − 1)` (`section_10_recurrent`). For `1 − 2 + 6 − 24 + …` the numerators of the new
+  series (`factorial_diff`) and of the two series transformed after it (`section_10_fractions`)
+  are right, with `2⁹` for the printed `29`; but their sum is `0,40082055`, not the printed
+  `0,40082038` (`section_10_sum`).
 
 **The way.** The first terms of the new series, `m` in number, make the mean of the first sums of
 the old one, taken with the binomial coefficients of the power `m` (`mean`).
 
 **Known.** The rule is called Euler's transformation, and `section_8` is a classical theorem.
 
-**Limits.** The series which diverge more, of § 10, are not treated here.
+**Limits.** In § 10, III the value `0,4036524077` that Euler found « aliunde » is not treated:
+its seventh figure is wrong, as the transcription notes. For the first two examples the sum of
+the new series is compared only with the value of the fraction, not with a limit.
 -/
 
 open Finset Filter Topology
@@ -321,5 +331,140 @@ theorem example_circle :
   rw [e]
   field_simp
   linear_combination e2
+
+/-! ### Series which diverge more (§ 10) -/
+
+/-- The term of the new series, without its sign: `Δᵐa/2ᵐ⁺¹`, the differences taken at the
+first term. -/
+noncomputable def newTerm (a : ℕ → ℝ) (m : ℕ) : ℝ := (fwdDiff 1)^[m] a 0 / 2 ^ (m + 1)
+
+/-- **§ 10, I**: for `1 − 2 + 4 − 8 + …` every difference begins with `1`. -/
+theorem geometric_diff (m : ℕ) : (fwdDiff 1)^[m] (fun k : ℕ ↦ (2 : ℝ) ^ k) = fun k ↦ 2 ^ k := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    rw [Function.iterate_succ_apply', ih]
+    ext k
+    simp only [fwdDiff, pow_succ]
+    ring
+
+/-- **§ 10, I** (p. 291): the new series `½ − ¼ + ⅛ − …` has the sum `⅓`, the value of
+`1/(1 + 2)`, from which `1 − 2 + 4 − …` arises. -/
+@[euler "E212, 291"]
+theorem section_10_geometric :
+    HasSum (fun m ↦ (-1) ^ m * newTerm (fun k ↦ 2 ^ k) m) (1 / (1 + 2)) := by
+  have h := (hasSum_geometric_of_abs_lt_one (r := -1 / 2) (by norm_num [abs_of_pos])).mul_left
+    (1 / 2)
+  convert h using 1
+  · ext m
+    simp only [newTerm, geometric_diff, pow_zero]
+    rw [div_pow, pow_succ]
+    field_simp
+  · norm_num
+
+/-- The recurrent series of § 10, II: `1, 2, 5, 12, 29, 70, 169, …`. -/
+def pell : ℕ → ℝ
+  | 0 => 1
+  | 1 => 2
+  | k + 2 => 2 * pell (k + 1) + pell k
+
+/-- For a series with the scale of relation `2, 1` the second differences are twice the terms. -/
+theorem fwdDiff_fwdDiff {a : ℕ → ℝ} (h : ∀ k, a (k + 2) = 2 * a (k + 1) + a k) :
+    fwdDiff 1 (fwdDiff 1 a) = 2 • a := by
+  ext k
+  simp only [fwdDiff, Pi.smul_apply]
+  rw [show k + 1 + 1 = k + 2 by ring, h]
+  ring
+
+/-- Differences keep the scale of relation. -/
+theorem fwdDiff_rec {a : ℕ → ℝ} (h : ∀ k, a (k + 2) = 2 * a (k + 1) + a k) (k : ℕ) :
+    fwdDiff 1 a (k + 2) = 2 * fwdDiff 1 a (k + 1) + fwdDiff 1 a k := by
+  simp only [fwdDiff]
+  rw [show k + 2 + 1 = k + 1 + 2 by ring, h (k + 1), h k]
+  ring
+
+theorem pell_rec (k : ℕ) : pell (k + 2) = 2 * pell (k + 1) + pell k := rfl
+
+/-- **§ 10, II**: the first terms of the differences are `1, 1, 2, 2, 4, 4, 8, 8, …`. -/
+@[euler "E212, 291"]
+theorem pell_diff (j : ℕ) :
+    (fwdDiff 1)^[2 * j] pell 0 = 2 ^ j ∧ (fwdDiff 1)^[2 * j + 1] pell 0 = 2 ^ j := by
+  have key (a : ℕ → ℝ) (h : ∀ k, a (k + 2) = 2 * a (k + 1) + a k) (j : ℕ) :
+      (fwdDiff 1)^[2 * j] a = 2 ^ j • a := by
+    induction j with
+    | zero => simp
+    | succ j ih =>
+      rw [show 2 * (j + 1) = 2 + 2 * j by ring, Function.iterate_add_apply, ih]
+      simp only [Function.iterate_succ, Function.iterate_zero, Function.comp_apply, id]
+      rw [fwdDiff_const_smul, fwdDiff_const_smul, fwdDiff_fwdDiff h, smul_smul, pow_succ]
+  constructor
+  · rw [key pell pell_rec]; simp [pell]
+  · rw [Function.iterate_succ_apply, fwdDiff_rec pell_rec |> fun h ↦ key _ h j]
+    simp [fwdDiff, pell]; norm_num
+
+/-- **§ 10, II** (pp. 291–292): the new series `½ − ¼ + 2/8 − 2/16 + 4/32 − …` has the sum `½`,
+the value of `1/(1 + 2 − 1)`, from which `1 − 2 + 5 − 12 + …` arises. -/
+@[euler "E212, 292"]
+theorem section_10_recurrent :
+    HasSum (fun m ↦ (-1) ^ m * newTerm pell m) (1 / (1 + 2 - 1)) := by
+  have he : HasSum (fun j ↦ (-1) ^ (2 * j) * newTerm pell (2 * j)) 1 := by
+    have h := (hasSum_geometric_of_abs_lt_one (r := 1 / 2) (by norm_num [abs_of_pos])).mul_left
+      (1 / 2)
+    refine (h.congr_fun fun j ↦ ?_).trans_eq (by norm_num)
+    rw [newTerm, (pell_diff j).1, Even.neg_one_pow ⟨j, two_mul j⟩, pow_succ, two_mul, pow_add,
+      div_pow]
+    field_simp
+    rw [one_pow]
+  have ho : HasSum (fun j ↦ (-1) ^ (2 * j + 1) * newTerm pell (2 * j + 1)) (-(1 / 2)) := by
+    have h := (hasSum_geometric_of_abs_lt_one (r := 1 / 2) (by norm_num [abs_of_pos])).mul_left
+      (-(1 / 4))
+    refine (h.congr_fun fun j ↦ ?_).trans_eq (by norm_num)
+    rw [newTerm, (pell_diff j).2, Odd.neg_one_pow ⟨j, rfl⟩,
+      show 2 * j + 1 + 1 = j + j + 2 by ring, pow_add, pow_add, div_pow]
+    field_simp
+    norm_num
+  exact (he.even_add_odd ho).trans_eq (by norm_num)
+
+/-- **§ 10, III** (p. 292): for `1 − 2 + 6 − 24 + 120 − …` the first terms of the differences are
+`1, 1, 3, 11, 53, 309, 2119, 16687, 148329, 1468457, 16019531, 190899411`, the numerators of the
+new series. -/
+@[euler "E212, 292"]
+theorem factorial_diff : (List.range 12).map (fun m ↦ ∑ k ∈ range (m + 1),
+      (-1 : ℤ) ^ (m - k) * m.choose k * (k + 1).factorial) =
+    [1, 1, 3, 11, 53, 309, 2119, 16687, 148329, 1468457, 16019531, 190899411] := by
+  decide +kernel
+
+/-- The same transformation on rational terms: `Δᵐb/2ᵐ⁺¹` as a sum. -/
+def newQ (b : ℕ → ℚ) (m : ℕ) : ℚ :=
+  (∑ k ∈ range (m + 1), (-1 : ℚ) ^ (m - k) * m.choose k * b k) / 2 ^ (m + 1)
+
+/-- The terms of the series for `A`, `3/8 − 11/16 + 53/32 − …`. -/
+def termsA (m : ℕ) : ℚ :=
+  newQ (fun k ↦ ((k + 1).factorial : ℚ)) (m + 2)
+
+/-- The terms of the series for `B`, `21/2⁸ − 99/2¹⁰ + …`. -/
+def termsB (m : ℕ) : ℚ := newQ termsA (m + 2)
+
+/-- **§ 10, III** (pp. 292–293): the series for `A` and `B` and their transforms, as printed
+(with `2⁹` for the `29` of the page), and the sums of their first terms. -/
+@[euler "E212, 293"]
+theorem section_10_fractions :
+    (List.range 10).map (newQ termsA) = [3 / 2 ^ 4, 5 / 2 ^ 6, 21 / 2 ^ 8, 99 / 2 ^ 10,
+      615 / 2 ^ 12, 4401 / 2 ^ 14, 36585 / 2 ^ 16, 342207 / 2 ^ 18, 3565323 / 2 ^ 20,
+      40866525 / 2 ^ 22] ∧
+    (List.range 8).map (newQ termsB) = [21 / 2 ^ 9, 15 / 2 ^ 12, 159 / 2 ^ 15, 429 / 2 ^ 18,
+      5241 / 2 ^ 21, 26283 / 2 ^ 24, 338835 / 2 ^ 27, 2771097 / 2 ^ 30] ∧
+    (1 / 2 - 1 / 4 : ℚ) = 1 / 4 ∧ (3 / 2 ^ 4 - 5 / 2 ^ 6 : ℚ) = 7 / 2 ^ 6 ∧
+    (21 / 2 ^ 9 - 15 / 2 ^ 12 : ℚ) = 153 / 2 ^ 12 ∧
+    (159 / 2 ^ 15 - 429 / 2 ^ 18 : ℚ) = 843 / 2 ^ 18 := by
+  refine ⟨by decide +kernel, by decide +kernel, by norm_num, by norm_num, by norm_num, by norm_num⟩
+
+/-- **§ 10, III** (p. 293): the fractions of the text give `0,40082055`, not the printed
+`0,40082038`. -/
+@[euler "E212, 293"]
+theorem section_10_sum :
+    let s : ℚ := 1 / 4 + 7 / 2 ^ 6 + 153 / 2 ^ 12 + 843 / 2 ^ 18 + 15645 / 2 ^ 24 - 60417 / 2 ^ 30
+    |s - 0.40082055| < 1 / 10 ^ 8 ∧ 1 / 10 ^ 7 < s - 0.40082038 := by
+  norm_num [abs_lt]
 
 end Euler.E212
