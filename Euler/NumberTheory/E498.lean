@@ -39,11 +39,11 @@ the numbers `3p`, `p` a prime, by a search that is not part of the proofs.
 
 For `4xx + yy` it is right again, `8 = 4·1 + 4` alone excepted (`put_right_four`), since `4xx + yy`
 is `xx + yy` with an even `x`. For `n = 5, 6, 7, 8, 10, 11, 12` it fails at `30`, `15`, `8`, `12`,
-`35`, `12` and `21` (`fails_small`). For `n = 9` a search up to `3000`, not part of the proofs,
-finds only `18 = 9·1 + 9`.
+`35`, `12` and `21` (`fails_small`). For `9xx + yy` it is right again, `18 = 9·1 + 9` alone excepted
+(`put_right_nine`), since one of `u`, `v` in `uu + vv` is then divisible by `3`.
 
-**Limits.** The formulas `nxx + yy` with `n = 9` and `n > 12` are not treated in this second sense,
-nor is the statement for `3xx + yy` with the numbers `3p` allowed.
+**Limits.** The formulas `nxx + yy` with `n > 12` are not treated in this second sense, nor is the
+statement for `3xx + yy` with the numbers `3p` allowed.
 -/
 
 namespace Euler.E498
@@ -441,6 +441,56 @@ theorem put_right_four {N a b : ℕ} (hN : 1 < N) (hab : a.Coprime b) (h : 4 * a
     · rfl
     · exact absurd (le_antisymm hl hxy) hne
   · refine ⟨(b, 2 * a), ⟨hl, by rw [← h]; ring⟩, fun ⟨x, y⟩ ⟨hxy, e⟩ ↦ ?_⟩
+    rcases key x y e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact absurd (le_antisymm hxy hl) hne
+    · rfl
+
+theorem three_dvd_of_sq_add_sq {u v : ℕ} (h : (u ^ 2 + v ^ 2) % 3 = 1) : 3 ∣ u ∨ 3 ∣ v := by
+  rw [Nat.add_mod, Nat.pow_mod, Nat.pow_mod v] at h
+  have hu := Nat.mod_lt u (by norm_num : 3 > 0)
+  have hv := Nat.mod_lt v (by norm_num : 3 > 0)
+  rw [Nat.dvd_iff_mod_eq_zero, Nat.dvd_iff_mod_eq_zero]
+  interval_cases u % 3 <;> interval_cases v % 3 <;> simp_all
+
+/-- **p. 337**, put right for `9xx + yy`: the statement holds again, `18 = 9·1 + 9` alone
+excepted. Every way of writing `N` as `uu + vv` has `u` or `v` divisible by `3`. -/
+@[euler "E498, 337"]
+theorem put_right_nine {N a b : ℕ} (hN : 1 < N) (hab : a.Coprime b) (h : 9 * a ^ 2 + b ^ 2 = N)
+    (hu : ∃! q : ℕ × ℕ, 9 * q.1 ^ 2 + q.2 ^ 2 = N) (h18 : N ≠ 18) :
+    N.Prime ∨ ∃ p : ℕ, p.Prime ∧ N = 2 * p := by
+  by_cases h3 : 3 ∣ b
+  · exfalso
+    obtain ⟨c, rfl⟩ := h3
+    have hc := hu.unique (y₁ := (a, 3 * c)) (y₂ := (c, 3 * a)) h (by rw [← h]; ring)
+    simp only [Prod.mk.injEq] at hc
+    obtain ⟨rfl, -⟩ := hc
+    have : a = 1 := by simpa [Nat.Coprime] using hab
+    subst this
+    exact h18 (by rw [← h]; norm_num)
+  have hc : (3 * a).Coprime b :=
+    Nat.Coprime.mul_left ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3) hab
+  refine put_right hN hc (by rw [← h]; ring) ?_
+  have hN3 : N % 3 = 1 := by
+    rw [← h, Nat.add_mod, Nat.pow_mod]
+    have := Nat.mod_lt b (by norm_num : 3 > 0)
+    have : b % 3 ≠ 0 := fun e ↦ h3 (Nat.dvd_of_mod_eq_zero e)
+    interval_cases hb : b % 3 <;> simp_all <;> omega
+  have key : ∀ x y : ℕ, x ^ 2 + y ^ 2 = N → (x = 3 * a ∧ y = b) ∨ (x = b ∧ y = 3 * a) := by
+    intro x y hxy
+    rcases three_dvd_of_sq_add_sq (hxy ▸ hN3) with ⟨x', rfl⟩ | ⟨y', rfl⟩
+    · have := hu.unique (y₁ := (x', y)) (y₂ := (a, b)) (by rw [← hxy]; ring) h
+      simp only [Prod.mk.injEq] at this
+      exact .inl ⟨by omega, this.2⟩
+    · have := hu.unique (y₁ := (y', x)) (y₂ := (a, b)) (by rw [← hxy]; ring) h
+      simp only [Prod.mk.injEq] at this
+      exact .inr ⟨this.2, by omega⟩
+  have hne : 3 * a ≠ b := fun e ↦ h3 ⟨a, e.symm⟩
+  rcases le_total (3 * a) b with hl | hl
+  · refine ⟨(3 * a, b), ⟨hl, by rw [← h]; ring⟩, fun ⟨x, y⟩ ⟨hxy, e⟩ ↦ ?_⟩
+    rcases key x y e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rfl
+    · exact absurd (le_antisymm hl hxy) hne
+  · refine ⟨(b, 3 * a), ⟨hl, by rw [← h]; ring⟩, fun ⟨x, y⟩ ⟨hxy, e⟩ ↦ ?_⟩
     rcases key x y e with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact absurd (le_antisymm hxy hl) hne
     · rfl
