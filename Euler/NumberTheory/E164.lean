@@ -24,14 +24,18 @@ p. 220) call it a « theorema numericum profundissimae indaginis ».
 `4abc − b − c = yy`, then `(4ab − 1)(4ac − 1) = 4ayy + 1`, so that `−a` is the residue of a square
 modulo `M = 4ab − 1`; but the Jacobi symbol of `−a` modulo `M` is `−1` (`jacobi_neg`).
 
-**Theorems 1–27 (pp. 151–158).** For `q = 1, 2, 3, 5, 7, 11, 13, 17, 19` and `a`, `b` prime to
-each other, the prime divisors of `aa + qbb` other than `2` and `q` lie in the forms `4qm + α` of
-Euler's tables, and no divisor at all lies in the forms he excludes (`theorems_1_3` …
-`theorems_25_27`). Both follow from one rule: an odd divisor `d` prime to `q` has `J(−q | d) = 1`
-(`jacobi_divisor`), and `J(−q | d)` depends only on `d` modulo `4q` (`rule`). Each table is
-exactly the list of the odd residues `r` prime to `q` with `J(−q | r) = 1`. Theorem 27 is also
-checked with the modulus `38` that the print gives (`theorem_27`). Theorem 2, that every prime
-`4m + 1` is a sum of two squares, is Mathlib's (`theorem_2`).
+**Theorems 1–27 (pp. 151–158).** For `q = 1, 2, 3, 5, 7, 11, 13, 17, 19` and `a`, `b` prime to each
+other, the prime divisors of `aa + qbb` other than `2` and `q` lie in the forms `4qm + α` of Euler's
+tables, and no divisor at all lies in the forms he excludes (`theorems_1_3` … `theorems_25_27`).
+Both follow from one rule: an odd divisor `d` prime to `q` has `J(−q | d) = 1` (`jacobi_divisor`),
+and `J(−q | d)` depends only on `d` modulo `4q` (`rule`). Each table is exactly the list of the odd
+residues `r` prime to `q` with `J(−q | r) = 1`. Theorem 27 is also checked with the modulus `38`
+that the print gives (`theorem_27`). Theorem 2, that every prime `4m + 1` is a sum of two squares,
+is Mathlib's (`theorem_2`). Theorems 5, 8, 11 and 14, that the primes of the forms listed are
+`aa + 2bb`, `aa + 3bb`, `aa + 5bb` or its double, `aa + 7bb`, are proved from Thue's lemma (`thue`):
+some multiple `jp` with `0 < j ≤ N` is `xx + Nyy` (`form_multiple`), and the cases `j > 1` are
+removed or reduced to `j = 1` (or `j = 2` for Theorem 11) modulo small numbers (`theorem_5`,
+`theorem_8`, `theorem_11`, `theorem_14`).
 
 **Theorems 28–59 (pp. 159–174).** The same rule, for `N` different from zero (`rule_prime`), gives
 the prime divisors of `aa + Nbb` for `N = 6, 10, 14, 15, 21, 35, 30` (`theorem_28` … `theorem_40`)
@@ -43,10 +47,10 @@ leaves doubtful included; the misprinted moduli `66`, `34` and `201` are read as
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The converse theorems (5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, and the second halves
-of 42–46: which primes are, or have a multiple that is, of a given form), and the forms `paa + qbb`
-other than `aa + Nbb`, are not proved. The proof rests on the law of quadratic reciprocity, first
-proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The converse theorems 17, 20, 23, 26, 29, 32, 35 and the second halves of 42–46 (which
+primes are, or have a multiple that is, of a given form), and the forms `paa + qbb` other than
+`aa + Nbb`, are not proved. The proof rests on the law of quadratic reciprocity, first proved by
+Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -583,5 +587,292 @@ theorem theorem_59 {a b : ℤ} (hab : IsCoprime a b) (p : ℕ) (hp : p.Prime)
         121, 131, 137, 151, 157, 169, 187, 197, 209, 211, 223, 233, 251, 263, 269, 283, 289, 299,
         307, 311, 313, 317, 319, 323, 331, 341, 347, 361, 367, 379, 397, 407, 419] :=
   rule_prime (by norm_num) (by admits) hab p hp hd
+
+/-! ### The converse theorems 5, 8, 11 and 14 -/
+
+/-- Thue's lemma: some `x − sy` with `xx < p` and `yy < p`, not both zero, is divisible by `p`. -/
+theorem thue {p : ℕ} (hp : p.Prime) (s : ℤ) :
+    ∃ x y : ℤ, (x ≠ 0 ∨ y ≠ 0) ∧ x ^ 2 < p ∧ y ^ 2 < p ∧ (p : ℤ) ∣ x - s * y := by
+  have := Fact.mk hp
+  have hk1 : p < (Nat.sqrt p + 1) ^ 2 := Nat.lt_succ_sqrt' p
+  have hk0 := Nat.sqrt_le' p
+  generalize Nat.sqrt p = k at hk1 hk0
+  have hk2 : k ^ 2 < p := by
+    rcases hk0.lt_or_eq with h | h
+    · exact h
+    · exfalso
+      have : k ∣ p := ⟨k, by rw [← h]; ring⟩
+      rcases (Nat.dvd_prime hp).1 this with h1 | h1
+      · subst h1; exact hp.one_lt.ne (by simpa using h)
+      · subst h1
+        have := hp.one_lt
+        nlinarith
+  let S := (Finset.range (k + 1)) ×ˢ (Finset.range (k + 1))
+  let f : ℕ × ℕ → ZMod p := fun q ↦ (q.1 : ZMod p) - (s : ZMod p) * q.2
+  have hcard : (Finset.univ : Finset (ZMod p)).card < S.card := by
+    rw [Finset.card_univ, ZMod.card, Finset.card_product, Finset.card_range]
+    nlinarith
+  obtain ⟨⟨u, v⟩, huv, ⟨u', v'⟩, huv', hne, he⟩ :=
+    Finset.exists_ne_map_eq_of_card_lt_of_maps_to hcard (f := f) (fun _ _ ↦ Finset.mem_coe.2
+      (Finset.mem_univ _))
+  simp only [S, Finset.mem_product, Finset.mem_range] at huv huv'
+  refine ⟨(u : ℤ) - u', (v : ℤ) - v', ?_, ?_, ?_, ?_⟩
+  · by_contra h
+    push Not at h
+    exact hne (Prod.ext (by omega) (by omega))
+  · have : ((u : ℤ) - u') ^ 2 ≤ (k : ℤ) ^ 2 := by
+      exact sq_le_sq' (by omega) (by omega)
+    have : ((k : ℤ)) ^ 2 < p := by exact_mod_cast hk2
+    linarith
+  · have : ((v : ℤ) - v') ^ 2 ≤ (k : ℤ) ^ 2 := by
+      exact sq_le_sq' (by omega) (by omega)
+    have : ((k : ℤ)) ^ 2 < p := by exact_mod_cast hk2
+    linarith
+  · rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    simp only [f] at he
+    push_cast
+    linear_combination he
+
+/-- If `J(−N | p) = 1`, then `p` divides some `ss + N`. -/
+theorem exists_sq {N : ℤ} {p : ℕ} (hp : p.Prime) (hpN : ¬ (p : ℤ) ∣ N) (hJ : J(-N | p) = 1) :
+    ∃ s : ℤ, (p : ℤ) ∣ s ^ 2 + N := by
+  have := Fact.mk hp
+  have hN : ((-N : ℤ) : ZMod p) ≠ 0 := by
+    rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd, dvd_neg]; exact hpN
+  rw [← jacobiSym.legendreSym.to_jacobiSym] at hJ
+  obtain ⟨r, hr⟩ := (legendreSym.eq_one_iff p hN).1 hJ
+  refine ⟨(r.val : ℤ), ?_⟩
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  push_cast at hr ⊢
+  rw [ZMod.natCast_zmod_val]
+  linear_combination -hr
+
+/-- With Thue's lemma: some multiple `jp`, `0 < j ≤ N`, is `xx + Nyy`. -/
+theorem form_multiple {N : ℕ} (hN : 0 < N) {p : ℕ} (hp : p.Prime) {s : ℤ}
+    (hs : (p : ℤ) ∣ s ^ 2 + N) :
+    ∃ x y : ℤ, ∃ j : ℕ, 0 < j ∧ j ≤ N ∧ x ^ 2 + N * y ^ 2 = j * p := by
+  obtain ⟨x, y, h0, hx, hy, hd⟩ := thue hp s
+  have hd' : (p : ℤ) ∣ x ^ 2 + N * y ^ 2 := by
+    have : x ^ 2 + N * y ^ 2 = (x - s * y) * (x + s * y) + (s ^ 2 + N) * y ^ 2 := by ring
+    rw [this]
+    exact dvd_add (dvd_mul_of_dvd_left hd _) (dvd_mul_of_dvd_left hs _)
+  obtain ⟨q, hq⟩ := hd'
+  have hpos : 0 < x ^ 2 + N * y ^ 2 := by
+    have hN' : (0 : ℤ) < N := by exact_mod_cast hN
+    rcases h0 with h | h
+    · have : 0 < x ^ 2 := by positivity
+      nlinarith [sq_nonneg y]
+    · have : 0 < y ^ 2 := by positivity
+      nlinarith [sq_nonneg x]
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  have hq0 : 0 < q := by
+    by_contra h; push Not at h; nlinarith
+  have hqN : q ≤ N := by
+    by_contra h; push Not at h
+    have : (N + 1 : ℤ) * p ≤ p * q := by nlinarith
+    have : x ^ 2 + N * y ^ 2 < (N + 1 : ℤ) * p := by
+      have hN' : (0 : ℤ) ≤ N := by positivity
+      nlinarith
+    linarith
+  refine ⟨x, y, q.toNat, by omega, by omega, ?_⟩
+  rw [hq, Int.toNat_of_nonneg hq0.le]; ring
+
+/-- A relation `xx + Nyy = jp` read modulo `n`. -/
+theorem mod_fact {n : ℕ} {x y N j : ℤ} {p r : ℕ} (h : x ^ 2 + N * y ^ 2 = j * p)
+    (hr : p % n = r) :
+    (x : ZMod n) ^ 2 + (N : ZMod n) * (y : ZMod n) ^ 2 = (j : ZMod n) * (r : ZMod n) := by
+  have := congrArg (Int.cast : ℤ → ZMod n) h
+  push_cast at this
+  rw [this, ← hr, ZMod.natCast_mod]
+
+/-- `a` is zero modulo `n` in `ZMod n` exactly when `n ∣ a`. -/
+theorem dvd_of_zmod {n : ℕ} {a : ℤ} (h : (a : ZMod n) = 0) : (n : ℤ) ∣ a :=
+  (ZMod.intCast_zmod_eq_zero_iff_dvd a n).1 h
+
+/-- **Theorem 5, p. 151**: every prime `8m + 1` or `8m + 3` is of the form `aa + 2bb`. -/
+@[euler "E164, 151"]
+theorem theorem_5 {p : ℕ} (hp : p.Prime) (h : p % 8 = 1 ∨ p % 8 = 3) :
+    ∃ a b : ℤ, a ^ 2 + 2 * b ^ 2 = p := by
+  have hodd : Odd p := hp.odd_of_ne_two (by omega)
+  have hJ : J(-(2 : ℕ) | p) = 1 := by
+    rw [jacobiSym.mod_right _ hodd, show p % (4 * (-((2 : ℕ) : ℤ)).natAbs) = p % 8 by norm_num]
+    rcases h with h | h <;> rw [h] <;> norm_num
+  obtain ⟨s, hs⟩ := exists_sq hp (fun h ↦ by
+    have := Int.le_of_dvd (by norm_num) h
+    have := hp.two_le
+    have : p = 2 := by omega
+    omega) hJ
+  obtain ⟨x, y, j, hj0, hj, hxy⟩ := form_multiple (N := 2) (by norm_num) hp hs
+  interval_cases j
+  · exact ⟨x, y, by push_cast at hxy; linarith⟩
+  · have hm := mod_fact (n := 2) (r := 1) (j := 2) (N := 2) (x := x) (y := y) (p := p)
+      (by push_cast at hxy ⊢; linarith) (by omega)
+    have hx : ((x : ℤ) : ZMod 2) = 0 := by
+      revert hm; generalize (x : ZMod 2) = a; generalize (y : ZMod 2) = b; revert a b; decide
+    obtain ⟨k, rfl⟩ := dvd_of_zmod hx
+    exact ⟨y, k, by push_cast at hxy; linarith⟩
+
+example : J(-2 | 3) = 1 := by norm_num
+example : J(-7 | 11) = 1 := by norm_num
+
+/-- **Theorem 8, p. 152**: every prime `6m + 1` is of the form `aa + 3bb`. -/
+@[euler "E164, 152"]
+theorem theorem_8 {p : ℕ} (hp : p.Prime) (h : p % 6 = 1) : ∃ a b : ℤ, a ^ 2 + 3 * b ^ 2 = p := by
+  have hodd : Odd p := hp.odd_of_ne_two (by omega)
+  have hJ : J(-(3 : ℕ) | p) = 1 := by
+    rw [jacobiSym.mod_right _ hodd, show p % (4 * (-((3 : ℕ) : ℤ)).natAbs) = p % 12 by norm_num]
+    rcases (by omega : p % 12 = 1 ∨ p % 12 = 7) with h | h <;> rw [h] <;> norm_num
+  obtain ⟨s, hs⟩ := exists_sq hp (fun h' ↦ by
+    have := Nat.le_of_dvd (by norm_num) (Int.natCast_dvd_natCast.1 h')
+    interval_cases p <;> first | omega | norm_num at hp) hJ
+  obtain ⟨x, y, j, hj0, hj, hxy⟩ := form_multiple (N := 3) (by norm_num) hp hs
+  interval_cases j <;> push_cast at hxy
+  · exact ⟨x, y, by linarith⟩
+  · have hm := mod_fact (n := 4) (j := 2) (N := 3) (x := x) (y := y) (p := p) hxy rfl
+    exfalso
+    rcases (by omega : p % 4 = 1 ∨ p % 4 = 3) with h4 | h4 <;> rw [h4] at hm <;>
+    · revert hm; generalize (x : ZMod 4) = a; generalize (y : ZMod 4) = b; revert a b; decide
+  · have hm := mod_fact (n := 3) (j := 3) (N := 3) (x := x) (y := y) (p := p) hxy rfl
+    have hx : ((x : ℤ) : ZMod 3) = 0 := by
+      revert hm; generalize (x : ZMod 3) = a; generalize (y : ZMod 3) = b
+      generalize (↑(p % 3) : ZMod 3) = c; revert a b c; decide
+    obtain ⟨k, rfl⟩ := dvd_of_zmod hx
+    exact ⟨y, k, by push_cast at hxy; linarith⟩
+
+/-- **Theorem 14, p. 153**: every prime `14m + 1`, `14m + 9` or `14m + 11` is of the form
+`aa + 7bb`. -/
+@[euler "E164, 153"]
+theorem theorem_14 {p : ℕ} (hp : p.Prime) (h : p % 14 = 1 ∨ p % 14 = 9 ∨ p % 14 = 11) :
+    ∃ a b : ℤ, a ^ 2 + 7 * b ^ 2 = p := by
+  have hodd : Odd p := hp.odd_of_ne_two (by omega)
+  have hJ : J(-(7 : ℕ) | p) = 1 := by
+    rw [jacobiSym.mod_right _ hodd, show p % (4 * (-((7 : ℕ) : ℤ)).natAbs) = p % 28 by norm_num]
+    rcases (by omega : p % 28 = 1 ∨ p % 28 = 15 ∨ p % 28 = 9 ∨ p % 28 = 23 ∨ p % 28 = 11 ∨
+      p % 28 = 25) with h | h | h | h | h | h <;> rw [h] <;> norm_num
+  obtain ⟨s, hs⟩ := exists_sq hp (fun h' ↦ by
+    have := Nat.le_of_dvd (by norm_num) (Int.natCast_dvd_natCast.1 h')
+    interval_cases p <;> first | omega | norm_num at hp) hJ
+  have h3 : p % 3 ≠ 0 := fun h3 ↦ by
+    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 (Nat.dvd_of_mod_eq_zero h3); omega
+  have h5 : p % 5 ≠ 0 := fun h5 ↦ by
+    have := (Nat.prime_dvd_prime_iff_eq Nat.prime_five hp).1 (Nat.dvd_of_mod_eq_zero h5); omega
+  obtain ⟨x, y, j, hj0, hj, hxy⟩ := form_multiple (N := 7) (by norm_num) hp hs
+  interval_cases j <;> push_cast at hxy
+  · exact ⟨x, y, by linarith⟩
+  · have hm := mod_fact (n := 8) (j := 2) (N := 7) (x := x) (y := y) (p := p) hxy rfl
+    exfalso
+    rcases (by omega : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7) with h8 | h8 | h8 | h8 <;>
+      rw [h8] at hm <;>
+    · revert hm; generalize (x : ZMod 8) = a; generalize (y : ZMod 8) = b; revert a b; decide
+  · have hm := mod_fact (n := 3) (j := 3) (N := 7) (x := x) (y := y) (p := p) hxy rfl
+    exfalso
+    have hx : ((x : ℤ) : ZMod 3) = 0 ∧ ((y : ℤ) : ZMod 3) = 0 := by
+      revert hm; generalize (x : ZMod 3) = a; generalize (y : ZMod 3) = b
+      generalize (↑(p % 3) : ZMod 3) = c; revert a b c; decide
+    obtain ⟨k, rfl⟩ := dvd_of_zmod hx.1
+    obtain ⟨l, rfl⟩ := dvd_of_zmod hx.2
+    have : ((3 : ℕ) : ℤ) ∣ p := ⟨k ^ 2 + 7 * l ^ 2, by push_cast at hxy ⊢; linarith⟩
+    exact h3 (Nat.mod_eq_zero_of_dvd (Int.natCast_dvd_natCast.1 this))
+  · have hm := mod_fact (n := 8) (j := 4) (N := 7) (x := x) (y := y) (p := p) hxy rfl
+    have hx : ((x : ℤ) : ZMod 8) * 4 = 0 ∧ ((y : ℤ) : ZMod 8) * 4 = 0 := by
+      rcases (by omega : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7) with h8 | h8 | h8 | h8 <;>
+        rw [h8] at hm <;>
+      · revert hm; generalize (x : ZMod 8) = a; generalize (y : ZMod 8) = b; revert a b; decide
+    have h1 := dvd_of_zmod (by push_cast; exact hx.1 : ((x * 4 : ℤ) : ZMod 8) = 0)
+    have h2 := dvd_of_zmod (by push_cast; exact hx.2 : ((y * 4 : ℤ) : ZMod 8) = 0)
+    obtain ⟨k, rfl⟩ : (2 : ℤ) ∣ x := by push_cast at h1; omega
+    obtain ⟨l, rfl⟩ : (2 : ℤ) ∣ y := by push_cast at h2; omega
+    exact ⟨k, l, by linarith⟩
+  · have hm := mod_fact (n := 5) (j := 5) (N := 7) (x := x) (y := y) (p := p) hxy rfl
+    exfalso
+    have hx : ((x : ℤ) : ZMod 5) = 0 ∧ ((y : ℤ) : ZMod 5) = 0 := by
+      revert hm; generalize (x : ZMod 5) = a; generalize (y : ZMod 5) = b
+      generalize (↑(p % 5) : ZMod 5) = c; revert a b c; decide
+    obtain ⟨k, rfl⟩ := dvd_of_zmod hx.1
+    obtain ⟨l, rfl⟩ := dvd_of_zmod hx.2
+    have : ((5 : ℕ) : ℤ) ∣ p := ⟨k ^ 2 + 7 * l ^ 2, by push_cast at hxy ⊢; linarith⟩
+    exact h5 (Nat.mod_eq_zero_of_dvd (Int.natCast_dvd_natCast.1 this))
+  · have hm := mod_fact (n := 3) (j := 6) (N := 7) (x := x) (y := y) (p := p) hxy rfl
+    exfalso
+    have hx : ((x : ℤ) : ZMod 3) = 0 ∧ ((y : ℤ) : ZMod 3) = 0 := by
+      revert hm; generalize (x : ZMod 3) = a; generalize (y : ZMod 3) = b
+      generalize (↑(p % 3) : ZMod 3) = c; revert a b c; decide
+    obtain ⟨k, rfl⟩ := dvd_of_zmod hx.1
+    obtain ⟨l, rfl⟩ := dvd_of_zmod hx.2
+    have : (3 : ℤ) ∣ 2 * p := ⟨k ^ 2 + 7 * l ^ 2, by push_cast at hxy ⊢; linarith⟩
+    omega
+  · have hm := mod_fact (n := 7) (j := 7) (N := 7) (x := x) (y := y) (p := p) hxy rfl
+    have hx : ((x : ℤ) : ZMod 7) = 0 := by
+      revert hm; generalize (x : ZMod 7) = a; generalize (y : ZMod 7) = b
+      generalize (↑(p % 7) : ZMod 7) = c; revert a b c; decide
+    obtain ⟨k, rfl⟩ := dvd_of_zmod hx
+    exact ⟨y, k, by push_cast at hxy; linarith⟩
+
+/-- A prime `20m + 1`, `20m + 3`, `20m + 7` or `20m + 9` is `aa + 5bb`, or its double is. -/
+theorem five {p : ℕ} (hp : p.Prime) (h : p % 20 = 1 ∨ p % 20 = 3 ∨ p % 20 = 7 ∨ p % 20 = 9) :
+    (∃ a b : ℤ, a ^ 2 + 5 * b ^ 2 = p) ∨ ∃ a b : ℤ, a ^ 2 + 5 * b ^ 2 = 2 * p := by
+  have hodd : Odd p := hp.odd_of_ne_two (by omega)
+  have hJ : J(-(5 : ℕ) | p) = 1 := by
+    rw [jacobiSym.mod_right _ hodd, show p % (4 * (-((5 : ℕ) : ℤ)).natAbs) = p % 20 by norm_num]
+    rcases h with h | h | h | h <;> rw [h] <;> norm_num
+  obtain ⟨s, hs⟩ := exists_sq hp (fun h' ↦ by
+    have := Nat.le_of_dvd (by norm_num) (Int.natCast_dvd_natCast.1 h')
+    interval_cases p <;> first | omega | norm_num at hp) hJ
+  obtain ⟨x, y, j, hj0, hj, hxy⟩ := form_multiple (N := 5) (by norm_num) hp hs
+  interval_cases j <;> push_cast at hxy
+  · exact Or.inl ⟨x, y, by linarith⟩
+  · exact Or.inr ⟨x, y, by linarith⟩
+  · have hm := mod_fact (n := 3) (j := 3) (N := 5) (x := x) (y := y) (p := p) hxy rfl
+    have hx : ((x + y : ℤ) : ZMod 3) = 0 ∨ ((x - y : ℤ) : ZMod 3) = 0 := by
+      push_cast
+      revert hm; generalize (x : ZMod 3) = a; generalize (y : ZMod 3) = b
+      generalize (↑(p % 3) : ZMod 3) = c; revert a b c; decide
+    right
+    rcases hx with hx | hx
+    · obtain ⟨u, hu⟩ := dvd_of_zmod hx
+      refine ⟨u - 2 * y, u, ?_⟩
+      have hx' : x = 3 * u - y := by push_cast at hu; linarith
+      subst hx'
+      nlinarith
+    · obtain ⟨u, hu⟩ := dvd_of_zmod hx
+      refine ⟨u + 2 * y, u, ?_⟩
+      have hx' : x = 3 * u + y := by push_cast at hu; linarith
+      subst hx'
+      nlinarith
+  · have hm := mod_fact (n := 4) (j := 4) (N := 5) (x := x) (y := y) (p := p) hxy rfl
+    have hx : ((x : ℤ) : ZMod 4) * 2 = 0 ∧ ((y : ℤ) : ZMod 4) * 2 = 0 := by
+      revert hm; generalize (x : ZMod 4) = a; generalize (y : ZMod 4) = b
+      generalize (↑(p % 4) : ZMod 4) = c; revert a b c; decide
+    have h1 := dvd_of_zmod (by push_cast; exact hx.1 : ((x * 2 : ℤ) : ZMod 4) = 0)
+    have h2 := dvd_of_zmod (by push_cast; exact hx.2 : ((y * 2 : ℤ) : ZMod 4) = 0)
+    obtain ⟨k, rfl⟩ : (2 : ℤ) ∣ x := by push_cast at h1; omega
+    obtain ⟨l, rfl⟩ : (2 : ℤ) ∣ y := by push_cast at h2; omega
+    exact Or.inl ⟨k, l, by linarith⟩
+  · have hm := mod_fact (n := 5) (j := 5) (N := 5) (x := x) (y := y) (p := p) hxy rfl
+    have hx : ((x : ℤ) : ZMod 5) = 0 := by
+      revert hm; generalize (x : ZMod 5) = a; generalize (y : ZMod 5) = b
+      generalize (↑(p % 5) : ZMod 5) = c; revert a b c; decide
+    obtain ⟨k, rfl⟩ := dvd_of_zmod hx
+    exact Or.inl ⟨y, k, by push_cast at hxy; linarith⟩
+
+/-- **Theorem 11, p. 152**: the primes `20m + 1` and `20m + 9` are of the form `aa + 5bb`; the
+doubles of the primes `20m + 3` and `20m + 7` are. -/
+@[euler "E164, 152"]
+theorem theorem_11 {p : ℕ} (hp : p.Prime) :
+    ((p % 20 = 1 ∨ p % 20 = 9) → ∃ a b : ℤ, a ^ 2 + 5 * b ^ 2 = p) ∧
+    ((p % 20 = 3 ∨ p % 20 = 7) → ∃ a b : ℤ, a ^ 2 + 5 * b ^ 2 = 2 * p) := by
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · rcases five hp (by omega) with h' | ⟨a, b, hab⟩
+    · exact h'
+    exfalso
+    have hm := mod_fact (n := 8) (j := 2) (N := 5) (x := a) (y := b) (p := p) hab rfl
+    rcases (by omega : p % 8 = 1 ∨ p % 8 = 5) with h8 | h8 <;> rw [h8] at hm <;>
+    · revert hm; generalize (a : ZMod 8) = u; generalize (b : ZMod 8) = v; revert u v; decide
+  · rcases five hp (by omega) with ⟨a, b, hab⟩ | h'
+    · exfalso
+      have hm := mod_fact (n := 4) (j := 1) (N := 5) (x := a) (y := b) (p := p) (by linarith) rfl
+      rw [show p % 4 = 3 by omega] at hm
+      revert hm; generalize (a : ZMod 4) = u; generalize (b : ZMod 4) = v; revert u v; decide
+    · exact h'
 
 end Euler.E164
