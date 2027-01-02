@@ -7,6 +7,7 @@ module
 
 public import Mathlib
 public import Euler.Root
+import TauCeti.Data.ZMod.Thue
 import Euler.Attr
 
 @[expose] public section
@@ -37,9 +38,10 @@ examples (`section_21`) and table, where the last `r` is `17`, printed `289` (`s
 second method (`section_23`, `section_24`) with its examples, where `g = −51` is printed `51`
 (`section_25`).
 
-**Limits.** That every prime `8n + 1` or `8n + 3` is `aa + 2bb` (§ 13), which Euler's argument
-reduces to the divisibility proved here, is not proved. Euler does not say that his table is
-complete.
+That every prime `8n + 1` or `8n + 3` is `aa + 2bb`, which Euler says can be proved rigorously,
+is proved by Thue's lemma from Tau Ceti (`section_13_prime`).
+
+**Limits.** Euler does not say that his table is complete.
 -/
 
 namespace Euler.E796
@@ -391,6 +393,45 @@ theorem section_13 {p n : ℕ} [Fact p.Prime] (h : p = 8 * n + 1) :
   push_cast
   rw [ZMod.natCast_zmod_val, key]
   ring
+
+/-- **§§ 12–13, pp. 108–109**: every prime `8n + 1` or `8n + 3` is a square plus twice a square,
+« ce qu'on peut même démontrer rigoureusement ». The proof is not Euler's: `−2` is a square modulo
+`p`, and Thue's lemma (from Tau Ceti) gives the representation. -/
+@[euler "E796, 108-109"]
+theorem section_13_prime {p : ℕ} (hp : p.Prime) (h8 : p % 8 = 1 ∨ p % 8 = 3) :
+    ∃ a b : ℤ, (p : ℤ) = a ^ 2 + 2 * b ^ 2 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hp2 : p ≠ 2 := by omega
+  obtain ⟨t, ht⟩ := (ZMod.exists_sq_eq_neg_two_iff hp2).2 h8
+  obtain ⟨a, b, hab, ha1, hb1, hmod⟩ := ZMod.exists_abs_le_sqrt_and_intCast_add_mul_eq_zero p t
+  have hk : ((p.sqrt : ℤ)) ^ 2 < p := by
+    have hk' : p.sqrt ^ 2 < p := by
+      refine lt_of_le_of_ne (Nat.sqrt_le' p) fun hsq ↦ ?_
+      exact Nat.Prime.not_prime_pow (le_refl 2) (hsq ▸ hp)
+    exact_mod_cast hk'
+  have hdvd : (p : ℤ) ∣ a ^ 2 + 2 * b ^ 2 := by
+    rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+    push_cast
+    linear_combination ((a : ZMod p) - t * b) * hmod - (b : ZMod p) ^ 2 * ht
+  have hpos : 0 < a ^ 2 + 2 * b ^ 2 := by
+    rcases hab with h | h <;> positivity
+  have hlt : a ^ 2 + 2 * b ^ 2 < 3 * p := by
+    have h1 : a ^ 2 ≤ (p.sqrt : ℤ) ^ 2 := sq_le_sq' (abs_le.1 ha1).1 (abs_le.1 ha1).2
+    have h2 : b ^ 2 ≤ (p.sqrt : ℤ) ^ 2 := sq_le_sq' (abs_le.1 hb1).1 (abs_le.1 hb1).2
+    linarith
+  obtain ⟨c, hc⟩ := hdvd
+  have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
+  have hc0 : 0 < c := by
+    by_contra hc0
+    nlinarith [mul_nonpos_of_nonneg_of_nonpos hp0.le (not_lt.1 hc0)]
+  have hc3 : c < 3 := by
+    by_contra hc3
+    nlinarith [mul_le_mul_of_nonneg_left (not_lt.1 hc3) hp0.le]
+  interval_cases c
+  · exact ⟨a, b, by rw [hc, mul_one]⟩
+  · have he : Even (a ^ 2) := ⟨p - b ^ 2, by linarith⟩
+    obtain ⟨a', rfl⟩ := (Int.even_pow' two_ne_zero).1 he
+    exact ⟨b, a', by ring_nf at hc ⊢; linarith⟩
 
 /-- **§ 14, p. 109**: a prime `8n + 3` divides `2⁴ⁿ⁺¹ + 1`, which is `1 + 2(2²ⁿ)²`. -/
 @[euler "E796, 109"]
