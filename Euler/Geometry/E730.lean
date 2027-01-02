@@ -33,6 +33,21 @@ between 58° 41' 22'' and 62° 37' 15'', that is `tan² α` between `473/175` an
 
 * `isQuadrisection`: a solution of the equation does cut the triangle, points, segments, right angle
   and areas included.
+* `sol_of_isQuadrisection`: the converse (§§ 4–9). Every quadrisection standing on `AB`, in the
+  sense of `IsQuadrisection` and with the triangle placed as in `isQuadrisection` (area `1`,
+  `A = (0, 0)`, `B = (c, 0)`, `C = (2a/c, 2/c)`), comes from a solution `t > 0` of the equation
+  with all its conditions (`Sol a b t`). Moreover `AX = √(a + 1/t)`, `BY = √(b + t)`,
+  `XY = √((1+tt)/(2t))`, `AB = √(2(a+b))`, the seven points are exactly those of
+  `isQuadrisection`, and `t` is the tangent of the angle `YXO`. The sign of `t` is not assumed:
+  `t > 0` follows from the quarter `YXO` having the orientation of `ABC`.
+* `Sol.b₂_le`, `angle_mem_of_not_acute`: if `α` is right or obtuse, every quadrisection from
+  `AB` has `β' = 180° - 2α < β ≤ β'' = 90° - α/2`. So there are no exceptions.
+* `exceptional_angle_iff`: § 64 corrected, in angles and for every `α` in `(0°, 180°)`. There is
+  a `β` that can be cut from `AB` and is not between `β'` and `β''` if and only if `α` is acute and
+  `(√2 - 1)/2 < cot² α < √2 - 1`.
+* `exceptional_iff_of_nonpos`: for `α` right or obtuse, `Exceptional` (written with cotangents for
+  an acute `α`) only says `β ≠ β''`. This is why `exceptional_iff` keeps `0 < a`, and
+  `exceptional_angle_iff` is the form that holds for every `α`.
 * `isosceles`: the triangle of § 2, with base angles of tangent `16/9`, is cut from its base.
 * `counterexample`: § 64 is false; an explicit triangle with rational cotangents is an exception,
   and its `α` (57° 50') is below Euler's limit.
@@ -42,8 +57,12 @@ between 58° 41' 22'' and 62° 37' 15'', that is `tan² α` between `473/175` an
 
 **The slip.** Euler takes the solution with `AX = BY` for the one that gives the greatest `β`.
 
-**Limits.** That every quadrisection standing on `AB` comes from the equation (§§ 4–9) is not proved
-here. `α` is taken acute in the last theorem.
+**Limits.** The converse `sol_of_isQuadrisection` is stated for the triangle in the normal
+position of `isQuadrisection` (area `1`, `AB` on the first axis). A general triangle is not moved
+and scaled to that position here. The lines stand on `AB` with `Y` between `A` and `X`, as in the
+definition `IsQuadrisection` (its signed area condition on `YXO` fixes this order). The case of
+equality `β = β''` for a right or obtuse `α` (which happens exactly when `AX = XY`) is not
+formalised.
 -/
 
 open Real Set
@@ -799,5 +818,265 @@ theorem isosceles : IsQuadrisection (0, 0) (6, 0) (3, 16 / 3) (5, 0) (1, 0)
     mem_seg (u := 3 / 5) ?_ ?_ ?_ ?_, mem_seg (u := 3 / 5) ?_ ?_ ?_ ?_,
     mem_seg (u := 5 / 8) ?_ ?_ ?_ ?_, mem_seg (u := 5 / 8) ?_ ?_ ?_ ?_, by norm_num,
     by norm_num [det], by norm_num [det], by norm_num [det]⟩ <;> norm_num
+
+/-! ### The converse: every quadrisection comes from the equation -/
+
+/-- A point of a segment, in coordinates. -/
+theorem of_mem_seg {P Q R : ℝ × ℝ} (h : R ∈ segment ℝ P Q) :
+    ∃ u, 0 ≤ u ∧ u ≤ 1 ∧ R.1 = P.1 + u * (Q.1 - P.1) ∧ R.2 = P.2 + u * (Q.2 - P.2) := by
+  rw [segment_eq_image'] at h
+  obtain ⟨u, ⟨h0, h1⟩, rfl⟩ := h
+  exact ⟨u, h0, h1, by simp, by simp⟩
+
+/-- **§§ 4–9**, the converse of `isQuadrisection`: every quadrisection standing on `AB` comes from
+a solution `t > 0` of the equation, with its conditions. The area is `1`, `A` is the origin,
+`B = (c, 0)` and `C = (2a/c, 2/c)`, so that `a`, `b` are the cotangents of the angles at `A`, `B`.
+The pieces are `AX = √(a + 1/t)`, `BY = √(b + t)`, `XY = √((1+tt)/(2t))`, `AB = √(2(a+b))`, the
+points are those of `isQuadrisection`, and `t` is the tangent of the angle `YXO`. -/
+@[euler "E730, 9"]
+theorem sol_of_isQuadrisection {a b c : ℝ} {X Y P Q O : ℝ × ℝ} (hc : 0 < c)
+    (hb : c - 2 * a / c = 2 * b / c)
+    (h : IsQuadrisection (0, 0) (c, 0) (2 * a / c, 2 / c) X Y P Q O) :
+    ∃ t x y z : ℝ, Sol a b t ∧ c = √(2 * (a + b)) ∧ x = √(a + 1 / t) ∧ y = √(b + t) ∧
+      z = √((1 + t * t) / (2 * t)) ∧ X = (x, 0) ∧ Y = (c - y, 0) ∧ P = (a / x, 1 / x) ∧
+      Q = (c - b / y, 1 / y) ∧ O = (x - z / (1 + t * t), z * t / (1 + t * t)) ∧
+      t * (X.1 - O.1) = O.2 := by
+  obtain ⟨-, hX, hY, hP, hQ, hO1, hO2, hperp, h1, h2, h4⟩ := h
+  obtain ⟨u, u0, u1, X1, X2⟩ := of_mem_seg hX
+  obtain ⟨w, w0, w1, Y1, Y2⟩ := of_mem_seg hY
+  obtain ⟨l, l0, -, P1, P2⟩ := of_mem_seg hP
+  obtain ⟨m, m0, -, Q1, Q2⟩ := of_mem_seg hQ
+  obtain ⟨θ, θ0, -, O1, O2⟩ := of_mem_seg hO1
+  obtain ⟨φ, -, -, O1', O2'⟩ := of_mem_seg hO2
+  have hdet : (c - 0) * (2 / c - 0) - (0 - 0) * (2 * a / c - 0) = 2 := by field_simp; ring
+  simp only [det, hdet] at h1 h2 h4
+  simp only at X1 X2 Y1 Y2 P1 P2 Q1 Q2
+  have hc2 : c ^ 2 = 2 * (a + b) := by
+    field_simp at hb; linear_combination hb
+  have hX2 : X.2 = 0 := by rw [X2]; ring
+  have hY2 : Y.2 = 0 := by rw [Y2]; ring
+  have hP1 : P.1 = a * P.2 := by rw [P1, P2]; ring
+  have hQ1 : Q.1 = c - b * Q.2 := by rw [Q1, Q2]; linear_combination (-m) * hb
+  obtain ⟨y, hy⟩ : ∃ y, Y.1 = c - y := ⟨c - Y.1, by ring⟩
+  set x := X.1 with hx
+  set p := P.2 with hp
+  set q := Q.2 with hq
+  set k := O.2 with hk
+  have hx0 : 0 ≤ x := by rw [X1]; simp only [sub_zero, zero_add]; positivity
+  have hxc : x ≤ c := by rw [X1]; nlinarith [mul_le_mul_of_nonneg_right u1 hc.le]
+  have hy0 : 0 ≤ y := by nlinarith [mul_le_mul_of_nonneg_right w1 hc.le]
+  have hyc : y ≤ c := by nlinarith [mul_nonneg w0 hc.le]
+  have hp0 : 0 ≤ p := by rw [P2]; simp only [sub_zero, zero_add]; positivity
+  have hq0 : 0 ≤ q := by rw [Q2]; simp only [sub_zero, zero_add]; positivity
+  have hxp : x * p = 1 := by rw [hX2, hP1] at h1; linear_combination h1 / 2
+  have hyq : y * q = 1 := by rw [hY2, hy] at h2; linear_combination h2 / 2
+  have hkθ : k = θ * p := by rw [O2, hX2]; ring
+  have hkφ : k = φ * q := by rw [O2', hY2]; ring
+  have hO1x : O.1 = x + θ * (a * p - x) := by rw [O1, hP1]
+  have hO1y : O.1 = c - y + φ * (y - b * q) := by rw [O1', hQ1, hy]; ring
+  have hzk : (x + y - c) * k = 1 / 2 := by
+    rw [hX2, hY2, hy] at h4; linear_combination h4 / 4
+  have hpe : (a * p - x) * (y - b * q) + p * q = 0 := by
+    rw [hP1, hQ1, hy, hX2, hY2] at hperp; linear_combination hperp
+  have hx1 : 0 < x := by
+    rcases hx0.lt_or_eq with h | h
+    · exact h
+    · rw [← h] at hxp; simp at hxp
+  have hy1 : 0 < y := by
+    rcases hy0.lt_or_eq with h | h
+    · exact h
+    · rw [← h] at hyq; simp at hyq
+  have hpx : p = 1 / x := by field_simp; linear_combination hxp
+  have hqy : q = 1 / y := by field_simp; linear_combination hyq
+  obtain ⟨t, ht⟩ : ∃ t, t = y ^ 2 - b := ⟨_, rfl⟩
+  have hst : (x ^ 2 - a) * t = 1 := by
+    rw [ht]; rw [hpx, hqy] at hpe; field_simp at hpe; linear_combination -hpe
+  obtain ⟨z, hz⟩ : ∃ z, z = x + y - c := ⟨_, rfl⟩
+  have e1 : θ * (a * p - x) = k * (a - x ^ 2) := by
+    rw [hkθ]; linear_combination θ * x * hxp
+  have hzk' : z = k * (t + (x ^ 2 - a)) := by
+    rw [hz]
+    have e2 : φ * (y - b * q) = k * t := by
+      rw [hkφ, ht]; linear_combination -φ * y * hyq
+    linear_combination hO1y - hO1x + e2 - e1
+  rw [← hz] at hzk
+  have hk0 : 0 ≤ k := by rw [hkθ]; positivity
+  have hsum : 0 < t + (x ^ 2 - a) := by
+    by_contra! hn
+    have : z * k ≤ 0 := by
+      rw [hzk']; nlinarith [mul_nonneg (mul_nonneg hk0 hk0) (neg_nonneg.2 hn)]
+    linarith
+  have ht0 : 0 < t := by
+    by_contra! hn
+    have : (x ^ 2 - a) * t ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by linarith) hn
+    linarith
+  have hk1 : 0 < k := by
+    rcases hk0.lt_or_eq with h | h
+    · exact h
+    · rw [← h] at hzk; simp at hzk
+  have hz0 : 0 < z := by rw [hzk']; positivity
+  have hz2 : 2 * t * z ^ 2 = 1 + t * t := by
+    linear_combination 2 * t * z * hzk' + 2 * t * (t + (x ^ 2 - a)) * hzk + hst
+  have hs : x ^ 2 - a = 1 / t := by field_simp; linear_combination hst
+  have hkz : k = 1 / (2 * z) := by field_simp; linear_combination 2 * hzk
+  have hW : 1 + t * t = 2 * t * z ^ 2 := hz2.symm
+  have hOx : O.1 = x - z / (1 + t * t) := by
+    rw [hO1x, e1, hW, show a - x ^ 2 = -(x ^ 2 - a) by ring, hs, hkz]; field_simp; ring
+  have hOy : k = z * t / (1 + t * t) := by rw [hW, hkz]; field_simp
+  have hcs : c = √(2 * (a + b)) := by rw [← hc2, sqrt_sq hc.le]
+  have hxs : x = √(a + 1 / t) := by rw [← hs, add_sub_cancel, sqrt_sq hx1.le]
+  have hys : y = √(b + t) := by rw [ht, add_sub_cancel, sqrt_sq hy1.le]
+  have hzs : z = √((1 + t * t) / (2 * t)) := by
+    rw [hW, mul_div_cancel_left₀ _ (by positivity), sqrt_sq hz0.le]
+  have hab : 0 < a + b := by have := pow_pos hc 2; linarith
+  refine ⟨t, x, y, z, ⟨ht0, hab, ?_, ?_, ?_, ?_, ?_⟩, hcs, hxs, hys, hzs,
+    Prod.ext rfl hX2, Prod.ext hy hY2, Prod.ext (by rw [hP1, hpx]; ring) hpx,
+    Prod.ext (by rw [hQ1, hqy]; ring) hqy, Prod.ext hOx hOy, ?_⟩
+  · rw [← hcs, ← hxs, ← hys, ← hzs]; linarith only [hz]
+  · rw [← hcs, ← hxs]; exact hxc
+  · rw [← hcs, ← hys]; exact hyc
+  · rw [← hxs, ← hzs]; linarith only [hz, hyc]
+  · rw [← hys, ← hzs]; linarith only [hz, hxc]
+  · rw [hOx, hOy]; field_simp; ring
+
+/-! ### A right or obtuse angle `α` -/
+
+/-- `β ≤ β''` in cotangents. -/
+theorem b₂_le_iff {a b : ℝ} (hab : 0 < a + b) : b₂ a ≤ b ↔ 0 ≤ b ^ 2 + 2 * a * b - 1 := by
+  rw [b₂, sub_le_iff_le_add, sqrt_le_iff]
+  constructor
+  · intro h; linarith [h.2]
+  · intro h; exact ⟨by linarith, by linarith⟩
+
+/-- The polynomial behind `Sol.b₂_le`; it is at least `6.6` on `[-r, r]`. -/
+theorem obtuse_poly_pos {d : ℝ} (h1 : -r ≤ d) (h2 : d ≤ r) :
+    0 < mm (-d) ^ 2 * D (-d) - 2 * N (-d) * (2 - mm d ^ 2) := by
+  have g := r_gt; have l := r_lt
+  have a1 : |d| ≤ 1 / 2 := abs_le.2 ⟨by linarith, by linarith⟩
+  have a2 : d ^ 2 ≤ 1 / 4 := by nlinarith [abs_le.1 a1]
+  have a3 := abs_le.1 (show |d ^ 3| ≤ 1 / 8 by
+    rw [abs_pow]; exact (pow_le_pow_left₀ (abs_nonneg d) a1 3).trans (by norm_num))
+  have a5 := abs_le.1 (show |d ^ 5| ≤ 1 / 32 by
+    rw [abs_pow]; exact (pow_le_pow_left₀ (abs_nonneg d) a1 5).trans (by norm_num))
+  have a4 : d ^ 4 ≤ 1 / 16 := by nlinarith [sq_nonneg d]
+  have a6 : d ^ 6 ≤ 1 / 64 := by nlinarith [sq_nonneg d, sq_nonneg (d ^ 2)]
+  have e : mm (-d) ^ 2 * D (-d) - 2 * N (-d) * (2 - mm d ^ 2) =
+      (149 + 62 * d - 115 * d ^ 2 - 20 * d ^ 3 + 35 * d ^ 4 - 2 * d ^ 5 - 5 * d ^ 6) / 16 := by
+    simp only [mm, D, N]; ring
+  rw [e]; nlinarith [sq_nonneg (d ^ 2)]
+
+/-- A right or obtuse `α`: every quadrisection from `AB` has `cot β ≥ cot β''`. -/
+theorem Sol.b₂_le {a b t : ℝ} (ha : a ≤ 0) (h : Sol a b t) : b₂ a ≤ b := by
+  obtain ⟨d, h1, h2, e1, e2⟩ := h.exists_d
+  obtain ⟨hv0, hv1, -, ea, -, eQ⟩ := param h.t_pos e1 e2
+  set v := 1 / (1 + t * t)
+  have g0 : 0 ≤ 1 - 2 * d - d ^ 2 := by simp only [mm] at h2; linarith
+  have g0' : 0 ≤ 1 + 2 * d - d ^ 2 := by simp only [mm] at h1; linarith
+  have hd2 : d ≤ r := le_r g0
+  have hd1 : -r ≤ d := by linarith [le_r (d := -d) (by linarith)]
+  have hN := N_pos (d := -d) (by linarith) (by linarith)
+  have hF := obtuse_poly_pos hd1 hd2
+  have hm : mm d ^ 2 ≤ 2 * v := by
+    have : 2 * a * t * v ≤ 0 := by
+      have := h.t_pos
+      have : 0 ≤ t * v := by positivity
+      nlinarith
+    linarith
+  have k : 0 ≤ mm (-d) ^ 2 * D (-d) - 4 * N (-d) * (1 - v) := by nlinarith
+  have hvv : 0 < 64 * (v * (1 - v)) := by
+    have : 0 < 1 - v := by linarith
+    positivity
+  rw [b₂_le_iff h.sum_pos]
+  have : 0 ≤ 64 * (v * (1 - v)) * (b ^ 2 + 2 * a * b - 1) := by rw [eQ]; positivity
+  exact nonneg_of_mul_nonneg_right this hvv
+
+/-- The cotangent decreases on `(0, π)`. -/
+theorem cot_strictAntiOn : StrictAntiOn (fun x ↦ cos x / sin x) (Ioo 0 π) := by
+  intro x hx y hy hxy
+  simp only
+  rw [div_lt_div_iff₀ (sin_pos_of_pos_of_lt_pi hy.1 hy.2) (sin_pos_of_pos_of_lt_pi hx.1 hx.2)]
+  have := sin_pos_of_pos_of_lt_pi (x := y - x) (by linarith) (by linarith [hx.1, hy.2])
+  rw [sin_sub] at this
+  linarith
+
+/-- Betweenness of angles in `(0, π)` is betweenness of their cotangents. -/
+theorem mem_uIcc_iff_cot {x p q : ℝ} (hx : x ∈ Ioo 0 π) (hp : p ∈ Ioo 0 π) (hq : q ∈ Ioo 0 π) :
+    x ∈ uIcc p q ↔ cos x / sin x ∈ uIcc (cos p / sin p) (cos q / sin q) := by
+  have hf : StrictAntiOn (fun x ↦ cos x / sin x) (Ioo 0 π) := cot_strictAntiOn
+  rcases le_total p q with h | h
+  · rw [uIcc_of_le h, uIcc_of_ge ((hf.le_iff_ge hq hp).2 h), mem_Icc, mem_Icc]
+    exact ⟨fun ⟨h1, h2⟩ ↦ ⟨(hf.le_iff_ge hq hx).2 h2, (hf.le_iff_ge hx hp).2 h1⟩,
+      fun ⟨h1, h2⟩ ↦ ⟨(hf.le_iff_ge hx hp).1 h2, (hf.le_iff_ge hq hx).1 h1⟩⟩
+  · rw [uIcc_of_ge h, uIcc_of_le ((hf.le_iff_ge hp hq).2 h), mem_Icc, mem_Icc]
+    exact ⟨fun ⟨h1, h2⟩ ↦ ⟨(hf.le_iff_ge hp hx).2 h2, (hf.le_iff_ge hx hq).2 h1⟩,
+      fun ⟨h1, h2⟩ ↦ ⟨(hf.le_iff_ge hx hq).1 h2, (hf.le_iff_ge hp hx).1 h1⟩⟩
+
+/-- **§ 64** for a right or obtuse `α`: every quadrisection from `AB` has `β` between
+`β' = 180° - 2α` and `β'' = 90° - α/2`, at most `β''`. -/
+@[euler "E730, 64"]
+theorem angle_mem_of_not_acute {α β t : ℝ} (h0 : π / 2 ≤ α) (h1 : α < π) (hβ0 : 0 < β)
+    (hβ1 : β < π) (h : Sol (cos α / sin α) (cos β / sin β) t) :
+    π - 2 * α < β ∧ β ≤ π / 2 - α / 2 := by
+  have hs : 0 < sin α := sin_pos_of_pos_of_lt_pi (by linarith [pi_pos]) h1
+  have hc : cos α ≤ 0 := cos_nonpos_of_pi_div_two_le_of_le h0 (by linarith)
+  have hb := h.b₂_le (div_nonpos_of_nonpos_of_nonneg hc hs.le)
+  rw [b₂_eq_cot (by linarith [pi_pos]) h1] at hb
+  have hp := pi_pos
+  have m : π / 2 - α / 2 ∈ Ioo 0 π := ⟨by linarith, by linarith⟩
+  exact ⟨by linarith, (cot_strictAntiOn.le_iff_ge m ⟨hβ0, hβ1⟩).1 hb⟩
+
+/-- `cot β' ≤ cot β''` when `α` is not acute. -/
+theorem b₁_le_b₂ {a : ℝ} (ha : a ≤ 0) : b₁ a ≤ b₂ a := by
+  rcases ha.lt_or_eq with ha | rfl
+  · have hs := sqrt_nonneg (1 + a ^ 2)
+    have hsq := sq_sqrt (show (0 : ℝ) ≤ 1 + a ^ 2 by positivity)
+    rw [b₁, b₂, div_le_iff_of_neg (by linarith)]
+    nlinarith
+  · simp [b₁, b₂]
+
+/-- For a right or obtuse `α` the definition `Exceptional`, made for an acute `α`, says only
+`β ≠ β''`: all quadrisections have `cot β ≥ cot β''`. -/
+theorem exceptional_iff_of_nonpos {a b : ℝ} (ha : a ≤ 0) :
+    Exceptional a b ↔ (∃ t, Sol a b t) ∧ b ≠ b₂ a := by
+  refine and_congr_right fun ⟨t, h⟩ ↦ ?_
+  have h2 := h.b₂_le ha
+  rw [uIcc_of_le (b₁_le_b₂ ha), mem_Icc]
+  constructor
+  · intro hn he; exact hn ⟨by rw [he]; exact b₁_le_b₂ ha, he.le⟩
+  · intro hn hm; exact hn (le_antisymm hm.2 h2)
+
+/-- **§ 64 corrected**, in angles and for every `α`: there is a `β` whose triangle is cut from
+`AB` and which is not between `β' = 180° - 2α` and `β'' = 90° - α/2` if and only if `α` is acute
+and `(√2 - 1)/2 < cot² α < √2 - 1`. -/
+@[euler "E730, 64"]
+theorem exceptional_angle_iff {α : ℝ} (h0 : 0 < α) (h1 : α < π) :
+    (∃ β t, 0 < β ∧ β < π ∧ Sol (cos α / sin α) (cos β / sin β) t ∧
+      β ∉ uIcc (π - 2 * α) (π / 2 - α / 2)) ↔
+    α < π / 2 ∧ (√2 - 1) / 2 < (cos α / sin α) ^ 2 ∧ (cos α / sin α) ^ 2 < √2 - 1 := by
+  have hp := pi_pos
+  have hs : 0 < sin α := sin_pos_of_pos_of_lt_pi h0 h1
+  have m2 : π / 2 - α / 2 ∈ Ioo 0 π := ⟨by linarith, by linarith⟩
+  constructor
+  · rintro ⟨β, t, hβ0, hβ1, hS, hn⟩
+    by_cases hα : α < π / 2
+    · have hc : 0 < cos α := cos_pos_of_mem_Ioo ⟨by linarith, hα⟩
+      have m1 : π - 2 * α ∈ Ioo 0 π := ⟨by linarith, by linarith⟩
+      have hE : Exceptional (cos α / sin α) (cos β / sin β) := by
+        refine ⟨⟨t, hS⟩, ?_⟩
+        rwa [b₁_eq_cot hs.ne' hc.ne', b₂_eq_cot h0 h1, ← mem_uIcc_iff_cot ⟨hβ0, hβ1⟩ m1 m2]
+      exact ⟨hα, (exceptional_iff (by positivity)).1 ⟨_, hE⟩⟩
+    · obtain ⟨k1, k2⟩ := angle_mem_of_not_acute (not_lt.1 hα) h1 hβ0 hβ1 hS
+      exact (hn (Icc_subset_uIcc ⟨k1.le, k2⟩)).elim
+  · rintro ⟨hα, hr1, hr2⟩
+    have hc : 0 < cos α := cos_pos_of_mem_Ioo ⟨by linarith, hα⟩
+    have m1 : π - 2 * α ∈ Ioo 0 π := ⟨by linarith, by linarith⟩
+    obtain ⟨b, ⟨t, hS⟩, hb⟩ := (exceptional_iff (by positivity)).2 ⟨hr1, hr2⟩
+    have hcot : cos (π / 2 - arctan b) / sin (π / 2 - arctan b) = b := by
+      rw [cos_pi_div_two_sub, sin_pi_div_two_sub, ← tan_eq_sin_div_cos, tan_arctan]
+    have mβ : π / 2 - arctan b ∈ Ioo 0 π :=
+      ⟨by linarith [arctan_lt_pi_div_two b], by linarith [neg_pi_div_two_lt_arctan b]⟩
+    refine ⟨π / 2 - arctan b, t, mβ.1, mβ.2, by rwa [hcot], fun hm ↦ hb ?_⟩
+    rw [b₁_eq_cot hs.ne' hc.ne', b₂_eq_cot h0 h1, ← hcot]
+    exact (mem_uIcc_iff_cot mβ m1 m2).1 hm
 
 end Euler.E730
