@@ -11,7 +11,7 @@ import Euler.Attr
 @[expose] public section
 
 /-!
-# Euler, E773: `a²x² + b²y²` and `a²y² + b²x²` both squares (§§ 2–28)
+# Euler, E773: `a²x² + b²y²` and `a²y² + b²x²` both squares (§§ 2–35)
 
 Leonhard Euler, « Solutio problematis difficillimi, quo hae duae formulae: aaxx + bbyy &
 aayy + bbxx quadrata reddi debent », Mémoires de l'académie des sciences de St.-Pétersbourg 11
@@ -47,7 +47,13 @@ drawn from it, with the squares of `7226` and `1913` and `v − z` for the print
 (`section_26`); the five columns for `n = 1/4`, with `187` for the printed `87` and the sign of
 the last value of column III (`section_27`); and the factor `v − 1` for `n = 1` (`section_28`).
 
-**Limits.** The harder problem of §§ 29–35 is left out.
+The harder problem of §§ 29–35, four numbers with `aabb + ccdd`, `aacc + bbdd`, `aadd + bbcc`
+all squares: the general formulas of § 30 (`section_30`), the table of § 31, all right
+(`section_31`), the shorter solution of § 32 with its three roots (`section_32`,
+`section_32_fg`), the direct solution of § 33, where two of the three products are squares only
+up to the sign (`section_33`), and its two examples (`section_34`, `section_35`).
+
+**Limits.** None for these sections. Euler leaves open how to find `P`, `R`, `T` in general.
 -/
 
 namespace Euler.E773
@@ -493,6 +499,111 @@ theorem section_28 (v z : K) :
   refine ⟨by ring, ?_⟩
   unfold Rel
   ring
+
+/-! ### The problem of the four squares (§§ 29–35) -/
+
+/-- **§ 29, p. 27**: the problem: `aabb + ccdd`, `aacc + bbdd` and `aadd + bbcc` all squares. -/
+def Solves4 {R : Type*} [CommRing R] (a b c d : R) : Prop :=
+  IsSquare (a ^ 2 * b ^ 2 + c ^ 2 * d ^ 2) ∧ IsSquare (a ^ 2 * c ^ 2 + b ^ 2 * d ^ 2) ∧
+    IsSquare (a ^ 2 * d ^ 2 + b ^ 2 * c ^ 2)
+
+/-- **§ 30, pp. 27–28**: `a = 4tu`, `b = 2(tt + 3uu)`, `c = (t − u)(t + 3u)`, `d = (t + u)(t − 3u)`
+solve the problem for every `t` and `u`. -/
+@[euler "E773, 28"]
+theorem section_30 {R : Type*} [CommRing R] (t u : R) :
+    Solves4 (4 * t * u) (2 * (t ^ 2 + 3 * u ^ 2)) ((t - u) * (t + 3 * u))
+      ((t + u) * (t - 3 * u)) :=
+  ⟨⟨t ^ 4 + 22 * t ^ 2 * u ^ 2 + 9 * u ^ 4, by ring⟩,
+    ⟨2 * (t ^ 4 - 2 * t ^ 3 * u + 2 * t ^ 2 * u ^ 2 + 6 * t * u ^ 3 + 9 * u ^ 4), by ring⟩,
+    ⟨2 * (t ^ 4 + 2 * t ^ 3 * u + 2 * t ^ 2 * u ^ 2 - 6 * t * u ^ 3 + 9 * u ^ 4), by ring⟩⟩
+
+/-- A column `t, u, a, b, c, d` of the table of § 31 agrees with § 30, up to the signs of `c`
+and `d`. -/
+def Column31 (col : List ℤ) : Bool :=
+  match col with
+  | [t, u, a, b, c, d] =>
+    a == 4 * t * u && b == 2 * (t ^ 2 + 3 * u ^ 2) && c ^ 2 == ((t - u) * (t + 3 * u)) ^ 2 &&
+      d ^ 2 == ((t + u) * (t - 3 * u)) ^ 2
+  | _ => false
+
+/-- **§ 31, p. 28**: the simplest case `t = 2`, `u = 1` gives `8, 14, 5, 3`, and the nine columns
+of the table are right. -/
+@[euler "E773, 28"]
+theorem section_31 : [[2, 1, 8, 14, 5, 3], [1, 2, 8, 26, 7, 15], [4, 1, 16, 38, 21, 5],
+    [1, 4, 16, 98, 39, 55], [4, 3, 48, 86, 13, 35], [5, 2, 40, 74, 33, 7],
+    [2, 5, 40, 158, 51, 91], [5, 4, 80, 146, 17, 63], [4, 5, 80, 182, 19, 99]].all Column31 := by
+  decide +kernel
+
+/-- **§ 32, p. 28**: if `ff + 3gg = hh`, as for `f = tt − 3uu`, `g = 2tu`, `h = tt + 3uu`, then
+`a = 2g`, `b = 2h`, `c = f + g`, `d = f − g` solve the problem, with the roots `ff + 7gg`,
+`2(ff − fg + 2gg)` and `2(ff + fg + 2gg)`; and `c − d = a`. -/
+@[euler "E773, 28"]
+theorem section_32 {R : Type*} [CommRing R] {f g h : R} (hh : f ^ 2 + 3 * g ^ 2 = h ^ 2) :
+    (2 * g) ^ 2 * (2 * h) ^ 2 + (f + g) ^ 2 * (f - g) ^ 2 = (f ^ 2 + 7 * g ^ 2) ^ 2 ∧
+    (2 * g) ^ 2 * (f + g) ^ 2 + (2 * h) ^ 2 * (f - g) ^ 2 =
+      (2 * (f ^ 2 - f * g + 2 * g ^ 2)) ^ 2 ∧
+    (2 * g) ^ 2 * (f - g) ^ 2 + (2 * h) ^ 2 * (f + g) ^ 2 =
+      (2 * (f ^ 2 + f * g + 2 * g ^ 2)) ^ 2 ∧
+    (f + g) - (f - g) = 2 * g := by
+  refine ⟨by linear_combination -(16 * g ^ 2) * hh, by linear_combination -(4 * (f - g) ^ 2) * hh,
+    by linear_combination -(4 * (f + g) ^ 2) * hh, by ring⟩
+
+/-- **§ 32**: `f = tt − 3uu`, `g = 2tu` give `ff + 3gg = (tt + 3uu)²`. -/
+theorem section_32_fg {R : Type*} [CommRing R] (t u : R) :
+    (t ^ 2 - 3 * u ^ 2) ^ 2 + 3 * (2 * t * u) ^ 2 = (t ^ 2 + 3 * u ^ 2) ^ 2 := by ring
+
+/-- `(pp − qq)/(2pq)`, the form of `P`, `R` and `T` in § 33. -/
+def tangentForm {K : Type*} [Field K] (p q : K) : K := (p ^ 2 - q ^ 2) / (2 * p * q)
+
+/-- **§ 33, p. 29**: with `p = 4fg`, `q = s = u = ff + 3gg`, `r = ff + 2fg − 3gg`,
+`t = ff − 2fg − 3gg`, the products of `P`, `R`, `T` two by two are squares, those of `PR` and `RT`
+up to the sign, which does not matter since only `PP`, `RR`, `TT` enter the problem. -/
+@[euler "E773, 29"]
+theorem section_33 [CharZero K] {f g : K} (hf : f ≠ 0) (hg : g ≠ 0) (hq : f ^ 2 + 3 * g ^ 2 ≠ 0)
+    (hr : f ^ 2 + 2 * f * g - 3 * g ^ 2 ≠ 0) (ht : f ^ 2 - 2 * f * g - 3 * g ^ 2 ≠ 0) :
+    let q := f ^ 2 + 3 * g ^ 2
+    let P := tangentForm (4 * f * g) q
+    let R := tangentForm (f ^ 2 + 2 * f * g - 3 * g ^ 2) q
+    let T := tangentForm (f ^ 2 - 2 * f * g - 3 * g ^ 2) q
+    P * R = -((f - 3 * g) * (f + g) / (2 * q)) ^ 2 ∧
+      P * T = ((f - g) * (f + 3 * g) / (2 * q)) ^ 2 ∧ R * T = -(2 * f * g / q) ^ 2 := by
+  intro q P R T
+  have h2 : (2 : K) ≠ 0 := two_ne_zero
+  have hp : 2 * (4 * f * g) * q ≠ 0 := by simp [hf, hg, hq, q]
+  have hr' : 2 * (f ^ 2 + 2 * f * g - 3 * g ^ 2) * q ≠ 0 := by simp [hr, hq, q]
+  have ht' : 2 * (f ^ 2 - 2 * f * g - 3 * g ^ 2) * q ≠ 0 := by simp [ht, hq, q]
+  simp only [P, R, T, tangentForm]
+  refine ⟨?_, ?_, ?_⟩ <;> rw [div_mul_div_comm, div_pow] <;> (try rw [← neg_div]) <;>
+    first
+    | rw [div_eq_div_iff (mul_ne_zero hp hr') (pow_ne_zero 2 (mul_ne_zero h2 hq))]
+    | rw [div_eq_div_iff (mul_ne_zero hp ht') (pow_ne_zero 2 (mul_ne_zero h2 hq))]
+    | rw [div_eq_div_iff (mul_ne_zero hr' ht') (pow_ne_zero 2 hq)]
+  all_goals simp only [q]; ring
+
+/-- **§ 34, p. 29**, Example 1: `p, q = 6, 1`, `r, s = 5, 2`, `t, u = 8, 7` give `P = 35/12`,
+`R = 21/20`, `T = 15/112`, `√PR = 7/4`, `√PT = 5/8`, `√RT = 3/8`, so `8, 3, 5, 14`, a solution. -/
+@[euler "E773, 29"]
+theorem section_34 :
+    tangentForm (6 : ℚ) 1 = 35 / 12 ∧ tangentForm (5 : ℚ) 2 = 21 / 20 ∧
+    tangentForm (8 : ℚ) 7 = 15 / 112 ∧
+    (35 / 12 : ℚ) * (21 / 20) = (7 / 4) ^ 2 ∧ (35 / 12 : ℚ) * (15 / 112) = (5 / 8) ^ 2 ∧
+    (21 / 20 : ℚ) * (15 / 112) = (3 / 8) ^ 2 ∧ Solves4 (8 : ℤ) 3 5 14 := by
+  refine ⟨by norm_num [tangentForm], by norm_num [tangentForm], by norm_num [tangentForm],
+    by norm_num, by norm_num, by norm_num, ⟨74, by norm_num⟩, ⟨58, by norm_num⟩,
+    ⟨113, by norm_num⟩⟩
+
+/-- **§ 35, pp. 29–30**, Example 2: `p, q = 6, 5`, `r, s = 8, 3`, `t, u = 27, 22` give
+`P = 11/60`, `R = 55/48`, `T = 245/1188`, `√PR = 11/24`, `√PT = 7/36`, `√RT = 35/72`, so
+`72, 35, 14, 33`, a solution not of the form of § 30. -/
+@[euler "E773, 29"]
+theorem section_35 :
+    tangentForm (6 : ℚ) 5 = 11 / 60 ∧ tangentForm (8 : ℚ) 3 = 55 / 48 ∧
+    tangentForm (27 : ℚ) 22 = 245 / 1188 ∧
+    (11 / 60 : ℚ) * (55 / 48) = (11 / 24) ^ 2 ∧ (11 / 60 : ℚ) * (245 / 1188) = (7 / 36) ^ 2 ∧
+    (55 / 48 : ℚ) * (245 / 1188) = (35 / 72) ^ 2 ∧ Solves4 (72 : ℤ) 35 14 33 := by
+  refine ⟨by norm_num [tangentForm], by norm_num [tangentForm], by norm_num [tangentForm],
+    by norm_num, by norm_num, by norm_num, ⟨2562, by norm_num⟩, ⟨1533, by norm_num⟩,
+    ⟨2426, by norm_num⟩⟩
 
 end General
 
