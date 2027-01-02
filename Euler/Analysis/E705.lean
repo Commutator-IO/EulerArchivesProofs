@@ -28,11 +28,13 @@ rational numbers, with a rule for splitting `A tang 1/p`. E705 transforms the se
 **What this file proves.** The splittings and the rule of E74 (`splittings`, `split_rule`); the
 transformed series, for every real `t` (`hasSum_arctan`); the values of `u` (`ratios`); the formula
 for `π` (`pi_eq`); that the first five terms of the series for `3/79` make a decimal that stops at
-the 26th place (`five_terms`); and the figures of `π` that E705 prints (`eight_figures`,
-`sixteen_figures`).
+the 26th place (`five_terms`); the figures of `π` that E705 prints (`eight_figures`,
+`sixteen_figures`); and the 127 decimals that E74 copies from Lagny, all right but the 113th, `7`
+for `8` (`figures_127`), computed from the formula of E705 and its series with the rest bounded
+(`arctan_bounds`).
 
-**Limits.** The figures of `π` are checked against Mathlib's bounds of `π`, not recomputed from
-Euler's terms, and the 127 figures quoted in E74 are not checked. The proof of the series is not
+**Limits.** The figures that E705 prints are checked against Mathlib's bounds of `π`, not
+recomputed from Euler's own terms. The proof of the series is not
 his: the coefficients are the integrals of `(1 − ss)ᵏ` from `0` to `1`.
 -/
 
@@ -181,5 +183,99 @@ first sixteen figures are right. The next is not: `π` has `2` where the print h
 theorem sixteen_figures :
     3.141592653589793 < π ∧ π < 3.141592653589794 ∧ 3.1415926535897932 < π :=
   ⟨by linarith [pi_gt_d20], by linarith [pi_lt_d20], by linarith [pi_gt_d20]⟩
+
+/-- Euler's coefficients `c k` as rational numbers, to compute with. -/
+def cq : ℕ → ℚ
+  | 0 => 1
+  | k + 1 => cq k * ((2 * k + 2) / (2 * k + 3))
+
+theorem c_eq_cq (k : ℕ) : c k = cq k := by
+  induction k with
+  | zero => simp [c, cq]
+  | succ k ih => rw [c, cq, ih]; push_cast; ring
+
+theorem c_nonneg (k : ℕ) : 0 ≤ c k := by
+  rw [c_eq_cq]
+  induction k with
+  | zero => simp [cq]
+  | succ k ih => rw [cq]; push_cast; positivity
+
+theorem c_le_one (k : ℕ) : c k ≤ 1 := by
+  induction k with
+  | zero => simp [c]
+  | succ k ih =>
+    rw [c]
+    have h : (2 * (k : ℝ) + 2) / (2 * k + 3) ≤ 1 := by
+      rw [div_le_one (by positivity)]; linarith
+    calc c k * ((2 * k + 2) / (2 * k + 3)) ≤ 1 * 1 :=
+          mul_le_mul ih h (by positivity) zero_le_one
+      _ = 1 := one_mul 1
+
+/-- The first `N` terms of the transformed series of `A tang t`, in rational numbers. -/
+def partialArc (t : ℚ) (N : ℕ) : ℚ :=
+  ∑ k ∈ Finset.range N, t / (1 + t ^ 2) * (cq k * (t ^ 2 / (1 + t ^ 2)) ^ k)
+
+/-- `A tang t` lies between the first `N` terms of its transformed series and these with the rest
+bounded by a geometric series. -/
+theorem arctan_bounds {t : ℚ} (ht : 0 ≤ t) (N : ℕ) :
+    (partialArc t N : ℝ) ≤ arctan t ∧ arctan t ≤ partialArc t N +
+      t / (1 + t ^ 2) * (t ^ 2 / (1 + t ^ 2)) ^ N / (1 - t ^ 2 / (1 + t ^ 2)) := by
+  have h := hasSum_arctan (t : ℝ)
+  set u : ℝ := (t : ℝ) ^ 2 / (1 + (t : ℝ) ^ 2) with hu
+  set A : ℝ := (t : ℝ) / (1 + (t : ℝ) ^ 2) with hA
+  have htr : (0 : ℝ) ≤ t := by exact_mod_cast ht
+  have hu0 : 0 ≤ u := by positivity
+  have hu1 : u < 1 := by rw [hu, div_lt_one (by positivity)]; linarith
+  have hA0 : 0 ≤ A := by positivity
+  have hp : (partialArc t N : ℝ) = ∑ k ∈ Finset.range N, A * (c k * u ^ k) := by
+    simp only [partialArc, c_eq_cq]; push_cast; rfl
+  have hf0 : ∀ k, 0 ≤ A * (c k * u ^ k) := fun k ↦
+    mul_nonneg hA0 (mul_nonneg (c_nonneg k) (pow_nonneg hu0 k))
+  have e := (h.summable.sum_add_tsum_nat_add N).symm
+  rw [h.tsum_eq] at e
+  rw [hp]
+  refine ⟨?_, ?_⟩
+  · have h0 : 0 ≤ ∑' k : ℕ, A * (c (k + N) * u ^ (k + N)) := tsum_nonneg fun k ↦ hf0 (k + N)
+    rw [e]; linarith
+  · rw [e]
+    have hg : HasSum (fun k : ℕ ↦ A * u ^ N * u ^ k) (A * u ^ N * (1 - u)⁻¹) :=
+      (hasSum_geometric_of_lt_one hu0 hu1).mul_left _
+    have hle : ∑' k : ℕ, A * (c (k + N) * u ^ (k + N)) ≤ A * u ^ N * (1 - u)⁻¹ := by
+      refine ((summable_nat_add_iff N).2 h.summable).tsum_le_tsum (fun k ↦ ?_) hg.summable
+        |>.trans hg.tsum_eq.le
+      rw [pow_add]
+      have := c_le_one (k + N)
+      have h1 : 0 ≤ u ^ k * u ^ N := by positivity
+      nlinarith [mul_le_mul_of_nonneg_right this h1]
+    rw [div_eq_mul_inv]
+    linarith
+
+/-- **E74, § 2, p. 223**: of the 127 decimals of `π` that Euler copies, « the first hundred due to
+Machin, all of them to Lagny », the 113th is wrong: `π` has `8` there, where the print has `7`.
+The other 126 are right: `T`, the printed decimal with that figure put right, is the true one cut
+at the 127th place. Computed from `π = 20 A tang 1/7 + 8 A tang 3/79` and the series of E705. -/
+@[euler "E74, 223"]
+theorem figures_127 :
+    let T : ℚ := (3141592653589793238462643383279502884197 * 10 ^ 88 +
+      1693993751058209749445923078164062862089 * 10 ^ 48 +
+      986280348253421170679821480865132823066470938446) / 10 ^ 127
+    let printed : ℚ := (3141592653589793238462643383279502884197 * 10 ^ 88 +
+      1693993751058209749445923078164062862089 * 10 ^ 48 +
+      986280348253421170679821480865132723066470938446) / 10 ^ 127
+    printed + 1 / 10 ^ 113 = T ∧ (T : ℝ) < π ∧ π < T + 1 / 10 ^ 127 := by
+  intro T printed
+  have h7 := arctan_bounds (t := 1 / 7) (by norm_num) 78
+  have h79 := arctan_bounds (t := 3 / 79) (by norm_num) 46
+  have hlo : T < 20 * partialArc (1 / 7) 78 + 8 * partialArc (3 / 79) 46 := by decide +kernel
+  have hhi : 20 * partialArc (1 / 7) 78 + 8 * partialArc (3 / 79) 46 +
+      20 * ((1 / 7) / (1 + (1 / 7) ^ 2) * ((1 / 7) ^ 2 / (1 + (1 / 7) ^ 2)) ^ 78 /
+        (1 - (1 / 7) ^ 2 / (1 + (1 / 7) ^ 2))) +
+      8 * ((3 / 79) / (1 + (3 / 79) ^ 2) * ((3 / 79) ^ 2 / (1 + (3 / 79) ^ 2)) ^ 46 /
+        (1 - (3 / 79) ^ 2 / (1 + (3 / 79) ^ 2))) < T + 1 / 10 ^ 127 := by decide +kernel
+  have hlo' := (Rat.cast_lt (K := ℝ)).2 hlo
+  have hhi' := (Rat.cast_lt (K := ℝ)).2 hhi
+  push_cast at hlo' hhi' h7 h79
+  rw [pi_eq]
+  refine ⟨by norm_num [T, printed], by linarith [h7.1, h79.1], by linarith [h7.2, h79.2]⟩
 
 end Euler.E705
