@@ -34,8 +34,13 @@ The reduction of § 4: a fraction `pq(pp − qq)/(rs(rr − ss))` equal to `tt/u
 `section_11`), with `+ 5t⁴` in `z` where § 9 prints `− 5t⁴` (`section_9_printed`), and their two
 tables, all of whose columns are right (`table_10`, `table_12`).
 
-**Limits.** The third particular solution (§ 13), Euler's derivation of the values of `v` and `z`
-(§§ 14–23), his other examples (§§ 24–28) and the harder problem of §§ 29–35 are left out.
+The third particular solution (`section_13`) and its table, with `2969`, `386` and `5426` for the
+printed `2919`, `368` and `6426` (`table_13`). The general method: the equation between `v` and `z`
+(`section_16`), the two steps that give new values (`rel_nextZ`, `rel_nextV`), the five primitive
+cases (`section_17`) and the chains of Cases I and II (`section_18`, `section_19`).
+
+**Limits.** The chains of Cases III–V (§§ 21–23), the examples for given squares `n`
+(§§ 24–28) and the harder problem of §§ 29–35 are left out.
 -/
 
 namespace Euler.E773
@@ -192,5 +197,130 @@ theorem table_12 : [[1, 1, 3, 4, 1, 1, 5, 5], [2, 1, 3, 5, 7, 4, 29, 37],
     [5, 4, 30, 41, 136, 35, 4325, 5674], [6, 1, 9, 37, 71, 204, 7575, 3205]].all
       (Column (-1)) = true := by
   decide +kernel
+
+/-- **§ 13, p. 18**, the third particular solution: `a = (t − u)(t + 3u)`, `b = 2(tt + 3uu)`,
+`x = (t + u)(t − 3u)`, `y = 4tu`, with `z = (tt + 3uu)² + 16ttuu` and
+`v = 2tt(t − u)² + 2uu(t + 3u)²`. -/
+@[euler "E773, 18"]
+theorem section_13 {R : Type*} [CommRing R] (t u : R) :
+    ((t - u) * (t + 3 * u)) ^ 2 * ((t + u) * (t - 3 * u)) ^ 2 +
+        (2 * (t ^ 2 + 3 * u ^ 2)) ^ 2 * (4 * t * u) ^ 2 =
+      ((t ^ 2 + 3 * u ^ 2) ^ 2 + 16 * t ^ 2 * u ^ 2) ^ 2 ∧
+    ((t - u) * (t + 3 * u)) ^ 2 * (4 * t * u) ^ 2 +
+        (2 * (t ^ 2 + 3 * u ^ 2)) ^ 2 * ((t + u) * (t - 3 * u)) ^ 2 =
+      (2 * t ^ 2 * (t - u) ^ 2 + 2 * u ^ 2 * (t + 3 * u) ^ 2) ^ 2 :=
+  ⟨by ring, by ring⟩
+
+/-- A column of the third table: `t, u, a, b, x, y, z, v`, the numbers of the formulas up to the
+sign, and both forms the squares of `z` and `v`. -/
+def Column13 (c : List ℤ) : Bool :=
+  match c with
+  | [t, u, a, b, x, y, z, v] =>
+    a ^ 2 == ((t - u) * (t + 3 * u)) ^ 2 && b == 2 * (t ^ 2 + 3 * u ^ 2) &&
+    x ^ 2 == ((t + u) * (t - 3 * u)) ^ 2 && y == 4 * t * u &&
+    a ^ 2 * x ^ 2 + b ^ 2 * y ^ 2 == z ^ 2 && a ^ 2 * y ^ 2 + b ^ 2 * x ^ 2 == v ^ 2
+  | _ => false
+
+/-- **§ 13, p. 18**: the table of the third solution, with `2969`, `386` and `5426` for the
+printed `2919`, `368` and `6426`, which are not the roots. -/
+@[euler "E773, 18"]
+theorem table_13 : [[2, 1, 5, 14, 3, 8, 113, 58], [1, 2, 7, 26, 15, 8, 233, 394],
+    [4, 1, 21, 38, 5, 16, 617, 386], [1, 4, 39, 98, 55, 16, 2657, 5426],
+    [4, 3, 13, 86, 35, 48, 4153, 3074], [5, 2, 33, 74, 7, 40, 2969, 1418],
+    [2, 5, 51, 158, 91, 40, 7841, 14522], [5, 4, 17, 146, 63, 80, 11729, 9298],
+    [4, 5, 19, 182, 99, 80, 14681, 18082]].all Column13 = true ∧
+    33 ^ 2 * 7 ^ 2 + 74 ^ 2 * 40 ^ 2 ≠ (2919 : ℤ) ^ 2 ∧
+    21 ^ 2 * 16 ^ 2 + 38 ^ 2 * 5 ^ 2 ≠ (368 : ℤ) ^ 2 ∧
+    39 ^ 2 * 16 ^ 2 + 98 ^ 2 * 55 ^ 2 ≠ (6426 : ℤ) ^ 2 := by
+  refine ⟨by decide +kernel, by norm_num, by norm_num, by norm_num⟩
+
+/-! ### The general solution (§§ 15–19) -/
+
+section General
+
+variable {K : Type*} [Field K]
+
+/-- **§ 16, p. 19**: the equation between `v` and `z`. -/
+def Rel (n v z : K) : Prop := (n + 2 * z) * v ^ 2 - z * (2 * n + z) * v + n * (z ^ 2 - 1) = 0
+
+/-- **§§ 15–16**: `(v³ − n)/(v − n) = (v − z)²` is the equation of § 16; the terms ordered by `z`
+give `(n − v)zz − 2v(n − v)z − n(1 − vv) = 0`. -/
+@[euler "E773, 19"]
+theorem section_16 {n v z : K} (hv : v - n ≠ 0) :
+    ((v ^ 3 - n) / (v - n) = (v - z) ^ 2 ↔ Rel n v z) ∧
+    (Rel n v z ↔ (n - v) * z ^ 2 - 2 * v * (n - v) * z - n * (1 - v ^ 2) = 0) := by
+  constructor
+  · rw [div_eq_iff hv, Rel]
+    constructor <;> intro h <;> linear_combination h
+  · rw [Rel]
+    constructor <;> intro h <;> linear_combination h
+
+/-- **§ 16**: `z′ = 2v − z`. -/
+@[euler "E773, 20"]
+theorem rel_nextZ {n v z : K} (h : Rel n v z) : Rel n v (2 * v - z) := by
+  unfold Rel at *
+  linear_combination h
+
+/-- **§ 16**: `v′ = z(z + 2n)/(2z + n) − v`. -/
+@[euler "E773, 20"]
+theorem rel_nextV {n v z : K} (h : Rel n v z) (hz : 2 * z + n ≠ 0) :
+    Rel n (z * (z + 2 * n) / (2 * z + n) - v) z := by
+  unfold Rel at *
+  set s := z * (z + 2 * n) / (2 * z + n)
+  have hs : s * (2 * z + n) = z * (z + 2 * n) := div_mul_cancel₀ _ hz
+  linear_combination h + (s - 2 * v) * hs
+
+/-- **§ 17, p. 20**: the five primitive cases. -/
+@[euler "E773, 20"]
+theorem section_17 [CharZero K] {n : K} (hn : n ≠ 0) :
+    Rel n 0 1 ∧ Rel n 0 (-1) ∧ Rel n 1 0 ∧ Rel n (-1) 0 ∧
+      Rel n ((4 - n ^ 2) / (3 * n)) (-(n / 2)) := by
+  unfold Rel
+  refine ⟨by ring, by ring, by ring, by ring, ?_⟩
+  field_simp
+  ring
+
+/-- **§ 18, p. 21**, Case I, from `v = 0`, `z = 1`: `v = (1 + 2n)/(2 + n)`, `z = 3n/(2 + n)`,
+`v = 4(nn + n − 2)/(nn + 10n + 16) = 4(n − 1)/(n + 8)`, `z = (5nn − 16n − 16)/(nn + 10n + 16)`. -/
+@[euler "E773, 21"]
+theorem section_18 [CharZero K] {n : K} (hn : n ≠ 0) (h2 : n + 2 ≠ 0) (h8 : n + 8 ≠ 0) :
+    1 * (1 + 2 * n) / (2 * 1 + n) - 0 = (1 + 2 * n) / (2 + n) ∧
+    2 * ((1 + 2 * n) / (2 + n)) - 1 = 3 * n / (2 + n) ∧
+    3 * n / (2 + n) * (3 * n / (2 + n) + 2 * n) / (2 * (3 * n / (2 + n)) + n) -
+        (1 + 2 * n) / (2 + n) = 4 * (n ^ 2 + n - 2) / (n ^ 2 + 10 * n + 16) ∧
+    4 * (n ^ 2 + n - 2) / (n ^ 2 + 10 * n + 16) = 4 * (n - 1) / (n + 8) ∧
+    2 * (4 * (n - 1) / (n + 8)) - 3 * n / (2 + n) =
+      (5 * n ^ 2 - 16 * n - 16) / (n ^ 2 + 10 * n + 16) := by
+  have h2' : 2 + n ≠ 0 := by rwa [add_comm]
+  have h16 : n ^ 2 + 10 * n + 16 ≠ 0 := by
+    rw [show n ^ 2 + 10 * n + 16 = (n + 2) * (n + 8) by ring]; exact mul_ne_zero h2 h8
+  have e3 : 2 * (3 * n / (2 + n)) + n = n * (n + 8) / (2 + n) := by field_simp; ring
+  refine ⟨by field_simp; ring, by field_simp; ring, ?_, ?_, ?_⟩
+  · rw [e3, show n ^ 2 + 10 * n + 16 = (n + 2) * (n + 8) by ring]
+    field_simp
+    ring
+  · rw [div_eq_div_iff h16 h8]; ring
+  · rw [show n ^ 2 + 10 * n + 16 = (n + 2) * (n + 8) by ring]
+    field_simp
+    ring
+
+/-- **§ 19, pp. 21–22**, Case II, from `v = 0`, `z = −1`: `v = (1 − 2n)/(n − 2)`,
+`z = −3n/(n − 2)`, `v = −4(n + 1)/(n − 8)`. -/
+@[euler "E773, 21"]
+theorem section_19 [CharZero K] {n : K} (hn : n ≠ 0) (h2 : n - 2 ≠ 0) (h8 : n - 8 ≠ 0) :
+    -1 * (-1 + 2 * n) / (2 * -1 + n) - 0 = (1 - 2 * n) / (n - 2) ∧
+    2 * ((1 - 2 * n) / (n - 2)) - -1 = -(3 * n) / (n - 2) ∧
+    -(3 * n) / (n - 2) * (-(3 * n) / (n - 2) + 2 * n) / (2 * (-(3 * n) / (n - 2)) + n) -
+        (1 - 2 * n) / (n - 2) = -(4 * (n + 1)) / (n - 8) := by
+  have e3 : 2 * (-(3 * n) / (n - 2)) + n = n * (n - 8) / (n - 2) := by field_simp; ring
+  refine ⟨?_, by field_simp; ring, ?_⟩
+  · rw [show (2 : K) * -1 + n = n - 2 by ring]
+    field_simp
+    ring
+  rw [e3]
+  field_simp
+  ring
+
+end General
 
 end Euler.E773
