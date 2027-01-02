@@ -36,8 +36,11 @@ added (`second_coefficient`). As it is printed the step is worse than the one it
 **A triple factor (§ 1184, p. 446).** The rule leaves out a part of the integral. For
 `P = (1 + zz)³`, `X = 1`, where `y = 1`, it gives `y = 1/4` (`page_446`).
 
-**Limits.** `sin θ = 0`, where the term is a multiple of `e^x` or `e^(−x)`, is left out. Nothing is
-said of sums taken in a wider sense.
+When `sin θ = 0` the term is a multiple of `e^x` or `e^(−x)`; its derivatives keep their size,
+and the series has no sum either, unless the term is `0` (`not_tendsto_of_sin_eq_zero`,
+`not_summable'`).
+
+**Limits.** Nothing is said of sums taken in a wider sense.
 -/
 
 namespace Euler.E366
@@ -104,6 +107,56 @@ theorem not_summable {A θ : ℝ} (hA : A ≠ 0) (hθ : sin θ ≠ 0) (ζ x s : 
   have := (h.comp (tendsto_add_atTop_nat 1)).sub h
   rw [sub_self] at this
   exact this.congr fun n ↦ by simp [Finset.sum_range_succ]
+
+/-- When `sin θ = 0` the term is a multiple of `e^x` or of `e^(−x)`, and its derivatives keep
+their size: they do not tend to `0` either, unless the term is `0`. -/
+theorem not_tendsto_of_sin_eq_zero {A θ ζ : ℝ} (hA : A ≠ 0) (hθ : sin θ = 0) (hζ : cos ζ ≠ 0)
+    (x : ℝ) : ¬ Tendsto (fun n ↦ iteratedDeriv n (term A θ ζ) x) atTop (𝓝 0) := by
+  have hc : |cos θ| = 1 := by
+    have := sin_sq_add_cos_sq θ
+    rw [hθ] at this
+    have h1 : cos θ ^ 2 = 1 ^ 2 := by linarith
+    rw [← abs_one]; exact sq_eq_sq_iff_abs_eq_abs _ _ |>.1 h1
+  have key (n : ℕ) : |cos (x * sin θ + ζ + n * θ)| = |cos ζ| := by
+    induction n with
+    | zero => simp [hθ]
+    | succ n ih =>
+      rw [Nat.cast_succ, show x * sin θ + ζ + (n + 1) * θ = x * sin θ + ζ + n * θ + θ by ring,
+        cos_add, ← ih, hθ, mul_zero, mul_zero, sub_zero, abs_mul, hc, mul_one]
+  intro h
+  have h1 := h.abs
+  rw [abs_zero] at h1
+  have h2 : (fun n ↦ |iteratedDeriv n (term A θ ζ) x|) =
+      fun _ ↦ |A * exp (x * cos θ)| * |cos ζ| := by
+    ext n
+    rw [iteratedDeriv_term, term, ← add_assoc, abs_mul, key]
+  rw [h2] at h1
+  have := tendsto_nhds_unique tendsto_const_nhds h1
+  have hne : |A * exp (x * cos θ)| * |cos ζ| ≠ 0 := by
+    have := exp_ne_zero (x * cos θ)
+    positivity
+  exact hne this
+
+/-- In the other case, `sin θ = 0` and `cos ζ = 0`, the added term is `0`. -/
+theorem term_eq_zero {A θ ζ : ℝ} (hθ : sin θ = 0) (hζ : cos ζ = 0) : term A θ ζ = 0 := by
+  ext x
+  simp [term, hθ, hζ]
+
+/-- **p. 460, § 1199**, for every angle: unless the added term is `0`, the series of its
+derivatives has no sum, at any `x`. -/
+@[euler "E366, 460"]
+theorem not_summable' {A θ ζ : ℝ} (hA : A ≠ 0) (h : term A θ ζ ≠ 0) (x s : ℝ) :
+    ¬ Tendsto (fun n ↦ ∑ k ∈ Finset.range n, iteratedDeriv k (term A θ ζ) x) atTop (𝓝 s) := by
+  intro hs
+  have ht : Tendsto (fun n ↦ iteratedDeriv n (term A θ ζ) x) atTop (𝓝 0) := by
+    have := (hs.comp (tendsto_add_atTop_nat 1)).sub hs
+    rw [sub_self] at this
+    exact this.congr fun n ↦ by simp [Finset.sum_range_succ]
+  by_cases hθ : sin θ = 0
+  · by_cases hζ : cos ζ = 0
+    · exact h (term_eq_zero hθ hζ)
+    · exact not_tendsto_of_sin_eq_zero hA hθ hζ x ht
+  · exact not_tendsto hA hθ ζ x ht
 
 /-- **pp. 459–460, § 1198**: Euler's subtraction. If `X = y + y′ + y″ + ⋯` and the series of the
 derivatives, `y′ + y″ + ⋯`, has the sum `X′`, then `y = X − X′`: nothing can be added. -/
