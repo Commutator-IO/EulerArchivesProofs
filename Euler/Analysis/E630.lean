@@ -22,7 +22,8 @@ abscondita investigandi », Nova Acta Academiae Scientiarum Imperialis Petropoli
 `1` (`k = 0, 1, 2, 3`) as `Σ ± C(k, j) l((n + p + j + 1)/(n + j + 1))`; Examples IX–XI the same with
 `x^(n + p)/(lx)² − xⁿ(1/(lx)² + p/lx)`, as `Σ ± C(k, j)((n + p + j + 1) l(…) − p)`. Example XII
 integrates `xⁿ⁺ᵖ` three times with respect to `p`. The integral from `0` to `1` of
-`xⁿ⁺ᵖ/(lx)³ − xⁿ(1/(lx)³ + p/(lx)² + pp/(2 lx))` is `½(n + p + 1)² l (n + p + 1)/(n + 1) + ¾pp − ½(n + 1)p`.
+`xⁿ⁺ᵖ/(lx)³ − xⁿ(1/(lx)³ + p/(lx)² + pp/(2 lx))` is
+`½(n + p + 1)² l (n + p + 1)/(n + 1) + ¾pp − ½(n + 1)p`.
 
 **What this file proves.** Both sums, for every `k` and real `n, p ≥ 0` (`weighted_one`,
 `weighted_two`), and Examples V–XI as printed (`example_five` … `example_eleven`), the last with
