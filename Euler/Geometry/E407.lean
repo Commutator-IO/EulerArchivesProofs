@@ -28,8 +28,21 @@ the diagonals too have the same sum of squares.
 which is what the page says; the examples of pp. 101–106 (`square_57`, `square_63`, `square_71`,
 `square_99`, `square_103`, `square_106`, `last_square`), with the misprints put right.
 
-**Limits.** That the solution for sixteen numbers contains all the others (p. 103), which Euler
-finds hard to doubt, is not proved.
+**All the others.** The solution for sixteen numbers contains all the others, in the form that is
+true (p. 103): every square of sixteen whole numbers with the conditions and a negative determinant
+is the square of p. 102 for eight whole numbers, up to a common factor (`page_103`); one with a
+positive determinant becomes so once the signs of its second column are changed (`page_103_flip`),
+and is never so as it stands (`not_all`), since the square of p. 102 has the determinant
+`−(aa + bb + cc + dd)²(pp + qq + rr + ss)²` (`det_sixteen`). So the example of p. 103 is not itself
+of the form of p. 102: it is the square for `5, 5, 1, 0` and `4, 3, 2, 1` with the second column's
+signs changed (`square_103_sixteen`). The proof reads `a, b, c, d` and `p, q, r, s` back from the
+square as a matrix `quat M` of rank one, using the minors of order two (Cauchy–Binet and the pairing
+of complementary minors).
+
+**Limits.** The claim of p. 103 holds only up to the signs of one column; the factor `t` is rational
+and is not shown to be `1`, or to come from whole numbers `a, …, s` with
+`(aa + bb + cc + dd)(pp + qq + rr + ss) = N`. The question of p. 104, whether such solutions exist
+for `25`, `36` or more numbers, is not taken up.
 -/
 
 namespace Euler.E407
@@ -201,5 +214,477 @@ theorem simplest {N : ℕ} (hN : N < 57) {a b c d e f g h i : ℤ}
   simp only [ho, third, t h4, t h5, t h6, Bool.not_true, Bool.false_or, Bool.not_eq_true',
     decide_eq_false_iff_not, List.cons_append, List.nil_append] at key
   exact key
+
+/-- The pairs of indices `01, 02, 03, 12, 13, 23`. -/
+def pairs : Fin 6 → Fin 4 × Fin 4 := ![(0, 1), (0, 2), (0, 3), (1, 2), (1, 3), (2, 3)]
+
+/-- The `2 × 2` minors of a square of sixteen numbers. -/
+def minors {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) : Matrix (Fin 6) (Fin 6) R :=
+  Matrix.of fun u v ↦ M (pairs u).1 (pairs v).1 * M (pairs u).2 (pairs v).2 -
+    M (pairs u).1 (pairs v).2 * M (pairs u).2 (pairs v).1
+
+theorem minors_apply {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) (u v : Fin 6) :
+    minors M u v = M (pairs u).1 (pairs v).1 * M (pairs u).2 (pairs v).2 -
+      M (pairs u).1 (pairs v).2 * M (pairs u).2 (pairs v).1 := rfl
+
+/-- The pairing of the minors with their complements. -/
+def hodge : Matrix (Fin 6) (Fin 6) ℚ :=
+  !![0, 0, 0, 0, 0, 1; 0, 0, 0, 0, -1, 0; 0, 0, 0, 1, 0, 0; 0, 0, 1, 0, 0, 0;
+    0, -1, 0, 0, 0, 0; 1, 0, 0, 0, 0, 0]
+
+/-- The minors of a product (Cauchy–Binet). -/
+theorem minors_mul (M P : Matrix (Fin 4) (Fin 4) ℚ) : minors (M * P) = minors M * minors P := by
+  ext u v
+  fin_cases u <;> fin_cases v <;>
+    simp [minors, pairs, Matrix.mul_apply, Fin.sum_univ_succ] <;> ring
+
+theorem minors_transpose (M : Matrix (Fin 4) (Fin 4) ℚ) : minors Mᵀ = (minors M)ᵀ := by
+  ext u v
+  fin_cases u <;> fin_cases v <;> simp [minors, pairs] <;> ring
+
+theorem minors_smul_one (N : ℚ) : minors (N • 1 : Matrix (Fin 4) (Fin 4) ℚ) = N ^ 2 • 1 := by
+  ext u v
+  fin_cases u <;> fin_cases v <;> simp [minors, pairs, Matrix.one_apply] <;> ring
+
+/-- The determinant of a square of sixteen numbers. -/
+theorem det_four {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) : M.det =
+    M 0 0 * M 1 1 * M 2 2 * M 3 3 - M 0 0 * M 1 1 * M 2 3 * M 3 2 - M 0 0 * M 1 2 * M 2 1 * M 3 3
+      + M 0 0 * M 1 2 * M 2 3 * M 3 1 + M 0 0 * M 1 3 * M 2 1 * M 3 2
+      - M 0 0 * M 1 3 * M 2 2 * M 3 1 - M 0 1 * M 1 0 * M 2 2 * M 3 3
+      + M 0 1 * M 1 0 * M 2 3 * M 3 2 + M 0 1 * M 1 2 * M 2 0 * M 3 3
+      - M 0 1 * M 1 2 * M 2 3 * M 3 0 - M 0 1 * M 1 3 * M 2 0 * M 3 2
+      + M 0 1 * M 1 3 * M 2 2 * M 3 0 + M 0 2 * M 1 0 * M 2 1 * M 3 3
+      - M 0 2 * M 1 0 * M 2 3 * M 3 1 - M 0 2 * M 1 1 * M 2 0 * M 3 3
+      + M 0 2 * M 1 1 * M 2 3 * M 3 0 + M 0 2 * M 1 3 * M 2 0 * M 3 1
+      - M 0 2 * M 1 3 * M 2 1 * M 3 0 - M 0 3 * M 1 0 * M 2 1 * M 3 2
+      + M 0 3 * M 1 0 * M 2 2 * M 3 1 + M 0 3 * M 1 1 * M 2 0 * M 3 2
+      - M 0 3 * M 1 1 * M 2 2 * M 3 0 - M 0 3 * M 1 2 * M 2 0 * M 3 1
+      + M 0 3 * M 1 2 * M 2 1 * M 3 0 := by
+  rw [Matrix.det_succ_row_zero]
+  simp [Fin.sum_univ_succ, Matrix.det_fin_three, Fin.succAbove]
+  ring
+
+/-- The minors paired with their complements give the determinant. -/
+theorem minors_hodge (M : Matrix (Fin 4) (Fin 4) ℚ) :
+    (minors M)ᵀ * hodge * minors M = M.det • hodge := by
+  rw [det_four]
+  ext u v
+  fin_cases u <;> fin_cases v <;>
+    simp [minors, pairs, hodge, Matrix.mul_apply, Fin.sum_univ_succ, Function.swap] <;> ring
+/-- The sixteen products `ap, aq, …, ds` read back from a square (times `4` and a factor): the
+square `spread (vecMulVec ![a, b, c, d] ![p, q, r, s])` gives
+`4 (aa + bb + cc + dd)(pp + qq + rr + ss) • vecMulVec ![a, b, c, d] ![p, q, r, s]`. -/
+def quat {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) : Matrix (Fin 4) (Fin 4) R :=
+  !![
+    M 0 0 - M 1 1 - M 2 2 - M 3 3, M 0 1 + M 1 0 - M 2 3 + M 3 2,
+    M 0 2 + M 1 3 + M 2 0 - M 3 1, M 0 3 - M 1 2 + M 2 1 + M 3 0;
+    -M 0 1 - M 1 0 - M 2 3 + M 3 2, M 0 0 - M 1 1 + M 2 2 + M 3 3,
+    M 0 3 - M 1 2 - M 2 1 - M 3 0, -M 0 2 - M 1 3 + M 2 0 - M 3 1;
+    -M 0 2 + M 1 3 - M 2 0 - M 3 1, -M 0 3 - M 1 2 - M 2 1 + M 3 0,
+    M 0 0 + M 1 1 - M 2 2 + M 3 3, M 0 1 - M 1 0 - M 2 3 - M 3 2;
+    -M 0 3 - M 1 2 + M 2 1 - M 3 0, M 0 2 - M 1 3 - M 2 0 - M 3 1,
+    -M 0 1 + M 1 0 - M 2 3 - M 3 2, M 0 0 + M 1 1 + M 2 2 - M 3 3]
+
+/-- The square of p. 102, as a linear function of the products `ap, aq, …, ds`. -/
+def spread {R : Type*} [CommRing R] (X : Matrix (Fin 4) (Fin 4) R) : Matrix (Fin 4) (Fin 4) R :=
+  !![
+    X 0 0 + X 1 1 + X 2 2 + X 3 3, X 0 1 - X 1 0 + X 2 3 - X 3 2,
+    X 0 2 - X 1 3 - X 2 0 + X 3 1, X 0 3 + X 1 2 - X 2 1 - X 3 0;
+    X 0 1 - X 1 0 - X 2 3 + X 3 2, -X 0 0 - X 1 1 + X 2 2 + X 3 3,
+    -X 0 3 - X 1 2 - X 2 1 - X 3 0, X 0 2 - X 1 3 + X 2 0 - X 3 1;
+    X 0 2 + X 1 3 - X 2 0 - X 3 1, X 0 3 - X 1 2 - X 2 1 + X 3 0,
+    -X 0 0 + X 1 1 - X 2 2 + X 3 3, -X 0 1 - X 1 0 - X 2 3 - X 3 2;
+    X 0 3 - X 1 2 + X 2 1 - X 3 0, -X 0 2 - X 1 3 - X 2 0 - X 3 1,
+    X 0 1 + X 1 0 - X 2 3 - X 3 2, -X 0 0 + X 1 1 + X 2 2 - X 3 3]
+
+/-- The square is read back from `quat`. -/
+theorem spread_quat (M : Matrix (Fin 4) (Fin 4) ℚ) : spread (quat M) = (4 : ℚ) • M := by
+  ext k l
+  fin_cases k <;> fin_cases l <;> simp [spread, quat] <;> ring
+
+theorem spread_smul (c : ℚ) (X : Matrix (Fin 4) (Fin 4) ℚ) : spread (c • X) = c • spread X := by
+  ext k l
+  fin_cases k <;> fin_cases l <;> simp [spread] <;> ring
+
+/-- The square of p. 102 is `spread` of the products `ap, aq, …, ds`. -/
+theorem sixteen_eq (a b c d p q r s : ℤ) :
+    (sixteen a b c d p q r s).map (Int.cast : ℤ → ℚ) =
+      spread (vecMulVec ![(a : ℚ), b, c, d] ![(p : ℚ), q, r, s]) := by
+  ext k l
+  fin_cases k <;> fin_cases l <;> simp [sixteen, spread, vecMulVec]
+
+/-- The products of the two quaternions: the `2 × 2` minors of `quat M` vanish. -/
+theorem quat_minor {M : Matrix (Fin 4) (Fin 4) ℚ} {N : ℚ}
+    (o : ∀ i j, ∑ k, M i k * M j k = if i = j then N else 0)
+    (t : ∀ i j, ∑ k, M k i * M k j = if i = j then N else 0)
+    (hh : ∀ u v, (hodge * minors M + minors M * hodge) u v = 0) :
+    ∀ i k j l, i < k → j < l → quat M i j * quat M k l = quat M i l * quat M k j := by
+  intro i k j l
+  fin_cases i <;> fin_cases k <;> fin_cases j <;> fin_cases l <;> intro h1 h2 <;>
+    try first | exact absurd h1 (by decide) | exact absurd h2 (by decide)
+  · linear_combination (norm := skip) -(o 2 2 - o 0 0) - (o 3 3 - o 0 0) + (t 0 0 - o 0 0) + (t 1
+        1 - o 0 0) - 2 * hh 0 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 3 + o 1 2 + t 0 3 + t 1 2 - hh 0 1 + hh 0 4 + hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 2 + o 1 3 - t 0 2 + t 1 3 - hh 0 2 - hh 0 3 + hh 2 0 -
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 2 - o 1 3 - t 0 2 + t 1 3 - hh 0 2 - hh 0 3 - hh 2 0 +
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 3 + o 1 2 - t 0 3 - t 1 2 + hh 0 1 - hh 0 4 + hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -(o 1 1 - o 0 0) + (t 0 0 - o 0 0) + (t 1 1 - o 0 0) - 2 *
+        hh 0 0
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 3 + o 1 2 - t 0 3 + t 1 2 + hh 0 1 + hh 0 4 - hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -(o 1 1 - o 0 0) - (o 3 3 - o 0 0) + (t 0 0 - o 0 0) + (t 2
+        2 - o 0 0) + 2 * hh 1 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 1 + o 2 3 + t 0 1 + t 2 3 - hh 1 2 - hh 1 3 + hh 2 1 +
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 1 - o 2 3 + t 0 1 + t 2 3 - hh 1 2 - hh 1 3 - hh 2 1 -
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) (o 2 2 - o 0 0) - (t 0 0 - o 0 0) - (t 2 2 - o 0 0) + 2 * hh
+        1 1
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 3 - o 1 2 - t 0 3 + t 1 2 - hh 0 1 - hh 0 4 - hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 2 + o 1 3 + t 0 2 + t 1 3 + hh 0 2 - hh 0 3 - hh 2 0 -
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 1 + o 2 3 - t 0 1 + t 2 3 + hh 1 2 - hh 1 3 - hh 2 1 +
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) (o 3 3 - o 0 0) - (t 1 1 - o 0 0) - (t 2 2 - o 0 0) - 2 * hh
+        2 3
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) (o 1 1 - o 0 0) + (o 2 2 - o 0 0) - (t 1 1 - o 0 0) - (t 2 2
+        - o 0 0) - 2 * hh 2 2
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 1 + o 2 3 + t 0 1 - t 2 3 + hh 1 2 - hh 1 3 + hh 2 1 -
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 2 - o 1 3 + t 0 2 + t 1 3 - hh 0 2 + hh 0 3 - hh 2 0 -
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 2 - o 1 3 + t 0 2 + t 1 3 + hh 0 2 - hh 0 3 + hh 2 0 +
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 1 - o 2 3 - t 0 1 + t 2 3 + hh 1 2 - hh 1 3 + hh 2 1 -
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) (o 1 1 - o 0 0) + (o 2 2 - o 0 0) - (t 1 1 - o 0 0) - (t 2 2
+        - o 0 0) + 2 * hh 2 2
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) (o 3 3 - o 0 0) - (t 1 1 - o 0 0) - (t 2 2 - o 0 0) + 2 * hh
+        2 3
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 1 - o 2 3 + t 0 1 - t 2 3 + hh 1 2 - hh 1 3 - hh 2 1 +
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 2 + o 1 3 + t 0 2 + t 1 3 - hh 0 2 + hh 0 3 + hh 2 0 +
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 3 + o 1 2 + t 0 3 - t 1 2 - hh 0 1 - hh 0 4 - hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) (o 2 2 - o 0 0) - (t 0 0 - o 0 0) - (t 2 2 - o 0 0) - 2 * hh
+        1 1
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 1 + o 2 3 - t 0 1 - t 2 3 - hh 1 2 - hh 1 3 - hh 2 1 -
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 1 - o 2 3 - t 0 1 - t 2 3 - hh 1 2 - hh 1 3 + hh 2 1 +
+        hh 2 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -(o 1 1 - o 0 0) - (o 3 3 - o 0 0) + (t 0 0 - o 0 0) + (t 2
+        2 - o 0 0) - 2 * hh 1 4
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 3 - o 1 2 + t 0 3 - t 1 2 + hh 0 1 + hh 0 4 - hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -(o 1 1 - o 0 0) + (t 0 0 - o 0 0) + (t 1 1 - o 0 0) + 2 *
+        hh 0 0
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 3 - o 1 2 + t 0 3 + t 1 2 + hh 0 1 - hh 0 4 + hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -o 0 2 - o 1 3 - t 0 2 + t 1 3 + hh 0 2 + hh 0 3 + hh 2 0 -
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 2 + o 1 3 - t 0 2 + t 1 3 + hh 0 2 + hh 0 3 - hh 2 0 +
+        hh 2 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) o 0 3 - o 1 2 - t 0 3 - t 1 2 - hh 0 1 + hh 0 4 + hh 1 0 -
+        hh 1 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+  · linear_combination (norm := skip) -(o 2 2 - o 0 0) - (o 3 3 - o 0 0) + (t 0 0 - o 0 0) + (t 1
+        1 - o 0 0) + 2 * hh 0 5
+    simp only [Matrix.add_apply, Matrix.mul_apply, Fin.sum_univ_succ, Fin.sum_univ_zero]
+    simp [quat, minors_apply, pairs, hodge]
+    ring
+
+/-- The conditions on the rows give those on the columns. -/
+theorem transpose_mul_self {M : Matrix (Fin 4) (Fin 4) ℚ} {N : ℚ} (hN : N ≠ 0)
+    (h : M * Mᵀ = N • 1) : Mᵀ * M = N • 1 := by
+  have h1 : (N⁻¹ • M) * Mᵀ = 1 := by
+    rw [smul_mul_assoc, h, smul_smul, inv_mul_cancel₀ hN, one_smul]
+  have h2 := mul_eq_one_comm.1 h1
+  rw [Matrix.mul_smul] at h2
+  rw [← h2, smul_smul, mul_inv_cancel₀ hN, one_smul]
+
+/-- A square of the sign of p. 102 gives a matrix `quat M` of rank one. -/
+theorem quat_rank_one {M : Matrix (Fin 4) (Fin 4) ℚ} {N : ℚ} (hN : N ≠ 0)
+    (h : M * Mᵀ = N • 1) (hd : M.det = -N ^ 2) (i j k l : Fin 4) :
+    quat M i j * quat M k l = quat M i l * quat M k j := by
+  have hT := transpose_mul_self hN h
+  have o : ∀ i j, ∑ k, M i k * M j k = if i = j then N else 0 := by
+    intro i j
+    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun h i) j
+  have t : ∀ i j, ∑ k, M k i * M k j = if i = j then N else 0 := by
+    intro i j
+    simpa [Matrix.mul_apply, Matrix.one_apply] using congrFun (congrFun hT i) j
+  have hW : minors M * (minors M)ᵀ = N ^ 2 • 1 := by
+    rw [← minors_transpose, ← minors_mul, h, minors_smul_one]
+  have key : (N ^ 2) • (hodge * minors M) = (N ^ 2) • -(minors M * hodge) := by
+    calc (N ^ 2) • (hodge * minors M) = minors M * ((minors M)ᵀ * hodge * minors M) := by
+          rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, hW, smul_mul_assoc, smul_mul_assoc,
+            Matrix.one_mul]
+      _ = _ := by rw [minors_hodge, hd, Matrix.mul_smul, neg_smul, smul_neg]
+  have hh : ∀ u v, (hodge * minors M + minors M * hodge) u v = 0 := by
+    intro u v
+    rw [smul_right_injective _ (pow_ne_zero 2 hN) key, neg_add_cancel]
+    rfl
+  have m := quat_minor o t hh
+  rcases lt_trichotomy i k with hik | rfl | hik
+  · rcases lt_trichotomy j l with hjl | rfl | hjl
+    · exact m i k j l hik hjl
+    · ring
+    · exact (m i k l j hik hjl).symm
+  · ring
+  · rcases lt_trichotomy j l with hjl | rfl | hjl
+    · linear_combination -m k i j l hik hjl
+    · ring
+    · linear_combination m k i l j hik hjl
+
+/-- A square of the sign of p. 102, with rational numbers, is of the form of p. 102. -/
+theorem of_det_neg {M : Matrix (Fin 4) (Fin 4) ℚ} {N : ℚ} (hN : N ≠ 0)
+    (h : M * Mᵀ = N • 1) (hd : M.det = -N ^ 2) :
+    ∃ x y : Fin 4 → ℚ, ∃ t : ℚ, M = t • spread (vecMulVec x y) := by
+  have r := quat_rank_one hN h hd
+  obtain ⟨i0, j0, h0⟩ : ∃ i j, quat M i j ≠ 0 := by
+    by_contra hc
+    push Not at hc
+    have h4 := spread_quat M
+    have hq : spread (quat M) = 0 := by
+      ext k l
+      fin_cases k <;> fin_cases l <;> simp [spread, hc]
+    rw [hq] at h4
+    have hM : M = 0 := (smul_eq_zero.1 h4.symm).resolve_left (by norm_num)
+    have := congrFun (congrFun h 0) 0
+    simp [hM] at this
+    exact hN this.symm
+  refine ⟨fun i ↦ quat M i j0, fun j ↦ quat M i0 j, (4 * quat M i0 j0)⁻¹, ?_⟩
+  have hv : vecMulVec (fun i ↦ quat M i j0) (fun j ↦ quat M i0 j) = quat M i0 j0 • quat M := by
+    ext i j
+    simp only [vecMulVec, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul]
+    linear_combination r i j0 i0 j
+  rw [hv, spread_smul, spread_quat, smul_smul, smul_smul,
+    show (4 * quat M i0 j0)⁻¹ * quat M i0 j0 * 4 = 1 by field_simp, one_smul]
+
+/-- Rational numbers brought to a common denominator. -/
+theorem common_den (x : Fin 4 → ℚ) : ∃ D : ℚ, D ≠ 0 ∧ ∃ n : Fin 4 → ℤ, ∀ i, D * x i = n i := by
+  refine ⟨∏ j, ((x j).den : ℚ), Finset.prod_ne_zero_iff.2 fun j _ ↦ by positivity,
+    fun i ↦ (x i).num * ∏ j ∈ Finset.univ.erase i, ((x j).den : ℤ), fun i ↦ ?_⟩
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
+  push_cast
+  rw [← Rat.mul_den_eq_num (x i)]
+  ring
+
+/-- The determinant of the square of p. 102. -/
+theorem det_sixteen (a b c d p q r s : ℤ) : (sixteen a b c d p q r s).det =
+    -((a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2) ^ 2 * (p ^ 2 + q ^ 2 + r ^ 2 + s ^ 2) ^ 2) := by
+  rw [det_four]
+  simp [sixteen]
+  ring
+
+theorem det_map (M : Matrix (Fin 4) (Fin 4) ℤ) : (M.map (Int.cast : ℤ → ℚ)).det = M.det :=
+  (RingHom.map_det (Int.castRingHom ℚ) M).symm
+
+/-- The conditions fix the determinant up to its sign. -/
+theorem det_sq {M : Matrix (Fin 4) (Fin 4) ℤ} {N : ℤ} (h : M * Mᵀ = N • 1) :
+    M.det ^ 2 = N ^ 4 := by
+  have := congrArg Matrix.det h
+  rw [Matrix.det_mul, Matrix.det_transpose, Matrix.det_smul, Matrix.det_one] at this
+  simpa [sq] using this
+
+/-- **§ XXXVI, p. 103**: every square of sixteen whole numbers satisfying the conditions, with a
+negative determinant, is the square of p. 102 for eight whole numbers `a, b, c, d, p, q, r, s`,
+up to a common factor. -/
+@[euler "E407, 103"]
+theorem page_103 {M : Matrix (Fin 4) (Fin 4) ℤ} {N : ℤ} (h : Good M N) (hd : M.det < 0) :
+    ∃ a b c d p q r s : ℤ, ∃ t : ℚ,
+      M.map (Int.cast : ℤ → ℚ) = t • (sixteen a b c d p q r s).map (Int.cast : ℤ → ℚ) := by
+  have hN : N ≠ 0 := by
+    rintro rfl
+    have := det_sq h.1
+    simp at this
+    omega
+  have hQ : M.map (Int.cast : ℤ → ℚ) * (M.map (Int.cast : ℤ → ℚ))ᵀ = (N : ℚ) • 1 := by
+    ext i j
+    have := congrFun (congrFun h.1 i) j
+    simp only [Matrix.mul_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul,
+      Matrix.map_apply, Matrix.transpose_apply] at this ⊢
+    exact_mod_cast this
+  have hdQ : (M.map (Int.cast : ℤ → ℚ)).det = -(N : ℚ) ^ 2 := by
+    have h2 := det_sq h.1
+    have h3 : M.det = -N ^ 2 := by
+      have : (M.det + N ^ 2) * (M.det - N ^ 2) = 0 := by linear_combination h2
+      rcases mul_eq_zero.1 this with h4 | h4
+      · linarith
+      · nlinarith
+    rw [det_map, h3]
+    push_cast
+    ring
+  obtain ⟨x, y, t, hM⟩ := of_det_neg (by exact_mod_cast hN) hQ hdQ
+  obtain ⟨D, hD, n, hn⟩ := common_den x
+  obtain ⟨E, hE, k, hk⟩ := common_den y
+  refine ⟨n 0, n 1, n 2, n 3, k 0, k 1, k 2, k 3, t * (D * E)⁻¹, ?_⟩
+  have hv : vecMulVec ![(n 0 : ℚ), n 1, n 2, n 3] ![(k 0 : ℚ), k 1, k 2, k 3] =
+      (D * E) • vecMulVec x y := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [vecMulVec, ← hn, ← hk] <;> ring
+  rw [sixteen_eq, hv, spread_smul, smul_smul, hM, mul_assoc, inv_mul_cancel₀ (mul_ne_zero hD hE),
+    mul_one]
+
+/-- The sign of the second column, changed. -/
+def colSign : Matrix (Fin 4) (Fin 4) ℤ := diagonal ![1, -1, 1, 1]
+
+/-- **§ XXXVI, p. 103**: every square of sixteen whole numbers satisfying the conditions, with a
+positive determinant, is the square of p. 102 once the signs of its second column are changed. -/
+@[euler "E407, 103"]
+theorem page_103_flip {M : Matrix (Fin 4) (Fin 4) ℤ} {N : ℤ} (h : Good M N) (hd : 0 < M.det) :
+    ∃ a b c d p q r s : ℤ, ∃ t : ℚ, (M * colSign).map (Int.cast : ℤ → ℚ) =
+      t • (sixteen a b c d p q r s).map (Int.cast : ℤ → ℚ) := by
+  have hF : colSign * colSignᵀ = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [colSign, Matrix.mul_apply, Fin.sum_univ_four]
+  have hFF : colSignᵀ * colSign = 1 := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [colSign, Matrix.mul_apply, Fin.sum_univ_four]
+  refine page_103 (N := N) ⟨?_, ?_⟩ ?_
+  · rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc colSign, hF, Matrix.one_mul, h.1]
+  · rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Mᵀ, h.2, smul_mul_assoc,
+      Matrix.one_mul, Matrix.mul_smul, hFF]
+  · rw [Matrix.det_mul]
+    simp [colSign, Fin.prod_univ_four]
+    exact hd
+
+/-- **§ XXXVI, p. 103**: the squares of p. 102 do not contain all the others: those with a
+positive determinant are left out. -/
+@[euler "E407, 103"]
+theorem not_all {M : Matrix (Fin 4) (Fin 4) ℤ} (hd : 0 < M.det) (a b c d p q r s : ℤ) (t : ℚ) :
+    M.map (Int.cast : ℤ → ℚ) ≠ t • (sixteen a b c d p q r s).map (Int.cast : ℤ → ℚ) := by
+  intro hM
+  have := congrArg Matrix.det hM
+  rw [Matrix.det_smul, det_map, det_map, det_sixteen] at this
+  simp at this
+  have h1 : (0 : ℚ) < M.det := by exact_mod_cast hd
+  nlinarith [sq_nonneg (t ^ 2), sq_nonneg ((a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 : ℚ) *
+    (p ^ 2 + q ^ 2 + r ^ 2 + s ^ 2) * t ^ 2)]
+
+/-- **§ XXXV, p. 103**: the example of p. 103 is the square of p. 102 for `a, b, c, d = 5, 5, 1, 0`
+and `p, q, r, s = 4, 3, 2, 1`, with the signs of the second column changed; as printed, with a
+positive determinant, it is of the form of p. 102 for no numbers (`not_all`). -/
+@[euler "E407, 103"]
+theorem square_103_sixteen :
+    sixteen 5 5 1 0 4 3 2 1 * colSign =
+      !![37, 4, 1, 12; -6, 33, -18, 9; 11, 8, -7, -36; -2, 19, 34, -3] ∧
+    (!![37, 4, 1, 12; -6, 33, -18, 9; 11, 8, -7, -36; -2, 19, 34, -3] :
+      Matrix (Fin 4) (Fin 4) ℤ).det = 1530 ^ 2 := by
+  constructor
+  · ext i j
+    fin_cases i <;> fin_cases j <;> simp [sixteen, colSign, Matrix.mul_apply, Fin.sum_univ_four]
+  · rw [det_four]
+    simp
 
 end Euler.E407
