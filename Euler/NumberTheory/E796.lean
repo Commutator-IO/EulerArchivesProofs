@@ -27,8 +27,19 @@ are odd when they have no common divisor (`page_105`); that the table is complet
 (`table_complete`, `table_right`), so that `149, 241, 269` are the smallest (`page_107`); the
 rules of pp. 115 and 117 (`page_115`, `page_117`).
 
-**Limits.** The first two methods (§§ 8–25) are not formalised. Euler does not say that his table
-is complete.
+The first attempts and the first two methods: the formulas of §§ 4–6 and the roots
+`149, 269, 241` (`section_4`, `section_5`, `section_6`); the uniqueness identity of § 9
+(`section_9`); the residues `1` and `3` modulo `8` (`section_11`) and the table of § 12
+(`section_12`); Euler's proof, by Fermat's theorem, that a prime `8n + 1` divides some `c⁴ⁿ + 1`
+and a prime `8n + 3` divides `2⁴ⁿ⁺¹ + 1` (`section_13`, `section_14`); the first method
+(`section_14_product`, `section_16`, `section_17`, `section_18`, `sections_19_20`) with its
+examples (`section_21`) and table, where the last `r` is `17`, printed `289` (`section_22`); the
+second method (`section_23`, `section_24`) with its examples, where `g = −51` is printed `51`
+(`section_25`).
+
+**Limits.** That every prime `8n + 1` or `8n + 3` is `aa + 2bb` (§ 13), which Euler's argument
+reduces to the divisibility proved here, is not proved. Euler does not say that his table is
+complete.
 -/
 
 namespace Euler.E796
@@ -288,5 +299,279 @@ theorem page_107 {x y z : ℕ} (hxy : x < y) (hyz : y < z) (hz : z ≤ 269)
   have := table_complete hxy hyz (by omega) hg h
   simp only [table, List.mem_cons, Prod.mk.injEq, List.not_mem_nil, or_false] at this
   omega
+
+/-! ### The first attempts and the first two methods (§§ 4–25) -/
+
+/-- The three conditions with their roots `p`, `q`, `r`. -/
+def Roots (x y z p q r : ℤ) : Prop :=
+  y ^ 2 + z ^ 2 - x ^ 2 = p ^ 2 ∧ x ^ 2 + z ^ 2 - y ^ 2 = q ^ 2 ∧ x ^ 2 + y ^ 2 - z ^ 2 = r ^ 2
+
+/-- **§ 4, pp. 106–107**: `x = bb + ab − aa`, `y = aa + ab − bb`, `z = aa + bb` satisfy the first
+two conditions, and the third becomes `a⁴ + b⁴ − 4aabb`. -/
+@[euler "E796, 106"]
+theorem section_4 {R : Type*} [CommRing R] (a b : R) :
+    let x := b ^ 2 + a * b - a ^ 2
+    let y := a ^ 2 + a * b - b ^ 2
+    let z := a ^ 2 + b ^ 2
+    y ^ 2 + z ^ 2 - x ^ 2 = (a ^ 2 - b ^ 2 + 2 * a * b) ^ 2 ∧
+    x ^ 2 + z ^ 2 - y ^ 2 = (a ^ 2 - b ^ 2 - 2 * a * b) ^ 2 ∧
+    x ^ 2 + y ^ 2 - z ^ 2 = a ^ 4 + b ^ 4 - 4 * a ^ 2 * b ^ 2 := by
+  intro x y z
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- **§ 5, p. 107**: with `a = b(z + 2)`, `a⁴ + b⁴ − 4aabb = b⁴(z⁴ + 8z³ + 20zz + 16z + 1)`, which
+differs from `(zz + 8z + 1)²` by `8z³ + 46zz`; so `z = −23/4`, `a = 15`, `b = 4`, and the roots
+`149, 269, 241` with `329, 89, 191`. -/
+@[euler "E796, 107"]
+theorem section_5 {R : Type*} [CommRing R] (b z : R) :
+    (b * (z + 2)) ^ 4 + b ^ 4 - 4 * (b * (z + 2)) ^ 2 * b ^ 2 =
+        b ^ 4 * (z ^ 4 + 8 * z ^ 3 + 20 * z ^ 2 + 16 * z + 1) ∧
+      (z ^ 2 + 8 * z + 1) ^ 2 - (z ^ 4 + 8 * z ^ 3 + 20 * z ^ 2 + 16 * z + 1) =
+        8 * z ^ 3 + 46 * z ^ 2 ∧
+      ((8 : ℚ) * (-23 / 4) ^ 3 + 46 * (-23 / 4) ^ 2 = 0 ∧
+      ((4 : ℤ) ^ 2 + 15 * 4 - 15 ^ 2, 15 ^ 2 + 15 * 4 - 4 ^ 2, 15 ^ 2 + 4 ^ 2) = (-149, 269, 241) ∧
+      (15 : ℤ) ^ 4 + 4 ^ 4 - 4 * 15 ^ 2 * 4 ^ 2 = 191 ^ 2 ∧ Roots 149 269 241 329 89 191) := by
+  refine ⟨by ring, by ring, by norm_num, by norm_num, by norm_num, ?_⟩
+  unfold Roots
+  norm_num
+
+/-- **§ 6, p. 107**: `y + x = 2a(a + b)` and `y − x = 2b(a − b)` make the third condition the square
+of `aa + 2ab − bb`, but `x = z`. -/
+@[euler "E796, 107"]
+theorem section_6 {R : Type*} [CommRing R] (a b : R) :
+    let x := a ^ 2 + b ^ 2
+    let y := a ^ 2 + 2 * a * b - b ^ 2
+    y + x = 2 * a * (a + b) ∧ y - x = 2 * b * (a - b) ∧
+      x ^ 2 + y ^ 2 - (a ^ 2 + b ^ 2) ^ 2 = (a ^ 2 + 2 * a * b - b ^ 2) ^ 2 := by
+  intro x y
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- **§ 9, p. 108**: from `2a = mf + 2ng` and `2b = nf − mg`,
+`4(aa + 2bb) = (ff + 2gg)(mm + 2nn)`. -/
+@[euler "E796, 108"]
+theorem section_9 {R : Type*} [CommRing R] (m n f g : R) :
+    (m * f + 2 * n * g) ^ 2 + 2 * (n * f - m * g) ^ 2 =
+      (f ^ 2 + 2 * g ^ 2) * (m ^ 2 + 2 * n ^ 2) := by
+  ring
+
+/-- **§ 11, p. 108**: an odd number `aa + 2bb` is `8n + 1` or `8n + 3`. -/
+@[euler "E796, 108"]
+theorem section_11 {a b : ℤ} (ha : Odd a) :
+    (a ^ 2 + 2 * b ^ 2) % 8 = 1 ∨ (a ^ 2 + 2 * b ^ 2) % 8 = 3 := by
+  obtain ⟨k, rfl⟩ := ha
+  rcases Int.even_or_odd' b with ⟨j, rfl | rfl⟩ <;>
+    rcases Int.even_or_odd' k with ⟨i, rfl | rfl⟩ <;>
+    ring_nf <;> omega
+
+/-- **§ 12, p. 108**: the decompositions of the table are right. -/
+@[euler "E796, 108"]
+theorem section_12 : [(17, 3, 2), (41, 3, 4), (73, 1, 6), (89, 9, 2), (97, 5, 6), (113, 9, 4),
+    (137, 3, 8), (3, 1, 1), (11, 3, 1), (19, 1, 3), (43, 5, 3), (59, 3, 5), (67, 7, 3),
+    (83, 9, 1), (107, 3, 7), (131, 9, 5), (139, 11, 3)].all
+      (fun t : ℕ × ℕ × ℕ ↦ t.1 == t.2.1 ^ 2 + 2 * t.2.2 ^ 2 && t.1.Prime) = true := by
+  decide +kernel
+
+/-- **§ 13, p. 109**: a prime `8n + 1` divides some `c⁴ⁿ + 1`, which is
+`(c²ⁿ − 1)² + 2c²ⁿ`, of the form `aa + 2bb`. -/
+@[euler "E796, 109"]
+theorem section_13 {p n : ℕ} [Fact p.Prime] (h : p = 8 * n + 1) :
+    ∃ c : ℤ, (p : ℤ) ∣ c ^ (4 * n) + 1 ∧
+      c ^ (4 * n) + 1 = (c ^ (2 * n) - 1) ^ 2 + 2 * c ^ (2 * n) := by
+  have hp2 : ringChar (ZMod p) ≠ 2 := by rw [ZMod.ringChar_zmod_n]; omega
+  obtain ⟨a, ha⟩ := FiniteField.exists_nonsquare hp2
+  have a0 : a ≠ 0 := by rintro rfl; exact ha ⟨0, by simp⟩
+  have hd : p / 2 = 4 * n := by omega
+  have key : a ^ (4 * n) = -1 := by
+    rw [← hd]
+    rcases ZMod.pow_div_two_eq_neg_one_or_one p a0 with h1 | h1
+    · exact absurd ((ZMod.euler_criterion p a0).2 h1) ha
+    · exact h1
+  refine ⟨(a.val : ℤ), ?_, by ring⟩
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  push_cast
+  rw [ZMod.natCast_zmod_val, key]
+  ring
+
+/-- **§ 14, p. 109**: a prime `8n + 3` divides `2⁴ⁿ⁺¹ + 1`, which is `1 + 2(2²ⁿ)²`. -/
+@[euler "E796, 109"]
+theorem section_14 {p n : ℕ} [Fact p.Prime] (h : p = 8 * n + 3) :
+    (p : ℤ) ∣ 2 ^ (4 * n + 1) + 1 ∧ (2 : ℤ) ^ (4 * n + 1) + 1 = 1 ^ 2 + 2 * (2 ^ (2 * n)) ^ 2 := by
+  refine ⟨?_, by ring⟩
+  have hp2 : p ≠ 2 := by omega
+  have ha : ¬ IsSquare (2 : ZMod p) := by
+    rw [ZMod.exists_sq_eq_two_iff hp2]; omega
+  have a0 : (2 : ZMod p) ≠ 0 := by rintro h0; exact ha (by rw [h0]; exact ⟨0, by simp⟩)
+  have hd : p / 2 = 4 * n + 1 := by omega
+  have key : (2 : ZMod p) ^ (4 * n + 1) = -1 := by
+    rw [← hd]
+    rcases ZMod.pow_div_two_eq_neg_one_or_one p a0 with h1 | h1
+    · exact absurd ((ZMod.euler_criterion p a0).2 h1) ha
+    · exact h1
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  push_cast
+  rw [key]
+  ring
+
+/-- **§ 14, p. 109**: `(aa + 2bb)(cc + 2dd) = mm + 2nn` with `m = ac ± 2bd`, `n = bc ∓ ad`. -/
+@[euler "E796, 109"]
+theorem section_14_product {R : Type*} [CommRing R] (a b c d : R) :
+    (a ^ 2 + 2 * b ^ 2) * (c ^ 2 + 2 * d ^ 2) = (a * c + 2 * b * d) ^ 2 + 2 * (b * c - a * d) ^ 2 ∧
+    (a ^ 2 + 2 * b ^ 2) * (c ^ 2 + 2 * d ^ 2) = (a * c - 2 * b * d) ^ 2 + 2 * (b * c + a * d) ^ 2 :=
+  ⟨by ring, by ring⟩
+
+section First
+
+variable {R : Type*} [CommRing R] (a b c d f g : R)
+
+/-- The numbers of § 16. -/
+def px : R := f * (a * c + 2 * b * d) + 2 * g * (b * c - a * d)
+/-- The numbers of § 16. -/
+def qy : R := f * (a * c + 2 * b * d) - 2 * g * (b * c - a * d)
+/-- The numbers of § 16. -/
+def rz : R := f * (a * c - 2 * b * d) + 2 * g * (b * c + a * d)
+/-- The numbers of § 16. -/
+def xx : R := f * (b * c - a * d) - g * (a * c + 2 * b * d)
+/-- The numbers of § 16. -/
+def yy : R := f * (b * c - a * d) + g * (a * c + 2 * b * d)
+/-- The numbers of § 16. -/
+def zz : R := f * (b * c + a * d) - g * (a * c - 2 * b * d)
+
+/-- `F` of § 17. -/
+def bigF : R :=
+  b ^ 2 * c ^ 2 - 2 * a * b * c * d + a ^ 2 * d ^ 2 - a ^ 2 * c ^ 2 - 4 * b ^ 2 * d ^ 2
+/-- `G` of § 17. -/
+def bigG : R := a ^ 2 * c ^ 2 + 4 * a * b * c * d + 4 * b ^ 2 * d ^ 2 - 4 * b ^ 2 * c ^ 2 -
+  4 * a ^ 2 * d ^ 2
+/-- `C` of § 17. -/
+def bigC : R := -(b * c + a * d) * (a * c - 2 * b * d)
+
+/-- **§§ 15–16, pp. 109–110**: with `s = (aa + 2bb)(cc + 2dd)(ff + 2gg)`, `s = pp + 2xx`,
+`s = qq + 2yy` and `s = rr + 2zz`. -/
+@[euler "E796, 110"]
+theorem section_16 :
+    let s := (a ^ 2 + 2 * b ^ 2) * (c ^ 2 + 2 * d ^ 2) * (f ^ 2 + 2 * g ^ 2)
+    s = px a b c d f g ^ 2 + 2 * xx a b c d f g ^ 2 ∧
+      s = qy a b c d f g ^ 2 + 2 * yy a b c d f g ^ 2 ∧
+      s = rz a b c d f g ^ 2 + 2 * zz a b c d f g ^ 2 := by
+  intro s
+  simp only [s, px, qy, rz, xx, yy, zz]
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- **§ 17, p. 110**: `xx + yy + zz = Aff + Bgg + 2Cfg`, and its difference from `s` is
+`Fff + Ggg + 2Cfg`. -/
+@[euler "E796, 110"]
+theorem section_17 :
+    xx a b c d f g ^ 2 + yy a b c d f g ^ 2 + zz a b c d f g ^ 2 =
+        (3 * b ^ 2 * c ^ 2 - 2 * a * b * c * d + 3 * a ^ 2 * d ^ 2) * f ^ 2 +
+          (3 * a ^ 2 * c ^ 2 + 4 * a * b * c * d + 12 * b ^ 2 * d ^ 2) * g ^ 2 +
+          2 * bigC a b c d * f * g ∧
+    xx a b c d f g ^ 2 + yy a b c d f g ^ 2 + zz a b c d f g ^ 2 -
+        (a ^ 2 + 2 * b ^ 2) * (c ^ 2 + 2 * d ^ 2) * (f ^ 2 + 2 * g ^ 2) =
+      bigF a b c d * f ^ 2 + bigG a b c d * g ^ 2 + 2 * bigC a b c d * f * g := by
+  simp only [xx, yy, zz, bigF, bigG, bigC]
+  refine ⟨by ring, by ring⟩
+
+/-- **§§ 19–20, pp. 110–111**: the two factorisations of `F` and `G`. -/
+@[euler "E796, 110-111"]
+theorem sections_19_20 :
+    bigF a b c d = ((b + a) * c + (a + 2 * b) * d) * ((b - a) * c + (a - 2 * b) * d) ∧
+    bigG a b c d =
+      ((a + 2 * b) * c - (2 * b + 2 * a) * d) * ((a - 2 * b) * c - (2 * b - 2 * a) * d) := by
+  simp only [bigF, bigG]
+  refine ⟨by ring, by ring⟩
+
+end First
+
+/-- **§§ 17–18**: when `Fff + Ggg + 2Cfg = 0`, the six numbers solve the problem. -/
+@[euler "E796, 110"]
+theorem section_18 {a b c d f g : ℤ}
+    (h : bigF a b c d * f ^ 2 + bigG a b c d * g ^ 2 + 2 * bigC a b c d * f * g = 0) :
+    Roots (xx a b c d f g) (yy a b c d f g) (zz a b c d f g) (px a b c d f g) (qy a b c d f g)
+      (rz a b c d f g) := by
+  have e := (section_17 a b c d f g).2
+  have s := section_16 a b c d f g
+  simp only at s
+  unfold Roots
+  refine ⟨?_, ?_, ?_⟩
+  · linear_combination e + h + s.1
+  · linear_combination e + h + s.2.1
+  · linear_combination e + h + s.2.2
+
+/-- **§ 21, pp. 111–112**, the examples: `F = 0`, and the numbers and sums `s` are right, up to
+the signs, which change nothing. -/
+@[euler "E796, 111-112"]
+theorem section_21 :
+    bigF (1 : ℤ) 1 3 (-2) = 0 ∧ (xx (1 : ℤ) 1 3 (-2) 51 (-14), yy (1 : ℤ) 1 3 (-2) 51 (-14),
+      zz (1 : ℤ) 1 3 (-2) 51 (-14), px (1 : ℤ) 1 3 (-2) 51 (-14), qy (1 : ℤ) 1 3 (-2) 51 (-14),
+      rz (1 : ℤ) 1 3 (-2) 51 (-14)) = (241, 269, 149, -191, 89, 329) ∧
+    bigF (1 : ℤ) 2 3 1 = 0 ∧ (xx (1 : ℤ) 2 3 1 99 14, yy (1 : ℤ) 2 3 1 99 14,
+      zz (1 : ℤ) 2 3 1 99 14, px (1 : ℤ) 2 3 1 99 14, qy (1 : ℤ) 2 3 1 99 14,
+      rz (1 : ℤ) 2 3 1 99 14) = (397, 593, 707, 833, 553, 97) ∧
+    bigF (1 : ℤ) 2 5 (-3) = 0 ∧ (xx (1 : ℤ) 2 5 (-3) 387 (-238), yy (1 : ℤ) 2 5 (-3) 387 (-238),
+      zz (1 : ℤ) 2 5 (-3) 387 (-238), px (1 : ℤ) 2 5 (-3) 387 (-238),
+      qy (1 : ℤ) 2 5 (-3) 387 (-238), rz (1 : ℤ) 2 5 (-3) 387 (-238)) =
+      (3365, 6697, 6755, -8897, 3479, 3247) ∧
+    bigF (3 : ℤ) 1 5 (-4) = 0 ∧ (xx (3 : ℤ) 1 5 (-4) 627 322, yy (3 : ℤ) 1 5 (-4) 627 322,
+      zz (3 : ℤ) 1 5 (-4) 627 322, px (3 : ℤ) 1 5 (-4) 627 322, qy (3 : ℤ) 1 5 (-4) 627 322,
+      rz (3 : ℤ) 1 5 (-4) 627 322) = (8405, 12913, -11795, 15337, -6559, 9913) ∧
+    (3 * 17 * 2993 : ℤ) = 3 * 17 * 41 * 73 ∧
+    ((1 : ℤ) + 2) * (9 + 2 * 4) * (51 ^ 2 + 2 * 14 ^ 2) = 3 * 17 * 2993 ∧
+    ((1 : ℤ) + 2 * 4) * (9 + 2) * (99 ^ 2 + 2 * 14 ^ 2) = 9 * 11 * 10193 ∧
+    ((1 : ℤ) + 2 * 4) * (25 + 2 * 9) * (387 ^ 2 + 2 * 238 ^ 2) = 9 * 43 * 263057 ∧
+    ((9 : ℤ) + 2) * (25 + 2 * 16) * (627 ^ 2 + 2 * 322 ^ 2) = 11 * 57 * 600497 := by
+  simp only [bigF, xx, yy, zz, px, qy, rz]
+  norm_num
+
+/-- **§ 22, p. 112**: the five columns of the table are right, with `r = 17` in the last, where
+the print has its square `289`. -/
+@[euler "E796, 112"]
+theorem section_22 : Roots 241 269 149 191 89 329 ∧ Roots 397 593 707 833 553 97 ∧
+    Roots 425 373 205 23 289 527 ∧ Roots 595 769 965 1081 833 119 ∧
+    Roots 493 797 937 1127 697 17 ∧ ¬ Roots 493 797 937 1127 697 289 := by
+  unfold Roots
+  norm_num
+
+/-- **§ 23, p. 113**: `CC − FG`, and, with `m = ab/(aa − 2bb)`, the quartic of § 23. -/
+@[euler "E796, 113"]
+theorem section_23 {R : Type*} [CommRing R] (a b c d : R) :
+    bigC a b c d ^ 2 - bigF a b c d * bigG a b c d =
+      (a ^ 2 - 2 * b ^ 2) ^ 2 * c ^ 4 + 8 * (a ^ 2 - 2 * b ^ 2) * a * b * c ^ 3 * d -
+        4 * (a ^ 2 - 2 * b ^ 2) ^ 2 * c ^ 2 * d ^ 2 - 16 * (a ^ 2 - 2 * b ^ 2) * a * b * c * d ^ 3 +
+        4 * (a ^ 2 - 2 * b ^ 2) ^ 2 * d ^ 4 := by
+  simp only [bigC, bigF, bigG]
+  ring
+
+/-- **§ 24, p. 113**: with `c = 2mm + 1` and `d = 2m`, `c⁴ + 8mc³d − 4ccdd − 16mcd³ + 4d⁴` is the
+square of `cc − 4mcd + 2dd = 4mm + 1 − 12m⁴`. -/
+@[euler "E796, 113"]
+theorem section_24 {R : Type*} [CommRing R] (m : R) :
+    let c := 2 * m ^ 2 + 1
+    let d := 2 * m
+    c ^ 4 + 8 * m * c ^ 3 * d - 4 * c ^ 2 * d ^ 2 - 16 * m * c * d ^ 3 + 4 * d ^ 4 =
+        (c ^ 2 - 4 * m * c * d + 2 * d ^ 2) ^ 2 ∧
+      c ^ 2 - 4 * m * c * d + 2 * d ^ 2 = 4 * m ^ 2 + 1 - 12 * m ^ 4 := by
+  intro c d
+  refine ⟨by ring, by ring⟩
+
+/-- **§ 25, p. 113**, the examples of the second method: `a = 2`, `b = 1`, `c = 3`, `d = 2` with
+`f = 28`, `g = −51`, where the print has `51`; and `a = 3`, `b = 2`, `c = 73`, `d = 12` with
+`f = −7`, `g = 17`. The numbers are those printed, up to the signs. -/
+@[euler "E796, 113"]
+theorem section_25 :
+    bigF (2 : ℤ) 1 3 2 * 28 ^ 2 + bigG (2 : ℤ) 1 3 2 * 51 ^ 2 +
+      2 * bigC (2 : ℤ) 1 3 2 * 28 * (-51) = 0 ∧
+    (xx (2 : ℤ) 1 3 2 28 (-51), yy (2 : ℤ) 1 3 2 28 (-51), zz (2 : ℤ) 1 3 2 28 (-51),
+      px (2 : ℤ) 1 3 2 28 (-51), qy (2 : ℤ) 1 3 2 28 (-51), rz (2 : ℤ) 1 3 2 28 (-51)) =
+      (482, -538, 298, 382, 178, -658) ∧
+    bigF (2 : ℤ) 1 3 2 * 28 ^ 2 + bigG (2 : ℤ) 1 3 2 * 51 ^ 2 +
+      2 * bigC (2 : ℤ) 1 3 2 * 28 * 51 ≠ 0 ∧
+    bigF (3 : ℤ) 2 73 12 * 7 ^ 2 + bigG (3 : ℤ) 2 73 12 * 17 ^ 2 +
+      2 * bigC (3 : ℤ) 2 73 12 * (-7) * 17 = 0 ∧
+    (xx (3 : ℤ) 2 73 12 (-7) 17, yy (3 : ℤ) 2 73 12 (-7) 17, zz (3 : ℤ) 2 73 12 (-7) 17,
+      px (3 : ℤ) 2 73 12 (-7) 17, qy (3 : ℤ) 2 73 12 (-7) 17, rz (3 : ℤ) 2 73 12 (-7) 17) =
+      (-5309, 3769, -4181, 1871, -5609, 4991) ∧
+    Roots 482 538 298 382 178 658 ∧ Roots 5309 3769 4181 1871 5609 4991 := by
+  simp only [bigF, bigG, bigC, xx, yy, zz, px, qy, rz, Roots]
+  norm_num
 
 end Euler.E796
