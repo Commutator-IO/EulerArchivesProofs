@@ -37,14 +37,21 @@ roots, all different from `α`:
   which is no solution; `1/2 e^{2x}` is one.
 
 **Rule III (§ 17, p. 32).** A triple factor `(z - k)³` gives
-`e^{kx}/K · ∫ dx ∫ dx ∫ e^{-kx} X dx` with `K = D + 4Ek + 10Fkk + …`; it omits terms in the same way.
+`e^{kx}/K · ∫ dx ∫ dx ∫ e^{-kx} X dx` with `K = D + 4Ek + 10Fkk + …`; it omits terms in the same
+way.
 For `y'''' - 2y''' + 2y' - y = e^{2x}`, where `P = (z - 1)³ (z + 1)`, Rule I gives `K = -8` and the
 part `-1/24 e^{2x}`, Rule III `K = 2` and the part `1/2 e^{2x}` (`rule_three_parts`); their sum
 `11/24 e^{2x}` is no solution, and `1/3 e^{2x}` is one (`rule_three_example`).
 
+**Rules IV and VI (§ 22, pp. 32–33).** For `P = (z − 1)⁴(z + 1)` and `X = e^{2x}` Rules I and IV
+give `K = 16` and `K = 2` and the parts `1/48 e^{2x}` and `1/2 e^{2x}` (`rule_four_parts`), whose
+sum is no solution, while `1/3 e^{2x}` is (`rule_four_example`). For `P = (zz + 1)²(z + 1)` and
+`X = e^{x}` Rule VI, with `M = N = −4`, gives `−e^{x}/8` and Rule I `e^{x}/8`; their sum `0` is no
+solution, while `e^{x}/8` is (`rule_six_example`).
+
 **Limits.** `X` is infinitely differentiable, and the integrals are taken from `0`, with free
-constants. Rule III is refuted by an example only; the quadruple factors (Rule IV) and the imaginary
-ones (Rules V–VII) are not treated here.
+constants. Rules III, IV and VI are refuted by examples only. Rule V, which is right, and Rule VII
+are not treated here.
 -/
 
 open Real Polynomial Finset
@@ -497,5 +504,110 @@ theorem rule_three_example (x : ℝ) :
   · simp only [iteratedDeriv_exp2]; ring
   · intro h; linarith
   · simp only [iteratedDeriv_exp2]; ring
+
+/-- **Rule IV**, for `P = (z − 1)⁴(z + 1) = z⁵ − 3z⁴ + 2z³ + 2zz − 3z + 1` and `X = e^{2x}`: the `K`
+of Rule I for `z + 1` is `B + 2Ck + 3Dkk + 4Ek³ + 5Fk⁴ = 16` at `k = −1`, the `K` of Rule IV for
+`(z − 1)⁴` is `E + 5Fk = 2` at `k = 1`. The parts: `e^{−x}/16 · e^{3x}/3` and `e^{x}/2 · u`, where
+`u = e^{x}` has `u'''' = e^{−x} e^{2x}`. -/
+@[euler "E188, 32"]
+theorem rule_four_parts (x : ℝ) :
+    (-3 + 2 * 2 * (-1) + 3 * 2 * (-1) ^ 2 + 4 * (-3) * (-1) ^ 3 + 5 * 1 * (-1) ^ 4 : ℝ) = 16 ∧
+    (-3 + 5 * 1 * 1 : ℝ) = 2 ∧
+    iteratedDeriv 4 (fun x => 1 * exp (1 * x)) x = exp (-(1 * x)) * exp (2 * x) ∧
+    exp ((-1) * x) / 16 * (exp (3 * x) / 3) = 1 / 48 * exp (2 * x) ∧
+    exp (1 * x) / 2 * (1 * exp (1 * x)) = 1 / 2 * exp (2 * x) := by
+  refine ⟨by norm_num, by norm_num, ?_, ?_, ?_⟩
+  · rw [iteratedDeriv_exp, ← exp_add, show -(1 * x) + 2 * x = 1 * x by ring]; ring
+  · have h : exp ((-1) * x) * exp (3 * x) = exp (2 * x) := by rw [← exp_add]; ring_nf
+    rw [show exp ((-1) * x) / 16 * (exp (3 * x) / 3) = exp ((-1) * x) * exp (3 * x) / 48 by
+      ring, h]
+    ring
+  · rw [show 2 * x = 1 * x + 1 * x by ring, exp_add]; ring
+
+/-- **Rule IV**: the sum of the parts, `25/48 e^{2x}`, gives `25/16 e^{2x}`, not `e^{2x}`; the
+solution is `1/3 e^{2x}`. -/
+@[euler "E188, 32"]
+theorem rule_four_example (x : ℝ) :
+    let L : (ℝ → ℝ) → ℝ := fun y => iteratedDeriv 5 y x - 3 * iteratedDeriv 4 y x +
+      2 * iteratedDeriv 3 y x + 2 * iteratedDeriv 2 y x - 3 * iteratedDeriv 1 y x + y x
+    L (fun x => 25 / 48 * exp (2 * x)) = 25 / 16 * exp (2 * x) ∧
+      25 / 16 * exp (2 * x) ≠ exp (2 * x) ∧ L (fun x => 1 / 3 * exp (2 * x)) = exp (2 * x) := by
+  have := exp_pos (2 * x)
+  refine ⟨?_, ?_, ?_⟩
+  · simp only [iteratedDeriv_exp2]; ring
+  · intro h; linarith
+  · simp only [iteratedDeriv_exp2]; ring
+
+theorem hasDerivAt_exp_sin (x : ℝ) :
+    HasDerivAt (fun x => exp x * sin x) (exp x * sin x + exp x * cos x) x :=
+  (hasDerivAt_exp x).mul (hasDerivAt_sin x)
+
+theorem hasDerivAt_exp_cos (x : ℝ) :
+    HasDerivAt (fun x => exp x * cos x) (exp x * cos x - exp x * sin x) x := by
+  refine ((hasDerivAt_exp x).mul (hasDerivAt_cos x)).congr_deriv ?_
+  ring
+
+theorem deriv_exp_sin : deriv (fun x => exp x * sin x) = fun x => exp x * sin x + exp x * cos x :=
+  funext fun x => (hasDerivAt_exp_sin x).deriv
+
+theorem deriv_exp_cos : deriv (fun x => exp x * cos x) = fun x => exp x * cos x - exp x * sin x :=
+  funext fun x => (hasDerivAt_exp_cos x).deriv
+
+/-- The two double integrals of Rule VI for `X = e^{x}`, `k = 1`, `Φ = 90°`: `e^{x} sin x / 2`
+has the second derivative `e^{x} cos x`, and `−e^{x} cos x / 2` has `e^{x} sin x`. -/
+theorem rule_six_integrals :
+    iteratedDeriv 2 (fun x => exp x * sin x / 2) = (fun x => exp x * cos x) ∧
+    iteratedDeriv 2 (fun x => -(exp x * cos x) / 2) = (fun x => exp x * sin x) := by
+  have e1 : deriv (fun x => exp x * sin x / 2) = fun x => (exp x * sin x + exp x * cos x) / 2 :=
+    funext fun x => ((hasDerivAt_exp_sin x).div_const 2).deriv
+  have e2 : deriv (fun x => -(exp x * cos x) / 2) =
+      fun x => -(exp x * cos x - exp x * sin x) / 2 :=
+    funext fun x => ((hasDerivAt_exp_cos x).neg.div_const 2).deriv
+  refine ⟨?_, ?_⟩
+  · rw [iteratedDeriv_succ, iteratedDeriv_one, e1]
+    funext x
+    have h : HasDerivAt (fun x => (exp x * sin x + exp x * cos x) / 2)
+        ((exp x * sin x + exp x * cos x + (exp x * cos x - exp x * sin x)) / 2) x :=
+      ((hasDerivAt_exp_sin x).add (hasDerivAt_exp_cos x)).div_const 2
+    rw [h.deriv]
+    ring
+  · rw [iteratedDeriv_succ, iteratedDeriv_one, e2]
+    funext x
+    have h : HasDerivAt (fun x => -(exp x * cos x - exp x * sin x) / 2)
+        (-(exp x * cos x - exp x * sin x - (exp x * sin x + exp x * cos x)) / 2) x :=
+      ((hasDerivAt_exp_cos x).sub (hasDerivAt_exp_sin x)).neg.div_const 2
+    rw [h.deriv]
+    ring
+
+/-- **Rule VI**, for `P = (zz + 1)²(z + 1) = z⁵ + z⁴ + 2z³ + 2zz + z + 1` and `X = e^{x}`: `k = 1`,
+`Φ = 90°`, so `M = C + 3Dk cos Φ + 6Ekk cos 2Φ + 10Fk³ cos 3Φ = −4` and
+`N = 3Dk sin Φ + 6Ekk sin 2Φ + 10Fk³ sin 3Φ = −4`. With the double integrals of
+`rule_six_integrals` the part of Rule VI is `−e^{x}/8`; that of Rule I for `z + 1`, with `K = 4`,
+is `e^{−x}/4 · e^{2x}/2 = e^{x}/8`. Their sum is `0`, which is no solution; `e^{x}/8` is one. -/
+@[euler "E188, 33"]
+theorem rule_six_example (x : ℝ) :
+    (2 + 3 * 2 * cos (π / 2) + 6 * 1 * cos π + 10 * 1 * cos (3 * π / 2) : ℝ) = -4 ∧
+    (3 * 2 * sin (π / 2) + 6 * 1 * sin π + 10 * 1 * sin (3 * π / 2) : ℝ) = -4 ∧
+    2 / ((-4) ^ 2 + (-4) ^ 2) * ((-4 * cos x + -4 * sin x) * (exp x * sin x / 2) +
+      (-4 * sin x - -4 * cos x) * (-(exp x * cos x) / 2)) = -(exp x / 8) ∧
+    (1 + 2 * 2 * (-1) + 3 * 2 * (-1) ^ 2 + 4 * 1 * (-1) ^ 3 + 5 * 1 * (-1) ^ 4 : ℝ) = 4 ∧
+    exp (-x) / 4 * (exp (2 * x) / 2) = exp x / 8 ∧
+    (let L : (ℝ → ℝ) → ℝ := fun y => iteratedDeriv 5 y x + iteratedDeriv 4 y x +
+      2 * iteratedDeriv 3 y x + 2 * iteratedDeriv 2 y x + iteratedDeriv 1 y x + y x
+    L (fun _ => 0) = 0 ∧ L (fun x => 1 / 8 * exp (1 * x)) = exp x) := by
+  have c3 : cos (3 * π / 2) = 0 := by
+    rw [show 3 * π / 2 = π / 2 + π by ring, cos_add_pi, cos_pi_div_two, neg_zero]
+  have s3 : sin (3 * π / 2) = -1 := by
+    rw [show 3 * π / 2 = π / 2 + π by ring, sin_add_pi, sin_pi_div_two]
+  refine ⟨?_, ?_, ?_, by norm_num, ?_, ?_, ?_⟩
+  · rw [cos_pi_div_two, cos_pi, c3]; norm_num
+  · rw [sin_pi_div_two, sin_pi, s3]; norm_num
+  · have := sin_sq_add_cos_sq x
+    linear_combination (-(exp x) / 8) * this
+  · rw [show exp (-x) / 4 * (exp (2 * x) / 2) = exp (-x) * exp (2 * x) / 8 by ring, ← exp_add]
+    ring_nf
+  · simp
+  · simp only [iteratedDeriv_exp]
+    ring_nf
 
 end Euler.E188
