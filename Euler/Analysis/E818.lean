@@ -33,9 +33,13 @@ arcs in §§ 38 and 55 are false too, since these are the cases of three equal a
 **Put right.** Let `δ` be the excess of the asymptote over the infinite curve, the limit of
 `z√n − arc z`. Then the arc to Euler's abscissa is `(ne³ − 2δ)/3` (`hyperbola_right`), and for two
 equal arcs and a third the sum is `nef² − 2δ`, `e` and `f` being bound by the equation of § 36
-(`two_equal`). Euler's lengths lack the constant `δ`.
+(`two_equal`). Euler's lengths lack the constant `δ`. For the cubical parabola let `δ` be the limit
+of `arc z − z³/3`. Two arcs to `f` and one to `g = 2f√(1 + f⁴)/(f⁴ − 1)` make
+`½ffg(2ff + gg − ⅓f⁴gg) + 2δ` (`ctwo_equal`). The arc to `e = ⁴√(3 + 2√3)` is then
+`(½e⁵(3 − ⅓e⁴) + 2δ)/3` (`cubic_right`).
 
-**Limits.** Three different arcs are not treated, nor the right value for the cubical parabola.
+**Limits.** Three different arcs are not treated. Neither `δ` is computed; for the cubical parabola
+the transcription gives `2,47210` by a numerical integration.
 -/
 
 namespace Euler.E818
@@ -395,5 +399,204 @@ theorem hyperbola_right {n : ℝ} (hn : 1 < n) :
     field_simp
   rw [h3] at h2
   linarith
+
+/-! ### The cubical parabola put right -/
+
+/-- The arc of the cubical parabola `y = z³/3` from the vertex to the abscissa `e`. -/
+noncomputable def carc (e : ℝ) : ℝ := ∫ z in (0 : ℝ)..e, √(1 + z ^ 4)
+
+theorem hasDerivAt_carc (z : ℝ) : HasDerivAt carc (√(1 + z ^ 4)) z := by
+  have hc : Continuous fun z : ℝ ↦ √(1 + z ^ 4) := by fun_prop
+  exact intervalIntegral.integral_hasDerivAt_right (hc.intervalIntegrable _ _)
+    (hc.stronglyMeasurableAtFilter _ _) hc.continuousAt
+
+theorem celement_bounds (z : ℝ) :
+    z ^ 2 < √(1 + z ^ 4) ∧ √(1 + z ^ 4) - z ^ 2 ≤ 2 * (1 / (1 + z ^ 2)) := by
+  have hr := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + z ^ 4)
+  have h0 := sqrt_nonneg (1 + z ^ 4)
+  have hz : 0 ≤ z ^ 2 := sq_nonneg z
+  have h1 : z ^ 2 < √(1 + z ^ 4) := by nlinarith
+  have h2 : 1 ≤ √(1 + z ^ 4) := by nlinarith
+  refine ⟨h1, ?_⟩
+  rw [mul_one_div, le_div_iff₀ (by positivity)]
+  nlinarith
+
+open Filter Topology in
+/-- The excess of the arc over `z³/3` is finite. -/
+theorem exists_cubic_excess :
+    ∃ δ, 0 < δ ∧ Tendsto (fun z ↦ carc z - z ^ 3 / 3) atTop (𝓝 δ) := by
+  have d (z : ℝ) : HasDerivAt (fun z ↦ carc z - z ^ 3 / 3) (√(1 + z ^ 4) - z ^ 2) z :=
+    ((hasDerivAt_carc z).sub ((hasDerivAt_pow 3 z).div_const 3)).congr_deriv (by ring)
+  have m1 : StrictMono fun z ↦ carc z - z ^ 3 / 3 :=
+    strictMono_of_deriv_pos fun z ↦ by rw [(d z).deriv]; linarith [(celement_bounds z).1]
+  have m2 : Monotone fun z ↦ 2 * arctan z - (carc z - z ^ 3 / 3) := by
+    have d2 (z : ℝ) := ((hasDerivAt_arctan z).const_mul 2).fun_sub (d z)
+    refine monotone_of_deriv_nonneg (fun z ↦ (d2 z).differentiableAt) fun z ↦ ?_
+    rw [(d2 z).deriv]
+    linarith [(celement_bounds z).2]
+  have z0 : carc 0 = 0 := by simp [carc]
+  have hb : BddAbove (Set.range fun z ↦ carc z - z ^ 3 / 3) := by
+    refine ⟨2 * (π / 2), ?_⟩
+    rintro _ ⟨z, rfl⟩
+    have h1 : carc z - z ^ 3 / 3 ≤ carc (max z 0) - max z 0 ^ 3 / 3 :=
+      m1.monotone (le_max_left z 0)
+    have h2 := m2 (le_max_right z 0)
+    simp only [arctan_zero, z0] at h2
+    have h3 := mul_le_mul_of_nonneg_left (arctan_lt_pi_div_two (max z 0)).le
+      (show (0 : ℝ) ≤ 2 by norm_num)
+    simp only
+    norm_num at h2
+    linarith
+  refine ⟨_, ?_, tendsto_atTop_ciSup m1.monotone hb⟩
+  have h1 := m1 one_pos
+  have h2 := le_ciSup hb 1
+  simp only [z0] at h1 h2
+  norm_num at h1
+  linarith
+
+/-- The third abscissa, when two are equal to `f`: § 55 for `e = f`. -/
+noncomputable def cthird (f : ℝ) : ℝ := 2 * f * √(1 + f ^ 4) / (f ^ 4 - 1)
+
+/-- The term of § 55 for `e = f`, `½ffg(2ff + gg − ⅓f⁴gg)`, in closed form. -/
+noncomputable def cterm (f : ℝ) : ℝ :=
+  2 * f ^ 5 * √(1 + f ^ 4) * (f ^ 8 - 2 * f ^ 4 + 9) / (3 * (f ^ 4 - 1) ^ 3)
+
+theorem cterm_eq {f : ℝ} (hf : 1 < f ^ 4) :
+    cterm f = f ^ 2 * cthird f * (2 * f ^ 2 + cthird f ^ 2 - f ^ 4 * cthird f ^ 2 / 3) / 2 := by
+  have hD : f ^ 4 - 1 ≠ 0 := by linarith
+  have hs := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + f ^ 4)
+  rw [cterm, cthird]
+  obtain ⟨s, hs'⟩ : ∃ s, s = √(1 + f ^ 4) := ⟨_, rfl⟩
+  rw [← hs'] at hs ⊢
+  field_simp
+  linear_combination 2 * f ^ 5 * s * (f ^ 4 - 3) * hs
+
+theorem celement_third {f : ℝ} (hf : 1 < f ^ 4) :
+    √(1 + cthird f ^ 4) = (f ^ 8 + 6 * f ^ 4 + 1) / (f ^ 4 - 1) ^ 2 := by
+  have hD : 0 < f ^ 4 - 1 := by linarith
+  have hs := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + f ^ 4)
+  rw [sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), cthird]
+  obtain ⟨s, hs'⟩ : ∃ s, s = √(1 + f ^ 4) := ⟨_, rfl⟩
+  rw [← hs'] at hs ⊢
+  field_simp
+  linear_combination 16 * f ^ 4 * (s ^ 2 + 1 + f ^ 4) * hs
+
+/-- The sum of the three arcs less the term of § 55 does not change with `f`. -/
+theorem cderiv_zero {f : ℝ} (h0 : 0 < f) (hf : 1 < f ^ 4) :
+    HasDerivAt (fun f ↦ carc (cthird f) + 2 * carc f - cterm f) 0 f := by
+  have hD : 0 < f ^ 4 - 1 := by linarith
+  have hA : (0 : ℝ) < 1 + f ^ 4 := by positivity
+  have ds : HasDerivAt (fun f : ℝ ↦ √(1 + f ^ 4)) ((4 * f ^ 3) / (2 * √(1 + f ^ 4))) f := by
+    refine (((hasDerivAt_pow 4 f).const_add 1).sqrt hA.ne').congr_deriv ?_
+    push_cast; ring
+  have dt : HasDerivAt cthird _ f :=
+    (((hasDerivAt_id' f).const_mul 2).fun_mul ds).fun_div ((hasDerivAt_pow 4 f).sub_const 1)
+      hD.ne'
+  have dT : HasDerivAt cterm _ f :=
+    ((((hasDerivAt_pow 5 f).const_mul 2).fun_mul ds).fun_mul
+      (((hasDerivAt_pow 8 f).sub ((hasDerivAt_pow 4 f).const_mul 2)).add_const 9)).fun_div
+      (((hasDerivAt_pow 4 f).sub_const 1).fun_pow 3 |>.const_mul 3)
+      (by positivity)
+  have d1 := (((hasDerivAt_carc (cthird f)).comp f dt).add
+    ((hasDerivAt_carc f).const_mul 2)).sub dT
+  refine d1.congr_deriv ?_
+  rw [celement_third hf]
+  have hs := sq_sqrt hA.le
+  have hp := sqrt_pos.2 hA
+  obtain ⟨s, hs'⟩ : ∃ s, s = √(1 + f ^ 4) := ⟨_, rfl⟩
+  rw [← hs'] at hs hp ⊢
+  simp only [Pi.sub_apply]
+  field_simp
+  linear_combination (4 * f ^ 24 - 36 * f ^ 20 + 72 * f ^ 16 - 40 * f ^ 12 - 12 * f ^ 8 +
+    12 * f ^ 4) * hs
+
+/-- For a great `f` the term is near to `2f³/3`, and the third abscissa near to `0`. -/
+theorem cbounds {f : ℝ} (hf : 2 ≤ f) :
+    |cterm f - 2 * f ^ 3 / 3| ≤ 16 / f ∧ |cthird f| ≤ 8 / f := by
+  have f0 : 0 < f := by linarith
+  have h4 : 16 ≤ f ^ 4 := by nlinarith [pow_le_pow_left₀ (by norm_num) hf 4]
+  have hD : f ^ 4 / 2 ≤ f ^ 4 - 1 := by linarith
+  have hD0 : 0 < f ^ 4 - 1 := by linarith
+  have hs := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + f ^ 4)
+  obtain ⟨s, hs'⟩ : ∃ s, s = √(1 + f ^ 4) := ⟨_, rfl⟩
+  rw [← hs'] at hs
+  have s0 : 0 ≤ s := hs' ▸ sqrt_nonneg _
+  have f2 : 0 < f ^ 2 := by positivity
+  have s1 : f ^ 2 ≤ s := by nlinarith
+  have s2 : f ^ 2 * s ≤ f ^ 4 + 1 / 2 := by nlinarith [mul_nonneg f2.le s0]
+  have hP : 0 < f ^ 8 - 2 * f ^ 4 + 9 := by nlinarith
+  constructor
+  · have e : cterm f - 2 * f ^ 3 / 3 =
+        2 * f ^ 3 * (f ^ 2 * s * (f ^ 8 - 2 * f ^ 4 + 9) - (f ^ 4 - 1) ^ 3) /
+          (3 * (f ^ 4 - 1) ^ 3) := by
+      rw [cterm, ← hs']
+      field_simp
+    have X0 : 0 ≤ f ^ 2 * s * (f ^ 8 - 2 * f ^ 4 + 9) - (f ^ 4 - 1) ^ 3 := by
+      nlinarith [mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left s1 f2.le) hP.le]
+    have X1 : f ^ 2 * s * (f ^ 8 - 2 * f ^ 4 + 9) - (f ^ 4 - 1) ^ 3 ≤ 3 * f ^ 8 := by
+      nlinarith [mul_le_mul_of_nonneg_right s2 hP.le]
+    rw [e, abs_of_nonneg (by positivity)]
+    calc _ ≤ 2 * f ^ 3 * (3 * f ^ 8) / (3 * (f ^ 4 / 2) ^ 3) := by gcongr
+      _ = 16 / f := by field_simp; ring
+  · rw [cthird, ← hs', abs_of_nonneg (by positivity)]
+    have s3 : s ≤ f ^ 2 + 1 := by nlinarith
+    calc _ ≤ 2 * f * (2 * f ^ 2) / (f ^ 4 / 2) := by gcongr; nlinarith
+      _ = 8 / f := by field_simp; ring
+
+open Filter Topology in
+theorem tendsto_cthird : Tendsto cthird atTop (𝓝 0) ∧
+    Tendsto (fun f ↦ cterm f - 2 * f ^ 3 / 3) atTop (𝓝 0) := by
+  have h (c : ℝ) : Tendsto (fun f : ℝ ↦ c / f) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop tendsto_id
+  constructor
+  · refine squeeze_zero_norm' ?_ (h 8)
+    filter_upwards [eventually_ge_atTop 2] with f hf using (cbounds hf).2
+  · refine squeeze_zero_norm' ?_ (h 16)
+    filter_upwards [eventually_ge_atTop 2] with f hf using (cbounds hf).1
+
+open Filter Topology in
+/-- **§ 55 put right, for two equal arcs.** With `δ`, the excess of the infinite arc over `z³/3`,
+two arcs to `f` and one to `g = 2f√(1 + f⁴)/(f⁴ − 1)` make `½ffg(2ff + gg − ⅓f⁴gg) + 2δ`. -/
+@[euler "E818, 482"]
+theorem ctwo_equal {δ f : ℝ} (hδ : Tendsto (fun z ↦ carc z - z ^ 3 / 3) atTop (𝓝 δ))
+    (h0 : 0 < f) (hf : 1 < f ^ 4) :
+    carc (cthird f) + 2 * carc f =
+      f ^ 2 * cthird f * (2 * f ^ 2 + cthird f ^ 2 - f ^ 4 * cthird f ^ 2 / 3) / 2 + 2 * δ := by
+  rw [← cterm_eq hf]
+  obtain ⟨h1, h2⟩ := tendsto_cthird
+  have h3 : Tendsto (fun f ↦ carc (cthird f)) atTop (𝓝 0) := by
+    have := (hasDerivAt_carc 0).continuousAt.tendsto.comp h1
+    rwa [show carc 0 = 0 by simp [carc]] at this
+  have h5 : Tendsto (fun f ↦ carc (cthird f) + 2 * carc f - cterm f) atTop (𝓝 (2 * δ)) := by
+    convert (h3.add (hδ.const_mul 2)).sub h2 using 2 <;> ring
+  have h6 : ∀ g, f ≤ g → carc (cthird g) + 2 * carc g - cterm g =
+      carc (cthird f) + 2 * carc f - cterm f := by
+    intro g hg
+    have h7 := (convex_Ici f).norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0)
+      (f := fun f ↦ carc (cthird f) + 2 * carc f - cterm f) (f' := fun _ ↦ 0)
+      (fun x hx ↦ (cderiv_zero (h0.trans_le hx) (hf.trans_le
+        (pow_le_pow_left₀ h0.le hx 4))).hasDerivWithinAt)
+      (fun _ _ ↦ by simp) (Set.mem_Ici.2 le_rfl) (Set.mem_Ici.2 hg)
+    rw [zero_mul, norm_le_zero_iff] at h7
+    exact sub_eq_zero.1 h7
+  have h8 := tendsto_nhds_unique h5 (tendsto_const_nhds.congr'
+    ((eventually_ge_atTop f).mono fun g hg ↦ (h6 g hg).symm))
+  linarith
+
+open Filter Topology in
+/-- **§ 70 put right**: the arc to `e = ⁴√(3 + 2√3)` is `(½e⁵(3 − ⅓e⁴) + 2δ)/3`, not Euler's
+`⅙e⁵(3 − ⅓e⁴)`. -/
+@[euler "E818, 486"]
+theorem cubic_right :
+    ∃ δ, 0 < δ ∧ Tendsto (fun z ↦ carc z - z ^ 3 / 3) atTop (𝓝 δ) ∧
+      ∀ e, 0 < e → e ^ 4 = 3 + 2 * √3 →
+        carc e = (e ^ 5 * (3 - e ^ 4 / 3) / 2 + 2 * δ) / 3 := by
+  obtain ⟨δ, d0, hδ⟩ := exists_cubic_excess
+  refine ⟨δ, d0, hδ, fun e he h ↦ ?_⟩
+  have h3 : cthird e = e := (cubic he h).1.symm
+  have a1 : (1 : ℝ) < √3 := lt_sqrt_of_sq_lt (by norm_num)
+  have h2 := ctwo_equal hδ he (by rw [h]; linarith)
+  rw [h3] at h2
+  linear_combination h2 / 3
 
 end Euler.E818
