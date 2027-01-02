@@ -20,26 +20,27 @@ rationem », Mémoires de l'académie des sciences de St.-Pétersbourg 5 (1815),
 `a : b : c : d`. Put `sin p = ax`, …; the cosines are found as `α : β : γ : δ`, with
 `α = a³ − a(bb + cc + dd) + 2bcd`, …, and
 `xx = (a + b + c + d)(a + b − c − d)(a + c − b − d)(b + c − a − d)/4(ab − cd)(ac − bd)(bc − ad)`,
-`yy = 1/4(ab − cd)(ac − bd)(bc − ad)`, with examples; whence `z − aav`, … are squares.
-(§§ 18–19) `P`, `Q`, `R` are the sums of the squares `aa, bb, cc, dd`, of their
-products two by two and three by three, and `S = abcd`. To make `z⁴ − Pz³v + Qzzvv − Rzv³ + SSv⁴` a
-square, its root is put `zz − ½Pzv + Svv`, whence `(Q − ¼PP)z = (R − PS)v`; and `4Q − PP` is said to
-have four simple factors. Then (§§ 20–41, pp. 84–95) four numbers, `a` the greatest and `d` the
-least, `b + c > a + d`, are sought with `ab − cd`, `ac − bd`, `bc − ad` squares: two solutions, by
-`v` and by `u`, with the bounds on them, examples, and the proof that the solutions agree.
+`yy = 1/4(ab − cd)(ac − bd)(bc − ad)`, with examples; whence `z − aav`, … are squares. (§§ 18–19)
+`P`, `Q`, `R` are the sums of the squares `aa, bb, cc, dd`, of their products two by two and three
+by three, and `S = abcd`. To make `z⁴ − Pz³v + Qzzvv − Rzv³ + SSv⁴` a square, its root is put
+`zz − ½Pzv + Svv`, whence `(Q − ¼PP)z = (R − PS)v`; and `4Q − PP` is said to have four simple
+factors. Then (§§ 20–41, pp. 84–95) four numbers, `a` the greatest and `d` the least,
+`b + c > a + d`, are sought with `ab − cd`, `ac − bd`, `bc − ad` squares: two solutions, by `v` and
+by `u`, with the bounds on them, examples, and the proof that the solutions agree.
 
 **What this file proves.** The solution of §§ 1–11 is right: `A : B = α : β` (`section_5`), the
 factors of §§ 8–9, every sine and cosine making `1` and the three equations of § 3 holding
 (`solution`), and no other values (`section_7`). In § 7 the right side is `αα − ββ` for the printed
 `ββ − αα`; the `ad − bc` of § 9 puts the sign right again (`section_7_sign`). The values of the
 examples of §§ 12–14 (`section_12`, `section_13`, `section_14`), the signs of § 15, the squares of
-§ 16, and the factor `4` that § 17 leaves out (`section_16`, `section_17_printed`).
-In the square of the root the product `2Szzvv` was left out: the condition is `(Q − ¼PP − 2S)z = (R − PS)v` (`condition`). With this term the splitting into four
-factors of p. 84 is right (`factors`), and without it it is not (`printed_false`). `R − PS` has the
-factors `ad − bc`, `ac − bd`, `ab − cd` (`denominator`). Both solutions of §§ 21–32
-(`first_solution`, `second_solution`, with `section_30`), the bounds of § 25 (`section_25`), the
-numbers of all the examples (`examples`), and their agreement by `v = 3(a + 1) − 2u` (`same`).
-In § 38 the numerator of `b` has `2vv` for the printed `vv` (`section_38`).
+§ 16, and the factor `4` that § 17 leaves out (`section_16`, `section_17_printed`). In the square of
+the root the product `2Szzvv` was left out: the condition is `(Q − ¼PP − 2S)z = (R − PS)v`
+(`condition`). With this term the splitting into four factors of p. 84 is right (`factors`), and
+without it it is not (`printed_false`). `R − PS` has the factors `ad − bc`, `ac − bd`, `ab − cd`
+(`denominator`). Both solutions of §§ 21–32 (`first_solution`, `second_solution`, with
+`section_30`), the bounds of § 25 (`section_25`), the numbers of all the examples (`examples`), and
+their agreement by `v = 3(a + 1) − 2u` (`same`). In § 38 the numerator of `b` has `2vv` for the
+printed `vv` (`section_38`).
 
 **Limits.** The angles in degrees of the tables of §§ 12–14 are not checked, nor that the four
 angles then make four right angles. From `v : z` nothing follows but that the product is a square,
