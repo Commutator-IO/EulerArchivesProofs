@@ -51,7 +51,9 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
   (`section_46_alternating`, `section_46_zero`, `section_46_pentagonal`), from Mathlib's
   pentagonal theorem; hence § 45: the series of `(1 + x)(1 + xx)⋯` as printed to `x²²`
   (`section_45`), and its odd coefficients are those of the exponents `(3nn ± n)/2`
-  (`section_45_odd`).
+  (`section_45_odd`); and the quotient of § 45: the series times `(1 − x)(1 − xx)⋯` is
+  `(1 − xx)(1 − x⁴)⋯`, the pentagonal series in `xx` (`section_45_quotient`), whose exponents as
+  printed are right (`section_45_printed`).
 - § 47 is Mathlib's `Nat.Partition.card_odds_eq_card_distincts`, restated (`section_47`).
 - § 49 as the finite identity `(1 − x)(1 + x)⋯(1 + x^(2^(K−1))) = 1 − x^(2^K)` (`section_49`).
 - The rule of § 50 on the binary partitions themselves (`section_50_odd`, `section_50_even`),
@@ -66,7 +68,7 @@ of `x¹⁷⁴⁵` is `+` (§§ 51–52).
 in Mathlib (`Nat.Partition.card_odds_eq_card_distincts`, `Pentagonal`); the uniqueness of the
 binary expansion (§ 48) is Mathlib's `Nat.bitIndices`.
 
-**Limits.** The quotient of § 45 is not proved here.
+**Limits.** None for these sections.
 -/
 
 open Finset Nat.Partition
@@ -752,6 +754,81 @@ theorem section_45_odd (n : ℕ) : Odd #(distincts n) ↔ n ∈ Set.range pentag
         decide
     have := he.add_odd h1
     rwa [sub_add_cancel] at this
+
+/-- The weight of a part: `1` if it occurs once, `0` if more often. -/
+def distinctWeight : ℕ → ℕ → ℤ := fun _ c => if c = 1 then 1 else 0
+
+theorem prod_distinctWeight {n : ℕ} (p : n.Partition) :
+    p.parts.toFinsupp.prod distinctWeight = if p.parts.Nodup then 1 else 0 := by
+  rw [Finsupp.prod, Multiset.toFinsupp_support]
+  split_ifs with h
+  · exact prod_eq_one fun a ha => by
+      rw [Multiset.toFinsupp_apply, distinctWeight,
+        Multiset.count_eq_one_of_mem h (Multiset.mem_toFinset.1 ha)]
+      rfl
+  · obtain ⟨a, ha⟩ : ∃ a, 1 < p.parts.count a := by
+      by_contra hc
+      push Not at hc
+      exact h (Multiset.nodup_iff_count_le_one.2 hc)
+    refine prod_eq_zero (i := a) (Multiset.mem_toFinset.2 (Multiset.count_pos.1 (by omega))) ?_
+    rw [Multiset.toFinsupp_apply, distinctWeight]
+    simp only [show p.parts.count a ≠ 1 by omega, ↓reduceIte]
+
+theorem genFun_distinctWeight :
+    genFun distinctWeight = PowerSeries.mk fun n => (#(distincts n) : ℤ) := by
+  ext n
+  rw [coeff_genFun, coeff_mk, distincts, card_filter, Nat.cast_sum]
+  refine sum_congr rfl fun p _ => ?_
+  rw [prod_distinctWeight]
+  split_ifs <;> simp
+
+/-- The product `(1 − xx)(1 − x⁴)(1 − x⁶)⋯` is the pentagonal series in `xx`. -/
+theorem hasProd_one_sub_X_pow_two :
+    HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (2 * (i + 1)))
+      (subst (X ^ 2 : ℤ⟦X⟧) (pentagonalSeries ℤ)) := by
+  have hP := WithPiTopology.hasProd_one_sub_X_pow ℤ
+  have ha : HasSubst (X ^ 2 : ℤ⟦X⟧) := HasSubst.X_pow two_ne_zero
+  rw [HasProd, WithPiTopology.tendsto_iff_coeff_tendsto] at hP ⊢
+  intro n
+  have e : ∀ s : Finset ℕ, ∏ i ∈ s, ((1 : ℤ⟦X⟧) - X ^ (2 * (i + 1))) =
+      subst (X ^ 2 : ℤ⟦X⟧) (∏ i ∈ s, ((1 : ℤ⟦X⟧) - X ^ (i + 1))) := by
+    intro s
+    rw [← coe_substAlgHom ha, map_prod]
+    refine prod_congr rfl fun i _ => ?_
+    rw [map_sub, map_one, map_pow, coe_substAlgHom, subst_X ha, ← pow_mul]
+  simp only [e, coeff_subst_X_pow two_ne_zero]
+  split_ifs
+  · simpa using hP (n / 2)
+  · exact tendsto_const_nhds
+
+/-- **§ 45, p. 159**: `(1 + x)(1 + xx)(1 + x³)⋯` is the quotient of
+`(1 − xx)(1 − x⁴)(1 − x⁶)⋯ = 1 − xx − x⁴ + x¹⁰ + x¹⁴ − ⋯` by
+`(1 − x)(1 − xx)(1 − x³)⋯ = 1 − x − xx + x⁵ + x⁷ − ⋯`: the product of the series of § 45 and the
+pentagonal series is the pentagonal series in `xx`. -/
+@[euler "E191, 159"]
+theorem section_45_quotient :
+    (PowerSeries.mk fun n => (#(distincts n) : ℤ)) * pentagonalSeries ℤ =
+      subst (X ^ 2 : ℤ⟦X⟧) (pentagonalSeries ℤ) := by
+  have h1 : HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) + X ^ (i + 1)) (genFun distinctWeight) := by
+    convert hasProd_genFun distinctWeight using 2 with i
+    rw [tsum_eq_single 0 fun j hj => by simp [distinctWeight, hj, smul_eq_C_mul]]
+    simp [distinctWeight, smul_eq_C_mul]
+  have h2 := h1.mul (WithPiTopology.hasProd_one_sub_X_pow ℤ)
+  rw [genFun_distinctWeight] at h2
+  refine h2.unique ?_
+  convert hasProd_one_sub_X_pow_two using 2 with i
+  ring
+
+/-- **§ 45**, the numerator and denominator as printed, to `x⁸⁰` and `x⁴⁰`: their exponents are
+the doubled pentagonal numbers and the pentagonal numbers `(3nn ± n)/2`. -/
+@[euler "E191, 159"]
+theorem section_45_printed :
+    ([1, -1, 2, -2, 3, -3, 4, -4, 5, -5] : List ℤ).map (fun k => 2 * pentagonal k) =
+      [2, 4, 10, 14, 24, 30, 44, 52, 70, 80] ∧
+    ([1, -1, 2, -2, 3, -3, 4, -4, 5, -5] : List ℤ).map pentagonal =
+      [1, 2, 5, 7, 12, 15, 22, 26, 35, 40] := by
+  simp only [List.map_cons, List.map_nil, pentagonal_def]
+  decide
 
 end Distinct
 
