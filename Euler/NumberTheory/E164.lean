@@ -55,13 +55,19 @@ reduced forms are listed, and a residue modulo `4`, `3`, `5`, `7` or `17` tells 
 value `p` (`theorem_17`, `theorem_20`, `theorem_23`, `theorem_26`, `theorem_29`, `theorem_32`,
 `theorem_35`).
 
+**The forms `paa + qbb` (Theorems 28–40, Annotatio 1).** An odd divisor `d` of `Paa + Qbb` prime to
+`PQ` has `J(−PQ | d) = 1` (`jacobi_divisor_pq`), so that the same tables hold for `2aa + 3bb`,
+`2aa + 5bb`, `2aa + 7bb`, `3aa + 5bb`, `3aa + 7bb`, `5aa + 7bb`, `2aa + 15bb`, `3aa + 10bb` and
+`5aa + 6bb` (`theorem_28_2_3` … `theorem_40_5_6`), with the exclusions of Theorems 30, 33 and 36
+(`theorem_30_2_3`, `theorem_33_2_5`, `theorem_36_2_7`).
+
 **A slip.** P. 179: the forms of the first column also need `m` and `n` prime to the coefficient of
 `m + n` (`first_column`).
 
-**Limits.** The divisors of the forms `paa + qbb` other than `aa + Nbb`, which Theorems 28–40 also
-name (`2aa + 3bb`, `2aa + 5bb`, …), are not treated, nor that the primes of Theorems 42 and 43 have
-infinitely many such forms. The proof rests on the law of quadratic reciprocity, first proved by
-Gauss, in the form Mathlib gives it for Jacobi's symbol.
+**Limits.** The Annotationes 2–16 and the Consectaria of Annotationes 11 and 12, p. 168
+(`2abc − b − c` and `2abc − b + c` never squares, under Euler's conditions) are not treated, nor
+that the primes of Theorems 42 and 43 have infinitely many such forms. The proof rests on the law of
+quadratic reciprocity, first proved by Gauss, in the form Mathlib gives it for Jacobi's symbol.
 -/
 
 namespace Euler.E164
@@ -1420,5 +1426,216 @@ theorem theorem_35 {p : ℕ} (hp : p.Prime) :
         fun _ ↦ ⟨3 * x + y, y, by linear_combination 3 * hxy⟩⟩
   refine ⟨fun h ↦ (key ?_).1 ?_, fun h ↦ (key ?_).2 ?_⟩ <;>
     simp only [List.mem_cons, List.not_mem_nil, or_false] at h ⊢ <;> omega
+
+/-! ### The forms `paa + qbb` (Theorems 28–40 and Annotatio 1, p. 163) -/
+
+/-- A prime divisor `r` of `Paa + Qbb`, with `a`, `b` prime to each other and `r` not dividing
+`PQ`, has `J(−PQ | r) = 1`. -/
+theorem jacobi_prime_pq {P Q : ℤ} {r : ℕ} (hr : r.Prime) (hrPQ : ¬ (r : ℤ) ∣ P * Q) {a b : ℤ}
+    (hab : IsCoprime a b) (hd : (r : ℤ) ∣ P * a ^ 2 + Q * b ^ 2) : J(-(P * Q) | r) = 1 := by
+  have := Fact.mk hr
+  have hrZ := Nat.prime_iff_prime_int.1 hr
+  have hP : ¬ (r : ℤ) ∣ P := fun h ↦ hrPQ (dvd_mul_of_dvd_left h Q)
+  have hb : ((b : ℤ) : ZMod r) ≠ 0 := by
+    rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd]
+    intro hb
+    have h1 : (r : ℤ) ∣ Q * b ^ 2 := dvd_mul_of_dvd_right (dvd_pow hb two_ne_zero) Q
+    have h2 : (r : ℤ) ∣ P * a ^ 2 := (Int.dvd_add_left h1).1 hd
+    rcases hrZ.dvd_or_dvd h2 with h | h
+    · exact hP h
+    · exact hrZ.not_isUnit (hab.isUnit_of_dvd' (hrZ.dvd_of_dvd_pow h) hb)
+  have hN : ((-(P * Q) : ℤ) : ZMod r) ≠ 0 := by
+    rw [Ne, ZMod.intCast_zmod_eq_zero_iff_dvd, dvd_neg]; exact hrPQ
+  rw [← jacobiSym.legendreSym.to_jacobiSym]
+  refine legendreSym.eq_one_of_sq_sub_mul_sq_eq_zero hN hb (x := ((P * a : ℤ) : ZMod r)) ?_
+  have := (ZMod.intCast_zmod_eq_zero_iff_dvd _ r).2 hd
+  push_cast at this ⊢
+  linear_combination (P : ZMod r) * this
+
+/-- Every odd divisor `d` of `Paa + Qbb` prime to `PQ` has `J(−PQ | d) = 1`: so every divisor of
+`Paa + Qbb` is, for this rule, a divisor of `aa + PQbb` (Annotatio 1). -/
+theorem jacobi_divisor_pq {P Q : ℤ} {a b : ℤ} (hab : IsCoprime a b) :
+    ∀ d : ℕ, Odd d → IsCoprime (d : ℤ) (P * Q) → (d : ℤ) ∣ P * a ^ 2 + Q * b ^ 2 →
+      J(-(P * Q) | d) = 1 := by
+  intro d
+  induction d using Nat.recOnMul with
+  | zero => intro h; exact absurd h (by decide)
+  | one => intro _ _ _; exact jacobiSym.one_right _
+  | prime p hp =>
+    intro _ hc hd
+    refine jacobi_prime_pq hp (fun h ↦ ?_) hab hd
+    exact (Nat.prime_iff_prime_int.1 hp).not_isUnit (hc.isUnit_of_dvd' dvd_rfl h)
+  | mul m n hm hn =>
+    intro ho hc hd
+    have hm0 : m ≠ 0 := by rintro rfl; simp at ho
+    have hn0 : n ≠ 0 := by rintro rfl; simp at ho
+    rw [jacobiSym.mul_right' _ hm0 hn0]
+    push_cast at hc hd
+    rw [hm (Nat.odd_mul.1 ho).1 hc.of_mul_left_left (dvd_trans (dvd_mul_right _ _) hd),
+      hn (Nat.odd_mul.1 ho).2 hc.of_mul_left_right (dvd_trans (dvd_mul_left _ _) hd), one_mul]
+
+/-- The rule for the prime divisors of `Paa + Qbb`. -/
+theorem rule_prime_pq {P Q : ℤ} (hPQ : P * Q ≠ 0) {S : List ℕ} (hS : Admits (P * Q) S) {a b : ℤ}
+    (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime) (hd : (r : ℤ) ∣ P * a ^ 2 + Q * b ^ 2) :
+    r = 2 ∨ r ∣ (P * Q).natAbs ∨ r % (4 * (P * Q).natAbs) ∈ S := by
+  by_cases h2 : r = 2
+  · exact Or.inl h2
+  by_cases hrN : r ∣ (P * Q).natAbs
+  · exact Or.inr (Or.inl hrN)
+  refine Or.inr (Or.inr ?_)
+  have ho : Odd r := hr.odd_of_ne_two h2
+  have hc : IsCoprime (r : ℤ) (P * Q) :=
+    (Nat.prime_iff_prime_int.1 hr).coprime_iff_not_dvd.2 (fun h ↦ hrN (Int.natCast_dvd.1 h))
+  refine hS _ (Nat.mod_lt _ (by have := Int.natAbs_pos.2 hPQ; omega)) ?_ ?_
+  · rw [Nat.mod_mod_of_dvd _ (dvd_mul_of_dvd_left (by norm_num : 2 ∣ 4) _)]
+    exact Nat.odd_iff.1 ho
+  · rw [← Int.natAbs_neg, ← jacobiSym.mod_right _ ho]
+    exact jacobi_divisor_pq hab r ho hc hd
+
+/-- The rule for all the divisors of `Paa + Qbb`. -/
+theorem no_divisor_pq {P Q : ℤ} {B : List ℕ} (hB : Excludes (P * Q) B) {a b : ℤ}
+    (hab : IsCoprime a b) {d : ℕ} (hd : (d : ℤ) ∣ P * a ^ 2 + Q * b ^ 2) :
+    d % (4 * (P * Q).natAbs) ∉ B := by
+  intro hm
+  obtain ⟨-, h2, h3, h4⟩ := hB _ hm
+  have ho : Odd d := by
+    rw [Nat.odd_iff, ← Nat.mod_mod_of_dvd d (dvd_mul_of_dvd_left (by norm_num : 2 ∣ 4) _)]
+    exact h2
+  have hc : Nat.Coprime d (P * Q).natAbs := by
+    have e : d % (4 * (P * Q).natAbs) % (P * Q).natAbs = d % (P * Q).natAbs :=
+      Nat.mod_mod_of_dvd d (dvd_mul_left _ 4)
+    unfold Nat.Coprime at h3 ⊢
+    rw [Nat.gcd_comm, Nat.gcd_rec, ← e, ← Nat.gcd_rec, Nat.gcd_comm]
+    exact h3
+  refine h4 ?_
+  rw [← Int.natAbs_neg, ← jacobiSym.mod_right _ ho]
+  refine jacobi_divisor_pq hab d ho (Int.isCoprime_iff_gcd_eq_one.2 ?_) hd
+  rw [Int.gcd_eq_natAbs, Int.natAbs_natCast]
+  exact hc
+
+/-- **Theorem 28, p. 159**, for `2aa + 3bb`: its prime divisors are `2`, the divisors of `6`
+and the numbers `24m + α` of the table. -/
+@[euler "E164, 159"]
+theorem theorem_28_2_3 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 2 * a ^ 2 + 3 * b ^ 2) :
+    r = 2 ∨ r ∣ 6 ∨ r % 24 ∈ [1, 7, 5, 11] := by
+  have h := rule_prime_pq (P := 2) (Q := 3) 
+    (S := [1, 7, 5, 11]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((2 : ℤ) * 3).natAbs) = 6 by norm_num] using h
+
+/-- **Theorem 30**, for `2aa + 3bb`: no divisor is `24m − α` for the `α` of Theorem 28. -/
+@[euler "E164, 159"]
+theorem theorem_30_2_3 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
+    (hd : (d : ℤ) ∣ 2 * a ^ 2 + 3 * b ^ 2) :
+    d % 24 ∉ [23, 17, 19, 13] := by
+  have h := no_divisor_pq (P := 2) (Q := 3) (B := [23, 17, 19, 13])
+    (by norm_num [Excludes]) hab hd
+  simpa only [show (((2 : ℤ) * 3).natAbs) = 6 by norm_num] using h
+
+/-- **Theorem 31, p. 159**, for `2aa + 5bb`: its prime divisors are `2`, the divisors of `10`
+and the numbers `40m + α` of the table. -/
+@[euler "E164, 159"]
+theorem theorem_31_2_5 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 2 * a ^ 2 + 5 * b ^ 2) :
+    r = 2 ∨ r ∣ 10 ∨ r % 40 ∈ [1, 9, 11, 19, 7, 23, 37, 13] := by
+  have h := rule_prime_pq (P := 2) (Q := 5) 
+    (S := [1, 9, 11, 19, 7, 23, 37, 13]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((2 : ℤ) * 5).natAbs) = 10 by norm_num] using h
+
+/-- **Theorem 33**, for `2aa + 5bb`: no divisor is `40m − α` for the `α` of Theorem 31. -/
+@[euler "E164, 159"]
+theorem theorem_33_2_5 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
+    (hd : (d : ℤ) ∣ 2 * a ^ 2 + 5 * b ^ 2) :
+    d % 40 ∉ [39, 31, 29, 21, 33, 17, 3, 27] := by
+  have h := no_divisor_pq (P := 2) (Q := 5) (B := [39, 31, 29, 21, 33, 17, 3, 27])
+    (by norm_num [Excludes]) hab hd
+  simpa only [show (((2 : ℤ) * 5).natAbs) = 10 by norm_num] using h
+
+/-- **Theorem 34, p. 160**, for `2aa + 7bb`: its prime divisors are `2`, the divisors of `14`
+and the numbers `56m + α` of the table. -/
+@[euler "E164, 160"]
+theorem theorem_34_2_7 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 2 * a ^ 2 + 7 * b ^ 2) :
+    r = 2 ∨ r ∣ 14 ∨ r % 56 ∈ [1, 9, 25, 15, 23, 39, 3, 27, 19, 5, 45, 13] := by
+  have h := rule_prime_pq (P := 2) (Q := 7) 
+    (S := [1, 9, 25, 15, 23, 39, 3, 27, 19, 5, 45, 13]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((2 : ℤ) * 7).natAbs) = 14 by norm_num] using h
+
+/-- **Theorem 36**, for `2aa + 7bb`: no divisor is `56m − α` for the `α` of Theorem 34. -/
+@[euler "E164, 160"]
+theorem theorem_36_2_7 {a b : ℤ} (hab : IsCoprime a b) (d : ℕ)
+    (hd : (d : ℤ) ∣ 2 * a ^ 2 + 7 * b ^ 2) :
+    d % 56 ∉ [55, 47, 31, 41, 33, 17, 53, 29, 37, 51, 11, 43] := by
+  have h := no_divisor_pq (P := 2) (Q := 7) (B := [55, 47, 31, 41, 33, 17, 53, 29, 37, 51, 11, 43])
+    (by norm_num [Excludes]) hab hd
+  simpa only [show (((2 : ℤ) * 7).natAbs) = 14 by norm_num] using h
+
+/-- **Theorem 37, p. 161**, for `3aa + 5bb`: its prime divisors are `2`, the divisors of `15`
+and the numbers `60m + α` of the table. -/
+@[euler "E164, 161"]
+theorem theorem_37_3_5 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 3 * a ^ 2 + 5 * b ^ 2) :
+    r = 2 ∨ r ∣ 15 ∨ r % 60 ∈ [1, 17, 19, 23, 31, 47, 49, 53] := by
+  have h := rule_prime_pq (P := 3) (Q := 5) 
+    (S := [1, 17, 19, 23, 31, 47, 49, 53]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((3 : ℤ) * 5).natAbs) = 15 by norm_num] using h
+
+/-- **Theorem 38, p. 161**, for `3aa + 7bb`: its prime divisors are `2`, the divisors of `21`
+and the numbers `84m + α` of the table. -/
+@[euler "E164, 161"]
+theorem theorem_38_3_7 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 3 * a ^ 2 + 7 * b ^ 2) :
+    r = 2 ∨ r ∣ 21 ∨ r % 84 ∈ [1, 25, 37, 55, 31, 19, 5, 41, 17, 11, 23, 71] := by
+  have h := rule_prime_pq (P := 3) (Q := 7) 
+    (S := [1, 25, 37, 55, 31, 19, 5, 41, 17, 11, 23, 71]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((3 : ℤ) * 7).natAbs) = 21 by norm_num] using h
+
+/-- **Theorem 39, p. 162**, for `5aa + 7bb`: its prime divisors are `2`, the divisors of `35`
+and the numbers `140m + α` of the table. -/
+@[euler "E164, 162"]
+theorem theorem_39_5_7 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 5 * a ^ 2 + 7 * b ^ 2) :
+    r = 2 ∨ r ∣ 35 ∨ r % 140 ∈ [1, 9, 81, 29, 121, 109, 11, 99, 51, 39, 71, 79, 3, 27, 103, 87, 83,
+      47, 33, 17, 13, 117, 73, 97] := by
+  have h := rule_prime_pq (P := 5) (Q := 7) 
+    (S := [1, 9, 81, 29, 121, 109, 11, 99, 51, 39, 71, 79, 3, 27, 103, 87, 83, 47, 33, 17, 13, 117,
+      73, 97]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((5 : ℤ) * 7).natAbs) = 35 by norm_num] using h
+
+/-- **Theorem 40, p. 162**, for `2aa + 15bb`: its prime divisors are `2`, the divisors of `30`
+and the numbers `120m + α` of the table. -/
+@[euler "E164, 162"]
+theorem theorem_40_2_15 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 2 * a ^ 2 + 15 * b ^ 2) :
+    r = 2 ∨ r ∣ 30 ∨ r % 120 ∈ [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43,
+      79] := by
+  have h := rule_prime_pq (P := 2) (Q := 15) 
+    (S := [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43,
+      79]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((2 : ℤ) * 15).natAbs) = 30 by norm_num] using h
+
+/-- **Theorem 40, p. 162**, for `3aa + 10bb`: its prime divisors are `2`, the divisors of `30`
+and the numbers `120m + α` of the table. -/
+@[euler "E164, 162"]
+theorem theorem_40_3_10 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 3 * a ^ 2 + 10 * b ^ 2) :
+    r = 2 ∨ r ∣ 30 ∨ r % 120 ∈ [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43,
+      79] := by
+  have h := rule_prime_pq (P := 3) (Q := 10) 
+    (S := [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43,
+      79]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((3 : ℤ) * 10).natAbs) = 30 by norm_num] using h
+
+/-- **Theorem 40, p. 162**, for `5aa + 6bb`: its prime divisors are `2`, the divisors of `30`
+and the numbers `120m + α` of the table. -/
+@[euler "E164, 162"]
+theorem theorem_40_5_6 {a b : ℤ} (hab : IsCoprime a b) (r : ℕ) (hr : r.Prime)
+    (hd : (r : ℤ) ∣ 5 * a ^ 2 + 6 * b ^ 2) :
+    r = 2 ∨ r ∣ 30 ∨ r % 120 ∈ [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43,
+      79] := by
+  have h := rule_prime_pq (P := 5) (Q := 6) 
+    (S := [1, 13, 49, 37, 17, 101, 113, 29, 11, 23, 59, 47, 67, 31, 43,
+      79]) (by norm_num) (by admits) hab r hr hd
+  simpa only [show (((5 : ℤ) * 6).natAbs) = 30 by norm_num] using h
 
 end Euler.E164
