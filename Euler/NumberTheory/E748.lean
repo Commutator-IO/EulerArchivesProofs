@@ -42,9 +42,18 @@ without it it is not (`printed_false`). `R − PS` has the factors `ad − bc`, 
 their agreement by `v = 3(a + 1) − 2u` (`same`). In § 38 the numerator of `b` has `2vv` for the
 printed `vv` (`section_38`).
 
-**Limits.** The angles in degrees of the tables of §§ 12–14 are not checked, nor that the four
-angles then make four right angles. From `v : z` nothing follows but that the product is a square,
-as Euler says himself at the end of § 19.
+**The tables.** The angles of the tables of §§ 12–14, to the hundredth of a second, as `arccos` of
+the cosines `αy, …` (upper sign) in degrees (`section_12_angles`, `section_13_angles`,
+`section_14_angles`, by Taylor bounds on `cos` and `π`). Of the twelve printed angles only `p` of
+§ 12 and `q` of § 14 are right to the second; the others are off by `0.51"` to `2.42"`
+(`section_12_printed`, `section_13_printed`, `section_14_printed`): in each table the angles,
+rounded right, make `359°59'59"`, and the printed ones `360°`. The decimals `x = 0,1230880`,
+`y = 0,0018939` of § 13 are right (`section_13_decimals`).
+
+**Limits.** That the four true angles make four right angles is not proved exactly (the bounds only
+put their sum within a few hundredths of a second of `360°`); the logarithms of the sines in § 13
+are not checked. From `v : z` nothing follows but that the product is a square, as Euler says
+himself at the end of § 19.
 -/
 
 namespace Euler.E748
@@ -325,5 +334,299 @@ theorem section_38 (u : ℚ) :
   refine ⟨?_, by norm_num, by norm_num⟩
   field_simp
   ring
+
+/-! ### §§ 12–14: the angles in degrees -/
+
+/-- The angle, in degrees, between `0°` and `180°` whose cosine is `c`. -/
+noncomputable def angle (c : ℝ) : ℝ := Real.arccos c * 180 / Real.pi
+
+/-- `d` degrees, `m` minutes, `s` seconds, in degrees. -/
+noncomputable def dms (d m s : ℝ) : ℝ := d + m / 60 + s / 3600
+
+/-- A lower bound for `angle c`, from a Taylor sum of `cos` at a point `r` above
+`L°`. -/
+theorem lt_angle {c L r : ℝ} (hL : 0 < L) (hLr : L * 3.14159265358979323847 / 180 ≤ r)
+    (hr : r ≤ 3.14159265358979323846) (hc : -1 ≤ c)
+    (h : c < ∑ i ∈ Finset.range 12, (-1) ^ i * r ^ (2 * i) / ((2 * i).factorial : ℝ)) :
+    L < angle c := by
+  have h1 := Real.pi_gt_d20
+  have h2 := Real.pi_lt_d20
+  have hθ : L * Real.pi / 180 ≤ r := le_trans (by nlinarith) hLr
+  have hr0 : r ≠ 0 := (lt_of_lt_of_le (by positivity) hLr).ne'
+  have hcos : Real.cos r ≤ Real.cos (L * Real.pi / 180) :=
+    Real.cos_le_cos_of_nonneg_of_le_pi (by positivity) (by linarith) hθ
+  have hlt := Real.sum_lt_cos hr0 (n := 12) (by decide) (by norm_num)
+  have key : L * Real.pi / 180 < Real.arccos c := by
+    rw [← Real.arccos_cos (x := L * Real.pi / 180) (by positivity) (by linarith)]
+    exact Real.arccos_lt_arccos hc (by linarith) (Real.cos_le_one _)
+  rw [angle, lt_div_iff₀ Real.pi_pos]
+  linarith
+
+/-- An upper bound for `angle c`, from a Taylor sum of `cos` at a point `r` below
+`U°`. -/
+theorem angle_lt {c U r : ℝ} (hr0 : 0 < r) (hrU : r ≤ U * 3.14159265358979323846 / 180)
+    (hU : U ≤ 180) (hc : c ≤ 1)
+    (h : ∑ i ∈ Finset.range 13, (-1) ^ i * r ^ (2 * i) / ((2 * i).factorial : ℝ) < c) :
+    angle c < U := by
+  have h1 := Real.pi_gt_d20
+  have h2 := Real.pi_lt_d20
+  have hU0 : 0 ≤ U := by
+    by_contra k
+    nlinarith
+  have hθ : r ≤ U * Real.pi / 180 := le_trans hrU (by nlinarith)
+  have hπ : U * Real.pi / 180 ≤ Real.pi := by nlinarith
+  have hcos : Real.cos (U * Real.pi / 180) ≤ Real.cos r :=
+    Real.cos_le_cos_of_nonneg_of_le_pi hr0.le hπ hθ
+  have hlt := Real.cos_lt_sum hr0.ne' (n := 13) (by decide) (by norm_num)
+  have key : Real.arccos c < U * Real.pi / 180 := by
+    rw [← Real.arccos_cos (x := U * Real.pi / 180) (by positivity) hπ]
+    exact Real.arccos_lt_arccos (Real.neg_one_le_cos _) (by linarith) hc
+  rw [angle, div_lt_iff₀ Real.pi_pos]
+  linarith
+
+/-- **p. 80, § 12**: for `4, 3, 3, 1`, with the upper sign, the cosines `αy, βy, γy, δy`,
+`y = 1/√(4(ab − cd)(ac − bd)(bc − ad))`, that is `1/3√5`, `−3/2√5`, `−3/2√5`, `13/6√5`, give
+`p = 81°25'36.82…"`, `q = r = 132°7'49.49…"` and `s = 14°18'44.19…"`, to the hundredth of a
+second. -/
+@[euler "E748, 80"]
+theorem section_12_angles :
+    dms 81 25 36.82 < angle (α 4 3 3 1 / √(den 4 3 3 1)) ∧
+      angle (α 4 3 3 1 / √(den 4 3 3 1)) < dms 81 25 36.83 ∧
+    dms 132 7 49.49 < angle (α 3 4 3 1 / √(den 4 3 3 1)) ∧
+      angle (α 3 4 3 1 / √(den 4 3 3 1)) < dms 132 7 49.50 ∧
+    dms 132 7 49.49 < angle (α 3 4 3 1 / √(den 4 3 3 1)) ∧
+      angle (α 3 4 3 1 / √(den 4 3 3 1)) < dms 132 7 49.50 ∧
+    dms 14 18 44.19 < angle (α 1 4 3 3 / √(den 4 3 3 1)) ∧
+      angle (α 1 4 3 3 / √(den 4 3 3 1)) < dms 14 18 44.20 := by
+  rw [show ((α 4 3 3 1 : ℚ) : ℝ) = 6 by norm_num [α],
+    show ((α 3 4 3 1 : ℚ) : ℝ) = -27 by norm_num [α],
+    show ((α 1 4 3 3 : ℚ) : ℝ) = 39 by norm_num [α],
+    show ((den 4 3 3 1 : ℚ) : ℝ) = 1620 by norm_num [den]]
+  have s1 : (40.249223594996214535365126 : ℝ) < √1620 :=
+    (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+  have s2 : √(1620 : ℝ) < 40.249223594996214535365127 :=
+    (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+  have s0 : (0 : ℝ) < √1620 := by positivity
+  have hp1 : (0.14907119849998597976 : ℝ) < 6 / √1620 := by
+    rw [lt_div_iff₀ s0]; linarith
+  have hp2 : (6 : ℝ) / √1620 < 0.14907119849998597977 := by
+    rw [div_lt_iff₀ s0]; linarith
+  have hq1 : (-0.67082039324993690893 : ℝ) < -27 / √1620 := by
+    rw [lt_div_iff₀ s0]; linarith
+  have hq2 : (-27 : ℝ) / √1620 < -0.67082039324993690892 := by
+    rw [div_lt_iff₀ s0]; linarith
+  have hs1 : (0.96896279024990886844 : ℝ) < 39 / √1620 := by
+    rw [lt_div_iff₀ s0]; linarith
+  have hs2 : (39 : ℝ) / √1620 < 0.96896279024990886845 := by
+    rw [div_lt_iff₀ s0]; linarith
+  exact ⟨lt_angle (r := 1.421167407730) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hp2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 1.421167456210) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hp1),
+    lt_angle (r := 2.306110764384) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hq2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 2.306110812865) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hq1),
+    lt_angle (r := 2.306110764384) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hq2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 2.306110812865) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hq1),
+    lt_angle (r := 0.249796322201) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hs2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 0.249796370682) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hs1)⟩
+
+/-- **p. 80, § 13**: for `8, 7, 6, 1`, with the upper sign, the cosines `αy, βy, γy, δy`,
+`y = 1/√(4·50·41·34)`, give `p = 100°2'3.42…"`, `q = 120°30'5.46…"`, `r = 132°23'37.84…"` and
+`s = 7°4'13.26…"`, to the hundredth of a second. -/
+@[euler "E748, 80"]
+theorem section_13_angles :
+    dms 100 2 3.42 < angle (α 8 7 6 1 / √(den 8 7 6 1)) ∧
+      angle (α 8 7 6 1 / √(den 8 7 6 1)) < dms 100 2 3.43 ∧
+    dms 120 30 5.46 < angle (α 7 8 6 1 / √(den 8 7 6 1)) ∧
+      angle (α 7 8 6 1 / √(den 8 7 6 1)) < dms 120 30 5.47 ∧
+    dms 132 23 37.84 < angle (α 6 8 7 1 / √(den 8 7 6 1)) ∧
+      angle (α 6 8 7 1 / √(den 8 7 6 1)) < dms 132 23 37.85 ∧
+    dms 7 4 13.26 < angle (α 1 8 7 6 / √(den 8 7 6 1)) ∧
+      angle (α 1 8 7 6 / √(den 8 7 6 1)) < dms 7 4 13.27 := by
+  rw [show ((α 8 7 6 1 : ℚ) : ℝ) = -92 by norm_num [α],
+    show ((α 7 8 6 1 : ℚ) : ℝ) = -268 by norm_num [α],
+    show ((α 6 8 7 1 : ℚ) : ℝ) = -356 by norm_num [α],
+    show ((α 1 8 7 6 : ℚ) : ℝ) = 524 by norm_num [α],
+    show ((den 8 7 6 1 : ℚ) : ℝ) = 278800 by norm_num [den]]
+  have s1 : (528.015151297763424322020016 : ℝ) < √278800 :=
+    (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+  have s2 : √(278800 : ℝ) < 528.015151297763424322020017 :=
+    (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+  have s0 : (0 : ℝ) < √278800 := by positivity
+  have hp1 : (-0.17423742438807114433 : ℝ) < -92 / √278800 := by
+    rw [lt_div_iff₀ s0]; linarith
+  have hp2 : (-92 : ℝ) / √278800 < -0.17423742438807114432 := by
+    rw [div_lt_iff₀ s0]; linarith
+  have hq1 : (-0.50756119278264202912 : ℝ) < -268 / √278800 := by
+    rw [lt_div_iff₀ s0]; linarith
+  have hq2 : (-268 : ℝ) / √278800 < -0.50756119278264202911 := by
+    rw [div_lt_iff₀ s0]; linarith
+  have hr1 : (-0.67422307697992747152 : ℝ) < -356 / √278800 := by
+    rw [lt_div_iff₀ s0]; linarith
+  have hr2 : (-356 : ℝ) / √278800 < -0.67422307697992747151 := by
+    rw [div_lt_iff₀ s0]; linarith
+  have hs1 : (0.99239576499292695245 : ℝ) < 524 / √278800 := by
+    rw [lt_div_iff₀ s0]; linarith
+  have hs2 : (524 : ℝ) / √278800 < 0.99239576499292695246 := by
+    rw [div_lt_iff₀ s0]; linarith
+  exact ⟨lt_angle (r := 1.745927609040) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hp2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 1.745927657520) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hp1),
+    lt_angle (r := 2.103148219481) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hq2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 2.103148267961) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hq1),
+    lt_angle (r := 2.310708494929) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hr2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 2.310708543410) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hr1),
+    lt_angle (r := 0.123400886769) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by linarith)
+      (hs2.trans_le (by norm_num [Finset.sum_range_succ, Nat.factorial])),
+    angle_lt (r := 0.123400935249) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by linarith)
+      (lt_of_le_of_lt (by norm_num [Finset.sum_range_succ, Nat.factorial]) hs1)⟩
+
+/-- **p. 81, § 14**: for `15, 14, 11, 6`, the rational cosines `−1/24`, `−13/36`, `−49/72`,
+`11/12` give `p = 92°23'16.85…"`, `q = 111°10'6.41…"`, `r = 132°53'13.45…"` and
+`s = 23°33'23.27…"`, to the hundredth of a second. -/
+@[euler "E748, 81"]
+theorem section_14_angles :
+    dms 92 23 16.85 < angle (-1 / 24) ∧
+      angle (-1 / 24) < dms 92 23 16.86 ∧
+    dms 111 10 6.41 < angle (-13 / 36) ∧
+      angle (-13 / 36) < dms 111 10 6.42 ∧
+    dms 132 53 13.45 < angle (-49 / 72) ∧
+      angle (-49 / 72) < dms 132 53 13.46 ∧
+    dms 23 33 23.27 < angle (11 / 12) ∧
+      angle (11 / 12) < dms 23 33 23.28 := by
+  exact ⟨lt_angle (r := 1.612475031740) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial]),
+    angle_lt (r := 1.612475080220) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial]),
+    lt_angle (r := 1.940255428358) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial]),
+    angle_lt (r := 1.940255476838) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial]),
+    lt_angle (r := 2.319316895132) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial]),
+    angle_lt (r := 2.319316943613) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial]),
+    lt_angle (r := 0.411137854989) (by norm_num [dms]) (by norm_num [dms])
+      (by norm_num) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial]),
+    angle_lt (r := 0.411137903469) (by norm_num) (by norm_num [dms])
+      (by norm_num [dms]) (by norm_num)
+      (by norm_num [Finset.sum_range_succ, Nat.factorial])⟩
+
+/-- **p. 80, § 12**: of the printed `p = 81°25'37"`, `q = r = 132°7'50"`, `s = 14°18'43"`, only
+`p` is right to the second; `q` and `r` are `132°7'49"` (by `0.51"`), `s` is `14°18'44"` (by
+`1.19"`). Rounded right, the four angles make `359°59'59"`; the printed ones make `360°`. -/
+@[euler "E748, 80"]
+theorem section_12_printed :
+    |angle (α 4 3 3 1 / √(den 4 3 3 1)) - dms 81 25 37| < 1 / 7200 ∧
+    1 / 7200 < |angle (α 3 4 3 1 / √(den 4 3 3 1)) - dms 132 7 50| ∧
+    |angle (α 3 4 3 1 / √(den 4 3 3 1)) - dms 132 7 49| < 1 / 7200 ∧
+    1 / 7200 < |angle (α 1 4 3 3 / √(den 4 3 3 1)) - dms 14 18 43| ∧
+    |angle (α 1 4 3 3 / √(den 4 3 3 1)) - dms 14 18 44| < 1 / 7200 ∧
+    dms 81 25 37 + 2 * dms 132 7 50 + dms 14 18 43 = 360 ∧
+    dms 81 25 37 + 2 * dms 132 7 49 + dms 14 18 44 = dms 359 59 59 := by
+  obtain ⟨h1, h2, h3, h4, -, -, h7, h8⟩ := section_12_angles
+  unfold dms at *
+  refine ⟨abs_lt.2 ⟨by linarith, by linarith⟩, lt_abs.2 (Or.inr (by linarith)),
+    abs_lt.2 ⟨by linarith, by linarith⟩, lt_abs.2 (Or.inl (by linarith)),
+    abs_lt.2 ⟨by linarith, by linarith⟩, by norm_num, by norm_num⟩
+
+/-- **p. 80, § 13**: none of the printed `p = 100°2'1"`, `q = 120°30'6"`, `r = 132°23'39"`,
+`s = 7°4'14"` is right to the second: they are `100°2'3"` (by `2.42"`), `120°30'5"` (by `0.53"`),
+`132°23'38"` (by `1.15"`) and `7°4'13"` (by `0.74"`). Rounded right, the four angles make
+`359°59'59"`; the printed ones make `360°`. -/
+@[euler "E748, 80"]
+theorem section_13_printed :
+    1 / 7200 < |angle (α 8 7 6 1 / √(den 8 7 6 1)) - dms 100 2 1| ∧
+    |angle (α 8 7 6 1 / √(den 8 7 6 1)) - dms 100 2 3| < 1 / 7200 ∧
+    1 / 7200 < |angle (α 7 8 6 1 / √(den 8 7 6 1)) - dms 120 30 6| ∧
+    |angle (α 7 8 6 1 / √(den 8 7 6 1)) - dms 120 30 5| < 1 / 7200 ∧
+    1 / 7200 < |angle (α 6 8 7 1 / √(den 8 7 6 1)) - dms 132 23 39| ∧
+    |angle (α 6 8 7 1 / √(den 8 7 6 1)) - dms 132 23 38| < 1 / 7200 ∧
+    1 / 7200 < |angle (α 1 8 7 6 / √(den 8 7 6 1)) - dms 7 4 14| ∧
+    |angle (α 1 8 7 6 / √(den 8 7 6 1)) - dms 7 4 13| < 1 / 7200 ∧
+    dms 100 2 1 + dms 120 30 6 + dms 132 23 39 + dms 7 4 14 = 360 ∧
+    dms 100 2 3 + dms 120 30 5 + dms 132 23 38 + dms 7 4 13 = dms 359 59 59 := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := section_13_angles
+  unfold dms at *
+  refine ⟨lt_abs.2 (Or.inl (by linarith)), abs_lt.2 ⟨by linarith, by linarith⟩,
+    lt_abs.2 (Or.inr (by linarith)), abs_lt.2 ⟨by linarith, by linarith⟩,
+    lt_abs.2 (Or.inr (by linarith)), abs_lt.2 ⟨by linarith, by linarith⟩,
+    lt_abs.2 (Or.inr (by linarith)), abs_lt.2 ⟨by linarith, by linarith⟩, by norm_num,
+    by norm_num⟩
+
+/-- **p. 81, § 14**: of the printed `p = 92°23'16"`, `q = 111°10'6"`, `r = 132°53'14"`,
+`s = 23°33'24"`, only `q` is right to the second; `p` is `92°23'17"` (by `0.86"`), `r` is
+`132°53'13"` (by `0.54"`), `s` is `23°33'23"` (by `0.73"`). Rounded right, the four angles make
+`359°59'59"`; the printed ones make `360°`. -/
+@[euler "E748, 81"]
+theorem section_14_printed :
+    1 / 7200 < |angle (-1 / 24) - dms 92 23 16| ∧ |angle (-1 / 24) - dms 92 23 17| < 1 / 7200 ∧
+    |angle (-13 / 36) - dms 111 10 6| < 1 / 7200 ∧
+    1 / 7200 < |angle (-49 / 72) - dms 132 53 14| ∧
+    |angle (-49 / 72) - dms 132 53 13| < 1 / 7200 ∧
+    1 / 7200 < |angle (11 / 12) - dms 23 33 24| ∧ |angle (11 / 12) - dms 23 33 23| < 1 / 7200 ∧
+    dms 92 23 16 + dms 111 10 6 + dms 132 53 14 + dms 23 33 24 = 360 ∧
+    dms 92 23 17 + dms 111 10 6 + dms 132 53 13 + dms 23 33 23 = dms 359 59 59 := by
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := section_14_angles
+  unfold dms at *
+  refine ⟨lt_abs.2 (Or.inl (by linarith)), abs_lt.2 ⟨by linarith, by linarith⟩,
+    abs_lt.2 ⟨by linarith, by linarith⟩,
+    lt_abs.2 (Or.inr (by linarith)), abs_lt.2 ⟨by linarith, by linarith⟩,
+    lt_abs.2 (Or.inr (by linarith)), abs_lt.2 ⟨by linarith, by linarith⟩, by norm_num,
+    by norm_num⟩
+
+/-- **p. 80, § 13**: `x = 0,1230880` and `y = 0,0018939` are right to seven places. -/
+@[euler "E748, 80"]
+theorem section_13_decimals :
+    |√(12 * 22 / (25 * 41 * 17)) - 0.1230880| < 0.00000005 ∧
+    |1 / √(4 * 50 * 41 * 34) - 0.0018939| < 0.00000005 := by
+  have x1 : (0.12308795 : ℝ) < √(12 * 22 / (25 * 41 * 17)) :=
+    (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+  have x2 : √(12 * 22 / (25 * 41 * 17) : ℝ) < 0.12308797 :=
+    (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+  have y1 : (528.0151512 : ℝ) < √(4 * 50 * 41 * 34) :=
+    (Real.lt_sqrt (by norm_num)).2 (by norm_num)
+  have y2 : √(4 * 50 * 41 * 34 : ℝ) < 528.0151516 :=
+    (Real.sqrt_lt' (by norm_num)).2 (by norm_num)
+  have y0 : (0 : ℝ) < √(4 * 50 * 41 * 34) := by positivity
+  refine ⟨abs_lt.2 ⟨by linarith, by linarith⟩, abs_lt.2 ⟨?_, ?_⟩⟩
+  · rw [lt_sub_iff_add_lt, lt_div_iff₀ y0]
+    nlinarith
+  · rw [sub_lt_iff_lt_add, div_lt_iff₀ y0]
+    nlinarith
 
 end Euler.E748
