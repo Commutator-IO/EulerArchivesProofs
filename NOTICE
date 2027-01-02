@@ -7,15 +7,11 @@ not copied. Euler's works are in the public domain; the statements are those of 
 transcriptions of the companion repository euler-project.
 
 It also requires LeanPool/lean-pool, https://github.com/LeanPool/lean-pool (Apache-2.0), at commit
-c11072470618b2ae17155c37ac06a8fd2220c5fb, through the fork https://github.com/mycaule/lean-pool,
-branch mycaule/fda-v4.36-names, commit 7a0c83ed1fe0d433ba303569d8ae4b1010754e5e (names of
-Mathlib 6c9a0a0 in FlexibleDihedralAngles); not copied. Its module EulerOfficers, used for E530,
-holds definitions and proofs of Google DeepMind, taken from google-deepmind/formal-papers,
+665f7344c24b9bd14b1f0e403ee93a9a8cb955db; not copied. Its module EulerOfficers, used for E530, holds
+definitions and proofs of Google DeepMind, taken from google-deepmind/formal-papers,
 https://github.com/google-deepmind/formal-papers (Apache-2.0), release v4.36.0.
-Its FlexibleDihedralAngles module, used for E819, adapts Google DeepMind's formalization of
-V. Alexandrov and E. Volokitin, arXiv:2406.14147 (CC BY 4.0); see its source for attribution.
 
 It also requires TauCetiProject/TauCeti, https://github.com/TauCetiProject/TauCeti (Apache-2.0),
 through the fork https://github.com/mycaule/TauCeti, branch v4.36-linter-fixes, commit
-74c9072ddb22a4ba082ae0d5e2e46789cc1cd1f4 (names of Mathlib v4.36.0, one linter
+b65ca01f2f86b1fd284b84912e922af9118b61cf (names of Mathlib v4.36.0, one linter
 option added); not copied.

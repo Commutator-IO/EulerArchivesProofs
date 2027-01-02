@@ -33,7 +33,6 @@ The general lemmas first proved here for E026, E036, E041, E072 and E798 (Legend
 the two-modulus Chinese remainder criterion, odd reciprocal powers, perfect powers, the product of
 `p/(p − 1)`, the ratio `σ(n)/n`) now live in lean-pool's `NumberTheoryToolkit`, and the Euler
 theorems call them under their own names.
-For E819, the embedded Steffen flex is imported from lean-pool's `FlexibleDihedralAngles`.
 
 ## Licence
 
