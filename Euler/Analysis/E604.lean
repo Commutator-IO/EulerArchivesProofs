@@ -44,11 +44,26 @@ form, used here. Functions are taken on an open set `U` symmetric about `0`, wit
 § 23, and inside `(-1, 1)` for the others, where the powers are real. That `x` is odd in `q`, and not
 only in some other variable, is Euler's own condition (§§ 21, 27, 32).
 
-**Limits.** That the change of variable keeps functions algebraic when `λ/μ` is rational is not
-proved, except in the example, where everything is explicit. The correction is in Euler's earlier
-memoir E173 (Opuscula 3, 1751): the curves for a fractional exponent are hard to get from the first
-form, « although they are in fact contained in it » (§ 7, p. 58), and its second general rule (§ 19,
-pp. 66–67) is the solution of § 35, doubled. He gives no proof there.
+**Algebraic functions.**
+
+* `subst_isAlgFun`: when `μ/λ` is rational, the change of variable `q = subst λ μ u` turns every
+  algebraic function of `q` on `(-1, 1)` into an algebraic function of `u` (§ 32 asks `λ` rational
+  for this reason, without proof). The substitution is algebraic, since `((1 + u)/(1 - u))^(μ/λ)`
+  raised to the denominator is a rational function (`subst_algebraic`), and algebraicity passes
+  through the tower ℝ[u] ⊆ ℝ[u, subst] ⊆ functions, the middle ring being a domain because its
+  elements are analytic on `(-1, 1)` (`analytic_mul_eq_zero`);
+* `change_algebraic`: so `change` sends algebraic solutions for `λ` to algebraic solutions for `μ`;
+  and `third_algebraic_mem_first`: for every rational `λ ≠ 0`, an algebraic solution of § 35 comes
+  from § 23 with an algebraic odd `V`, through `q = subst λ 1 u`, as E173 says (§ 7, p. 58: the
+  curves for a fractional exponent are « in fact contained » in the first form).
+
+**Limits.** Algebraic means here that a nonzero polynomial relation `P(q, f(q)) = 0` holds on the
+whole interval (`IsAlgFun`), and the change of variable is treated on `(-1, 1)`, where the powers
+are real. The function `V` of `third_algebraic_mem_first` is algebraic in the new variable `u`,
+which is tied to `q` by an algebraic, in general not rational, relation; only in the example of
+§ 30 is it made explicit. No algebraic form of `third_iff` itself (an algebraic `S` in § 35 for
+algebraic `x`, `y`) is stated. E173 (Opuscula 3, 1751), whose second general rule (§ 19,
+pp. 66–67) is the solution of § 35 doubled, asserts the containment without proof.
 -/
 
 open Set Filter Topology Polynomial
@@ -670,5 +685,182 @@ theorem example_mem_first {u : ℝ} (hu : u ∈ Ioo (-1 : ℝ) 1) :
     simp only [secondY, firstY, hr]
     field_simp
     ring
+
+/-! ### The change of variable keeps algebraic functions algebraic (§ 32) -/
+
+theorem analyticAt_slopePow (l : ℝ) {u : ℝ} (hu : u ∈ Ioo (-1 : ℝ) 1) :
+    AnalyticAt ℝ (slopePow l) u := by
+  have h1 : 1 - u ≠ 0 := by linarith [hu.2]
+  have ha : AnalyticAt ℝ slope u :=
+    (analyticAt_const.add analyticAt_id).div (analyticAt_const.sub analyticAt_id) h1
+  refine ((ha.log (slope_pos hu)).mul (analyticAt_const (v := l))).rexp'.congr ?_
+  filter_upwards [isOpen_Ioo.mem_nhds hu] with v hv
+  rw [slopePow, Real.rpow_def_of_pos (slope_pos hv)]
+  rfl
+
+theorem analyticAt_subst (l m : ℝ) {u : ℝ} (hu : u ∈ Ioo (-1 : ℝ) 1) :
+    AnalyticAt ℝ (subst l m) u := by
+  have h := analyticAt_slopePow (m / l) hu
+  exact (h.sub analyticAt_const).div (h.add analyticAt_const)
+    (by linarith [slopePow_pos (m / l) hu])
+
+/-- Two functions analytic on `(-1, 1)` whose product vanishes there: one of them vanishes. -/
+theorem analytic_mul_eq_zero {F G : ℝ → ℝ} (hF : AnalyticOnNhd ℝ F (Ioo (-1) 1))
+    (hG : AnalyticOnNhd ℝ G (Ioo (-1) 1)) (h : ∀ u ∈ Ioo (-1 : ℝ) 1, F u * G u = 0) :
+    (∀ u ∈ Ioo (-1 : ℝ) 1, F u = 0) ∨ ∀ u ∈ Ioo (-1 : ℝ) 1, G u = 0 := by
+  by_contra! ⟨⟨u, hu, hFu⟩, ⟨v, hv, hGv⟩⟩
+  have hc : ∀ᶠ w in 𝓝 u, F w ≠ 0 := (hF u hu).continuousAt.eventually_ne hFu
+  have h0 : G =ᶠ[𝓝 u] 0 := by
+    filter_upwards [hc, isOpen_Ioo.mem_nhds hu] with w hw hw'
+    exact (mul_eq_zero.1 (h w hw')).resolve_left hw
+  exact hGv (hG.eqOn_zero_of_preconnected_of_eventuallyEq_zero isPreconnected_Ioo hu h0 hv)
+
+/-- On `U`, the inverse of an algebraic function without zeros is algebraic. -/
+theorem isAlgebraic_inv {U : Set ℝ} {f : U → ℝ} (h0 : ∀ u, f u ≠ 0) :
+    letI := (evalHom U).toAlgebra
+    IsAlgebraic ℝ[X] f → IsAlgebraic ℝ[X] f⁻¹ := by
+  let _ := (evalHom U).toAlgebra
+  intro h
+  let _ : Invertible f := ⟨f⁻¹, funext fun u ↦ inv_mul_cancel₀ (h0 u),
+    funext fun u ↦ mul_inv_cancel₀ (h0 u)⟩
+  exact h.invOf
+
+/-- **§ 32.** When `μ/λ` is rational, the change of variable `subst λ μ` is an algebraic function
+of `u`. -/
+theorem subst_algebraic {l m : ℝ} {r : ℚ} (hr : (r : ℝ) = m / l) :
+    letI := (evalHom (Ioo (-1 : ℝ) 1)).toAlgebra
+    IsAlgebraic ℝ[X] fun u : Ioo (-1 : ℝ) 1 ↦ subst l m u := by
+  let _ := (evalHom (Ioo (-1 : ℝ) 1)).toAlgebra
+  have alg (p : ℝ[X]) : IsAlgebraic ℝ[X] fun u : Ioo (-1 : ℝ) 1 ↦ p.eval u.1 :=
+    isAlgebraic_algebraMap (R := ℝ[X]) (A := Ioo (-1 : ℝ) 1 → ℝ) p
+  have hpos (u : Ioo (-1 : ℝ) 1) : 0 < 1 - u.1 := by linarith [u.2.2]
+  -- the slope `(1 + u)/(1 - u)`
+  have hsl : IsAlgebraic ℝ[X] fun u : Ioo (-1 : ℝ) 1 ↦ slope u := by
+    have e : (fun u : Ioo (-1 : ℝ) 1 ↦ slope u) =
+        (fun u : Ioo (-1 : ℝ) 1 ↦ (1 + X : ℝ[X]).eval u.1) *
+        (fun u : Ioo (-1 : ℝ) 1 ↦ (1 - X : ℝ[X]).eval u.1)⁻¹ := by
+      funext u
+      simp [slope, div_eq_mul_inv]
+    rw [e]
+    exact (alg _).mul (isAlgebraic_inv (fun u ↦ by simpa using (hpos u).ne') (alg _))
+  -- its power of exponent `num r`
+  have hw : IsAlgebraic ℝ[X] fun u : Ioo (-1 : ℝ) 1 ↦ slope u ^ r.num := by
+    obtain ⟨n, hn | hn⟩ := Int.eq_nat_or_neg r.num
+    · convert hsl.pow n using 1
+      funext u
+      simp [hn]
+    · convert (isAlgebraic_inv (fun u ↦ (slope_pos u.2).ne') hsl).pow n using 1
+      funext u
+      simp [hn]
+  -- the power `slopePow (m / l)`, whose power `den r` is the former
+  have ht : IsAlgebraic ℝ[X] fun u : Ioo (-1 : ℝ) 1 ↦ slopePow (m / l) u := by
+    refine IsAlgebraic.of_pow r.den_pos ?_
+    convert hw using 1
+    funext u
+    rw [Pi.pow_apply, slopePow, ← hr, ← Real.rpow_mul_natCast (slope_pos u.2).le,
+      ← Real.rpow_intCast]
+    congr 1
+    exact_mod_cast Rat.mul_den_eq_num r
+  have ht1 := isAlgebraic_inv (fun u ↦ (by linarith [slopePow_pos (m / l) u.2] :
+    slopePow (m / l) u + 1 ≠ 0)) (ht.add isAlgebraic_one)
+  convert (ht.sub isAlgebraic_one).mul ht1 using 1
+  funext u
+  simp [subst, div_eq_mul_inv]
+
+/-- **§ 32, completed.** When `μ/λ` is rational, the change of variable `q = subst λ μ u` turns an
+algebraic function of `q` into an algebraic function of `u`. Euler asks `λ` to be rational so that
+the curves be algebraic, but does not show that the change of variable keeps them so. -/
+@[euler "E604, 22"]
+theorem subst_isAlgFun {l m : ℝ} (hr : ∃ r : ℚ, (r : ℝ) = m / l) {f : ℝ → ℝ}
+    (hf : IsAlgFun (Ioo (-1) 1) f) : IsAlgFun (Ioo (-1) 1) (f ∘ subst l m) := by
+  obtain ⟨r, hr⟩ := hr
+  by_cases h0 : m / l = 0
+  · refine ⟨X - C (C (f 0)), X_sub_C_ne_zero _, fun u _ ↦ ?_⟩
+    simp [subst, slopePow, h0]
+  obtain ⟨hm, hl⟩ := div_ne_zero_iff.1 h0
+  let _ := (evalHom (Ioo (-1 : ℝ) 1)).toAlgebra
+  set s : Ioo (-1 : ℝ) 1 → ℝ := fun u ↦ subst l m u
+  have hs : IsAlgebraic ℝ[X] s := subst_algebraic hr
+  -- the functions that are analytic on `(-1, 1)`
+  let An : Subalgebra ℝ[X] (Ioo (-1 : ℝ) 1 → ℝ) :=
+    { carrier := {g | ∃ G : ℝ → ℝ, AnalyticOnNhd ℝ G (Ioo (-1) 1) ∧ ∀ u, g u = G u}
+      mul_mem' := by
+        rintro _ _ ⟨F, hF, ha⟩ ⟨G, hG, hb⟩
+        exact ⟨F * G, hF.mul hG, fun u ↦ by rw [Pi.mul_apply, ha, hb]; rfl⟩
+      add_mem' := by
+        rintro _ _ ⟨F, hF, ha⟩ ⟨G, hG, hb⟩
+        exact ⟨F + G, hF.add hG, fun u ↦ by rw [Pi.add_apply, ha, hb]; rfl⟩
+      algebraMap_mem' := fun p ↦
+        ⟨fun x ↦ p.eval x, fun x _ ↦ AnalyticOnNhd.eval_polynomial p x trivial, fun u ↦ rfl⟩ }
+  let S := Algebra.adjoin ℝ[X] {s}
+  have hSA : S ≤ An := Algebra.adjoin_le (by
+    rintro _ rfl
+    exact ⟨subst l m, fun u hu ↦ analyticAt_subst l m hu, fun u ↦ rfl⟩)
+  have : NoZeroDivisors S := ⟨fun {a b} hab ↦ by
+    obtain ⟨F, hF, ha⟩ := hSA a.2
+    obtain ⟨G, hG, hb⟩ := hSA b.2
+    have h := congrArg Subtype.val hab
+    rcases analytic_mul_eq_zero hF hG (fun u hu ↦ by
+      rw [← ha ⟨u, hu⟩, ← hb ⟨u, hu⟩]; exact congrFun h ⟨u, hu⟩) with h | h
+    · exact Or.inl (Subtype.ext (funext fun u ↦ (ha u).trans (h u u.2)))
+    · exact Or.inr (Subtype.ext (funext fun u ↦ (hb u).trans (h u u.2)))⟩
+  have : Algebra.IsAlgebraic ℝ[X] S :=
+    (Subalgebra.isAlgebraic_iff S).1 (Algebra.isAlgebraic_adjoin_iff.2 (by simpa using hs))
+  -- polynomials in `q`, as elements of `S`
+  let φ : ℝ[X] →+* S :=
+    eval₂RingHom ((algebraMap ℝ[X] S).comp C) ⟨s, Algebra.self_mem_adjoin_singleton _ _⟩
+  have hφ (p : ℝ[X]) (u : Ioo (-1 : ℝ) 1) :
+      (φ p : Ioo (-1 : ℝ) 1 → ℝ) u = p.eval (subst l m u) := by
+    let ev : S →+* ℝ := (Pi.evalRingHom (fun _ : Ioo (-1 : ℝ) 1 ↦ ℝ) u).comp S.val.toRingHom
+    change ev (eval₂ _ _ p) = _
+    rw [hom_eval₂]
+    have e : ev.comp ((algebraMap ℝ[X] S).comp C) = RingHom.id ℝ := by
+      ext c
+      simp only [RingHom.coe_comp, Function.comp_apply, RingHom.id_apply]
+      exact eval_C
+    rw [e]
+    rfl
+  have hφi : Function.Injective φ := by
+    rw [injective_iff_map_eq_zero]
+    intro p hp
+    refine eq_zero_of_infinite_isRoot p ((Ioo_infinite (by norm_num : (-1 : ℝ) < 1)).mono
+      fun q hq ↦ ?_)
+    have h := hφ p ⟨_, subst_mem m l hq⟩
+    rw [hp, subst_subst hl hm hq] at h
+    exact h.symm
+  obtain ⟨P, hP0, hP⟩ := hf
+  refine isAlgFun_iff.2 (IsAlgebraic.restrictScalars ℝ[X] (S := S)
+    ⟨P.map φ, (Polynomial.map_ne_zero_iff hφi).2 hP0, funext fun u ↦ ?_⟩)
+  rw [aeval_def, eval₂_map]
+  refine (hom_eval₂ P _ (Pi.evalRingHom (fun _ : Ioo (-1 : ℝ) 1 ↦ ℝ) u) _).trans ?_
+  have e : (Pi.evalRingHom (fun _ : Ioo (-1 : ℝ) 1 ↦ ℝ) u).comp ((algebraMap S _).comp φ) =
+      evalRingHom (subst l m u) := RingHom.ext fun p ↦ hφ p u
+  rw [e, ← eval_map]
+  exact hP _ (subst_mem l m u.2)
+
+/-- **§ 32, completed.** When `μ/λ` is rational, the change of variable of `change` turns the
+algebraic solutions for `λ` into algebraic solutions for `μ`. -/
+@[euler "E604, 21", euler "E604, 22"]
+theorem change_algebraic {l : ℝ} (hl : l ≠ 0) (m : ℝ) (hr : ∃ r : ℚ, (r : ℝ) = m / l)
+    {x y : ℝ → ℝ} (h : IsSolution (slopePow l) (Ioo (-1) 1) x y) (hx : IsAlgFun (Ioo (-1) 1) x)
+    (hy : IsAlgFun (Ioo (-1) 1) y) :
+    IsSolution (slopePow m) (Ioo (-1) 1) (x ∘ subst l m) (y ∘ subst l m) ∧
+      IsAlgFun (Ioo (-1) 1) (x ∘ subst l m) ∧ IsAlgFun (Ioo (-1) 1) (y ∘ subst l m) :=
+  ⟨change hl m h, subst_isAlgFun hr hx, subst_isAlgFun hr hy⟩
+
+/-- **The first solution contains the algebraic curves of § 35**, as E173 says (§ 7, p. 58): for a
+rational `λ ≠ 0`, an algebraic solution for the slope `((1 + q)/(1 - q))^λ` comes, through the
+change of variable `q = subst λ 1 u`, from the formulas of § 23 with an algebraic odd `V`. -/
+@[euler "E604, 17", euler "E604, 22"]
+theorem third_algebraic_mem_first {l : ℚ} (hl : l ≠ 0) {x y : ℝ → ℝ}
+    (h : IsSolution (slopePow l) (Ioo (-1) 1) x y) (hx : IsAlgFun (Ioo (-1) 1) x)
+    (hy : IsAlgFun (Ioo (-1) 1) y) :
+    ∃ V V₁ V₂, IsAlgFun (Ioo (-1) 1) V ∧ IsOdd3 (Ioo (-1) 1) V V₁ V₂ ∧ ∀ u ∈ Ioo (-1 : ℝ) 1,
+      x (subst l 1 u) = firstX V V₁ V₂ u ∧ y (subst l 1 u) = firstY V V₁ V₂ u := by
+  obtain ⟨h1, hx1, hy1⟩ := change_algebraic (by exact_mod_cast hl) 1 ⟨l⁻¹, by simp⟩ h hx hy
+  rw [slopePow_one] at h1
+  obtain ⟨V, V₁, V₂, hV, hV3, hxV, hyV⟩ := first_algebraic isOpen_Ioo
+    (fun q hq ↦ ⟨by linarith [hq.2], by linarith [hq.1]⟩) (by simp) h1 hx1 hy1
+  exact ⟨V, V₁, V₂, hV, hV3, fun u hu ↦ ⟨hxV u hu, hyV u hu⟩⟩
 
 end Euler.E604
