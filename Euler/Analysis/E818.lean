@@ -36,10 +36,17 @@ equal arcs and a third the sum is `nef² − 2δ`, `e` and `f` being bound by th
 (`two_equal`). Euler's lengths lack the constant `δ`. For the cubical parabola let `δ` be the limit
 of `arc z − z³/3`. Two arcs to `f` and one to `g = 2f√(1 + f⁴)/(f⁴ − 1)` make
 `½ffg(2ff + gg − ⅓f⁴gg) + 2δ` (`ctwo_equal`). The arc to `e = ⁴√(3 + 2√3)` is then
-`(½e⁵(3 − ⅓e⁴) + 2δ)/3` (`cubic_right`).
+`(½e⁵(3 − ⅓e⁴) + 2δ)/3` (`cubic_right`). For three different arcs, with `e, f > 0` and `neeff > 1`,
+the point `g` of § 38 gives `Π.e + Π.f + Π.g = nefg − 2δ` (`sum_three`). On the cubical parabola,
+with `eeff > 1` and `g = (e√(1 + f⁴) + f√(1 + e⁴))/(eeff − 1)`, the three arcs make
+`½efg(ee + ff + gg − ⅓eeffgg) + 2δ` (`csum_three`), or `efg(ee − fg√(1 + e⁴) + ⅓eeffgg) + 2δ` in the
+first form of § 55 (`csum_three_first`). In both cases the sum less Euler's term does not change
+when `f` moves with `e` fixed, nor when `e` moves (the two play the same part), so it equals its
+value for `e = f`, which is the case of two equal arcs.
 
-**Limits.** Three different arcs are not treated. Neither `δ` is computed; for the cubical parabola
-the transcription gives `2,47210` by a numerical integration.
+**Limits.** Neither `δ` is computed; for the cubical parabola the transcription gives `2,47210` by a
+numerical integration. The arcs are taken with positive abscissas; Euler's reading with negative
+arcs in §§ 38 and 55 is not formalized as such.
 -/
 
 namespace Euler.E818
@@ -598,5 +605,306 @@ theorem cubic_right :
   have h2 := ctwo_equal hδ he (by rw [h]; linarith)
   rw [h3] at h2
   linear_combination h2 / 3
+
+
+/-! ### Three different arcs -/
+
+/-- The third abscissa of § 38, for `neeff > 1`, the roots of § 36 being split. -/
+noncomputable def third3 (n e f : ℝ) : ℝ :=
+  (e * (√(1 + f ^ 2) * √(1 + n * f ^ 2)) + f * (√(1 + e ^ 2) * √(1 + n * e ^ 2))) /
+    (n * e ^ 2 * f ^ 2 - 1)
+
+/-- The element of the arc at the third abscissa, in closed form. -/
+theorem element_third3 {n e f : ℝ} (hn : 1 < n) (he : 0 < e) (hf : 0 < f)
+    (h : 1 < n * e ^ 2 * f ^ 2) :
+    element n (third3 n e f) = (√(1 + n * e ^ 2) * √(1 + n * f ^ 2) +
+        n * e * f * (√(1 + e ^ 2) * √(1 + f ^ 2))) /
+      (√(1 + e ^ 2) * √(1 + f ^ 2) + e * f * (√(1 + n * e ^ 2) * √(1 + n * f ^ 2))) := by
+  have hD : 0 < n * e ^ 2 * f ^ 2 - 1 := by linarith
+  have h0 : 0 < n := by linarith
+  have ha := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + e ^ 2)
+  have hb := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + n * e ^ 2)
+  have hc := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + f ^ 2)
+  have hd := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + n * f ^ 2)
+  have pa := sqrt_pos.2 (by positivity : (0 : ℝ) < 1 + e ^ 2)
+  have pb := sqrt_pos.2 (by positivity : (0 : ℝ) < 1 + n * e ^ 2)
+  have pc := sqrt_pos.2 (by positivity : (0 : ℝ) < 1 + f ^ 2)
+  have pd := sqrt_pos.2 (by positivity : (0 : ℝ) < 1 + n * f ^ 2)
+  rw [element, sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), third3]
+  obtain ⟨a, ha'⟩ : ∃ a, a = √(1 + e ^ 2) := ⟨_, rfl⟩
+  obtain ⟨b, hb'⟩ : ∃ b, b = √(1 + n * e ^ 2) := ⟨_, rfl⟩
+  obtain ⟨c, hc'⟩ : ∃ c, c = √(1 + f ^ 2) := ⟨_, rfl⟩
+  obtain ⟨d, hd'⟩ : ∃ d, d = √(1 + n * f ^ 2) := ⟨_, rfl⟩
+  rw [← ha'] at ha pa ⊢
+  rw [← hb'] at hb pb ⊢
+  rw [← hc'] at hc pc ⊢
+  rw [← hd'] at hd pd ⊢
+  have hX : (n * e ^ 2 * f ^ 2 - 1) ^ 2 + (e * c * d + f * a * b) ^ 2 =
+      (c * a + e * d * f * b) ^ 2 := by
+    linear_combination (b * f - c) * (b * f + c) * ha - f ^ 2 * (d ^ 2 * e ^ 2 - e ^ 2 - 1) * hb +
+      (d ^ 2 * e ^ 2 - e ^ 2 - 1) * hc - e ^ 2 * (e ^ 2 * f ^ 2 * n - 1) * hd
+  have hY : (n * e ^ 2 * f ^ 2 - 1) ^ 2 + n * (e * c * d + f * a * b) ^ 2 =
+      (d * b + n * e * c * f * a) ^ 2 := by
+    linear_combination f ^ 2 * n * (b ^ 2 - c ^ 2 * e ^ 2 * n) * ha +
+      (-d ^ 2 + e ^ 2 * f ^ 2 * n + f ^ 2 * n) * hb +
+      e ^ 2 * n * (d ^ 2 - e ^ 2 * f ^ 2 * n - f ^ 2 * n) * hc + (e ^ 2 * f ^ 2 * n - 1) * hd
+  field_simp
+  linear_combination (c * a + e * d * f * b) ^ 2 * hY - (d * b + n * e * c * f * a) ^ 2 * hX
+
+/-- For a fixed `e`, the sum of the three arcs of § 38 less `nefg` does not change with `f`. -/
+theorem hderiv_zero {n e f : ℝ} (hn : 1 < n) (he : 0 < e) (hf : 0 < f)
+    (h : 1 < n * e ^ 2 * f ^ 2) :
+    HasDerivAt (fun f ↦ arc n e + arc n f + arc n (third3 n e f) - n * e * f * third3 n e f) 0
+      f := by
+  have hD : 0 < n * e ^ 2 * f ^ 2 - 1 := by linarith
+  have h0 : 0 < n := by linarith
+  have hC : (0 : ℝ) < 1 + f ^ 2 := by positivity
+  have hE : (0 : ℝ) < 1 + n * f ^ 2 := by positivity
+  have dc : HasDerivAt (fun f : ℝ ↦ √(1 + f ^ 2)) ((2 * f) / (2 * √(1 + f ^ 2))) f := by
+    refine (((hasDerivAt_pow 2 f).const_add 1).sqrt hC.ne').congr_deriv ?_
+    push_cast; ring
+  have dd : HasDerivAt (fun f : ℝ ↦ √(1 + n * f ^ 2)) ((n * (2 * f)) / (2 * √(1 + n * f ^ 2)))
+      f := by
+    refine ((((hasDerivAt_pow 2 f).const_mul n).const_add 1).sqrt hE.ne').congr_deriv ?_
+    push_cast; ring
+  have dg : HasDerivAt (third3 n e) _ f :=
+    (((dc.fun_mul dd).const_mul e).add
+      ((hasDerivAt_id' f).mul_const (√(1 + e ^ 2) * √(1 + n * e ^ 2)))).fun_div
+      (((hasDerivAt_pow 2 f).const_mul (n * e ^ 2)).sub_const 1) (by simpa [mul_assoc] using hD.ne')
+  have d1 := (((hasDerivAt_const f (arc n e)).add (hasDerivAt_arc (n := n) f)).add
+    ((hasDerivAt_arc (n := n) (third3 n e f)).comp f dg)).sub
+    (((hasDerivAt_id' f).const_mul (n * e)).fun_mul dg)
+  refine d1.congr_deriv ?_
+  have e1 : element n f = √(1 + n * f ^ 2) / √(1 + f ^ 2) := by
+    rw [element, sqrt_div hE.le]
+  rw [element_third3 hn he hf h, e1]
+  simp only [Pi.add_apply, third3]
+  norm_num
+  have ha := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + e ^ 2)
+  have hb := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + n * e ^ 2)
+  have hc := sq_sqrt hC.le
+  have hd := sq_sqrt hE.le
+  have pa := sqrt_pos.2 (by positivity : (0 : ℝ) < 1 + e ^ 2)
+  have pb := sqrt_pos.2 (by positivity : (0 : ℝ) < 1 + n * e ^ 2)
+  have pc := sqrt_pos.2 hC
+  have pd := sqrt_pos.2 hE
+  obtain ⟨a, ha'⟩ : ∃ a, a = √(1 + e ^ 2) := ⟨_, rfl⟩
+  obtain ⟨b, hb'⟩ : ∃ b, b = √(1 + n * e ^ 2) := ⟨_, rfl⟩
+  obtain ⟨c, hc'⟩ : ∃ c, c = √(1 + f ^ 2) := ⟨_, rfl⟩
+  obtain ⟨d, hd'⟩ : ∃ d, d = √(1 + n * f ^ 2) := ⟨_, rfl⟩
+  rw [← ha'] at ha pa ⊢
+  rw [← hb'] at hb pb ⊢
+  rw [← hc'] at hc pc ⊢
+  rw [← hd'] at hd pd ⊢
+  have hQ : 0 < a * c + e * f * (b * d) := by positivity
+  field_simp
+  linear_combination (-b * c ^ 2 * d * e * f * n * (e ^ 2 * f ^ 2 * n - 1)) * ha +
+    (a * c * d ^ 2 * (e ^ 2 * f ^ 2 * n - 1)) * hb + (-d * e ^ 2 * n * (e ^ 2 * f ^ 2 * n -
+    1) * (a * c * d - b * d ^ 2 * e * f + b * e * f ^ 3 * n + b * e * f)) * hc +
+    (b * d * e ^ 3 * f * n * (f ^ 2 + 1) * (e ^ 2 * f ^ 2 * n - 1)) * hd
+
+theorem third3_comm (n e f : ℝ) : third3 n e f = third3 n f e := by
+  rw [third3, third3]
+  ring_nf
+
+/-- For a fixed `e` the sum of § 38 less `nefg` is the same for all `f` with `neeff > 1`. -/
+theorem hconst {n e f₁ f₂ : ℝ} (hn : 1 < n) (he : 0 < e) (p₁ : 0 < f₁) (p₂ : 0 < f₂)
+    (h₁ : 1 < n * e ^ 2 * f₁ ^ 2) (h₂ : 1 < n * e ^ 2 * f₂ ^ 2) :
+    arc n e + arc n f₁ + arc n (third3 n e f₁) - n * e * f₁ * third3 n e f₁ =
+      arc n e + arc n f₂ + arc n (third3 n e f₂) - n * e * f₂ * third3 n e f₂ := by
+  have k0 : 0 < √n * e := mul_pos (sqrt_pos.2 (by linarith)) he
+  have k2 {x : ℝ} : n * e ^ 2 * x ^ 2 = (√n * e * x) ^ 2 := by
+    rw [mul_pow, mul_pow, sq_sqrt (by linarith)]
+  have hI {x : ℝ} (hx : x ∈ Set.Ioi (√n * e)⁻¹) : 0 < x ∧ 1 < n * e ^ 2 * x ^ 2 := by
+    have h := mul_lt_mul_of_pos_left (Set.mem_Ioi.1 hx) k0
+    rw [mul_inv_cancel₀ k0.ne'] at h
+    rw [k2]
+    exact ⟨pos_of_mul_pos_right (h.trans' one_pos) k0.le, by nlinarith⟩
+  have hm {x : ℝ} (p : 0 < x) (hx : 1 < n * e ^ 2 * x ^ 2) : x ∈ Set.Ioi (√n * e)⁻¹ := by
+    rw [Set.mem_Ioi, inv_lt_iff_one_lt_mul₀' k0]
+    rw [k2] at hx
+    nlinarith [mul_pos k0 p]
+  have h7 := (convex_Ioi (√n * e)⁻¹).norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0)
+    (f := fun f ↦ arc n e + arc n f + arc n (third3 n e f) - n * e * f * third3 n e f)
+    (f' := fun _ ↦ 0)
+    (fun x hx ↦ (hderiv_zero hn he (hI hx).1 (hI hx).2).hasDerivWithinAt)
+    (fun _ _ ↦ by simp) (hm p₁ h₁) (hm p₂ h₂)
+  rw [zero_mul, norm_le_zero_iff] at h7
+  exact (sub_eq_zero.1 h7).symm
+
+open Filter Topology in
+/-- **§ 38 put right, for three arcs.** With `δ`, the excess of the asymptote over the infinite
+curve, if `neeff > 1` and `g = (e√((1 + ff)(1 + nff)) + f√((1 + ee)(1 + nee)))/(neeff − 1)`, the
+three arcs to `e`, `f`, `g` make `nefg − 2δ`, not Euler's `nefg`. -/
+@[euler "E818, 478"]
+theorem sum_three {n δ e f g : ℝ} (hn : 1 < n)
+    (hδ : Tendsto (fun z ↦ z * √n - arc n z) atTop (𝓝 δ)) (he : 0 < e) (hf : 0 < f)
+    (h : 1 < n * e ^ 2 * f ^ 2) (hg : g = (e * √((1 + f ^ 2) * (1 + n * f ^ 2)) +
+      f * √((1 + e ^ 2) * (1 + n * e ^ 2))) / (n * e ^ 2 * f ^ 2 - 1)) :
+    arc n e + arc n f + arc n g = n * e * f * g - 2 * δ := by
+  have h0 : 0 < n := by linarith
+  set t := f + 1
+  have t0 : 0 < t := by linarith
+  have tf : f ^ 2 < t ^ 2 := by nlinarith
+  have h1 : 1 < n * e ^ 2 * t ^ 2 := by nlinarith [mul_pos h0 (pow_pos he 2)]
+  have h2 : 1 < n * t ^ 2 * t ^ 2 := by nlinarith [mul_pos h0 (pow_pos t0 2)]
+  have h3 : 1 < n * t ^ 2 * e ^ 2 := by linarith
+  have k1 := hconst hn he hf t0 h h1
+  have k2 := hconst hn t0 he t0 h3 h2
+  rw [third3_comm n e t] at k1
+  have k3 := two_equal hn hδ t0 (by linarith)
+  have k4 : third3 n t t = third n t := by
+    rw [third3, third, sqrt_mul (by positivity)]
+    ring_nf
+  have k5 : third3 n e f = g := by
+    rw [hg, third3, sqrt_mul (by positivity), sqrt_mul (by positivity)]
+  rw [k4] at k2
+  rw [k5] at k1
+  linarith
+
+/-- The third abscissa of § 55, for `eeff > 1`. -/
+noncomputable def cthird3 (e f : ℝ) : ℝ :=
+  (e * √(1 + f ^ 4) + f * √(1 + e ^ 4)) / (e ^ 2 * f ^ 2 - 1)
+
+/-- The element of the arc at the third abscissa, in closed form. -/
+theorem celement_cthird3 {e f : ℝ} (he : 0 < e) (hf : 0 < f) (h : 1 < e ^ 2 * f ^ 2) :
+    √(1 + cthird3 e f ^ 4) = (2 * e * f * (e ^ 2 + f ^ 2) + (1 + e ^ 2 * f ^ 2) * √(1 + e ^ 4) *
+      √(1 + f ^ 4)) / (e ^ 2 * f ^ 2 - 1) ^ 2 := by
+  have hD : 0 < e ^ 2 * f ^ 2 - 1 := by linarith
+  have hr := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + f ^ 4)
+  have hs := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + e ^ 4)
+  rw [sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), cthird3]
+  obtain ⟨r, hr'⟩ : ∃ r, r = √(1 + f ^ 4) := ⟨_, rfl⟩
+  obtain ⟨s, hs'⟩ : ∃ s, s = √(1 + e ^ 4) := ⟨_, rfl⟩
+  rw [← hr'] at hr ⊢
+  rw [← hs'] at hs ⊢
+  field_simp
+  linear_combination (-e ^ 4 * f ^ 4 * s ^ 2 + e ^ 4 * f ^ 4 + e ^ 4 * r ^ 2 + e ^ 4 +
+    4 * e ^ 3 * f * r * s + 4 * e ^ 2 * f ^ 2 * s ^ 2 - s ^ 2) * hr + (-e ^ 4 * f ^ 8 +
+    4 * e ^ 2 * f ^ 6 + 4 * e ^ 2 * f ^ 2 + 4 * e * f ^ 3 * r * s + f ^ 4 * s ^ 2 - 1) * hs
+
+/-- Euler's term `½efg(ee + ff + gg − ⅓eeffgg)` of § 56. -/
+noncomputable def cterm3 (e f g : ℝ) : ℝ :=
+  e * f * g * (e ^ 2 + f ^ 2 + g ^ 2 - e ^ 2 * f ^ 2 * g ^ 2 / 3) / 2
+
+/-- For a fixed `e`, the sum of the three arcs less the term of § 56 does not change with `f`. -/
+theorem cderiv3_zero {e f : ℝ} (he : 0 < e) (hf : 0 < f) (h : 1 < e ^ 2 * f ^ 2) :
+    HasDerivAt (fun f ↦ carc e + carc f + carc (cthird3 e f) - cterm3 e f (cthird3 e f)) 0 f := by
+  have hD : 0 < e ^ 2 * f ^ 2 - 1 := by linarith
+  have hA : (0 : ℝ) < 1 + f ^ 4 := by positivity
+  have ds : HasDerivAt (fun f : ℝ ↦ √(1 + f ^ 4)) ((4 * f ^ 3) / (2 * √(1 + f ^ 4))) f := by
+    refine (((hasDerivAt_pow 4 f).const_add 1).sqrt hA.ne').congr_deriv ?_
+    push_cast; ring
+  have dg : HasDerivAt (cthird3 e) _ f :=
+    ((ds.const_mul e).add ((hasDerivAt_id' f).mul_const √(1 + e ^ 4))).fun_div
+      (((hasDerivAt_pow 2 f).const_mul (e ^ 2)).sub_const 1) hD.ne'
+  have dT : HasDerivAt (fun f ↦ cterm3 e f (cthird3 e f)) _ f :=
+    ((((hasDerivAt_id' f).const_mul e).fun_mul dg).fun_mul
+      ((((hasDerivAt_pow 2 f).const_add (e ^ 2)).add (dg.fun_pow 2)).sub
+        ((((hasDerivAt_pow 2 f).const_mul (e ^ 2)).fun_mul (dg.fun_pow 2)).div_const 3))).div_const
+      2
+  have d1 := ((((hasDerivAt_const f (carc e)).add (hasDerivAt_carc f)).add
+    ((hasDerivAt_carc (cthird3 e f)).comp f dg)).sub dT)
+  refine d1.congr_deriv ?_
+  rw [celement_cthird3 he hf h]
+  simp only [Pi.add_apply, Pi.sub_apply, cthird3]
+  norm_num
+  have hr := sq_sqrt hA.le
+  have hp := sqrt_pos.2 hA
+  have hs := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + e ^ 4)
+  obtain ⟨r, hr'⟩ : ∃ r, r = √(1 + f ^ 4) := ⟨_, rfl⟩
+  obtain ⟨s, hs'⟩ : ∃ s, s = √(1 + e ^ 4) := ⟨_, rfl⟩
+  rw [← hr'] at hr hp ⊢
+  rw [← hs'] at hs ⊢
+  field_simp
+  linear_combination (-6 * (-e ^ 10 * f ^ 6 - 2 * e ^ 8 * f ^ 8 + e ^ 8 * f ^ 4 * r ^ 2 +
+    2 * e ^ 8 * f ^ 4 + 2 * e ^ 7 * f ^ 5 * r * s + e ^ 6 * f ^ 6 * s ^ 2 + 7 * e ^ 6 * f ^ 6 -
+    4 * e ^ 6 * f ^ 2 * r ^ 2 + 5 * e ^ 6 * f ^ 2 - 4 * e ^ 5 * f ^ 3 * r * s -
+    2 * e ^ 4 * f ^ 4 * s ^ 2 - 4 * e ^ 4 * f ^ 4 - e ^ 4 * r ^ 2 - 2 * e ^ 4 -
+    2 * e ^ 3 * f * r * s - 5 * e ^ 2 * f ^ 2 * s ^ 2 + 5 * e ^ 2 * f ^ 2 + 2 * s ^ 2 - 2)) * hr +
+    (6 * (e ^ 6 * f ^ 10 - e ^ 6 * f ^ 6 - 6 * e ^ 4 * f ^ 8 + 2 * e ^ 4 * f ^ 4 +
+    11 * e ^ 2 * f ^ 6 + 5 * e ^ 2 * f ^ 2 + 4 * e * f ^ 3 * r * s - 2 * f ^ 4 - 2)) * hs
+
+theorem cthird3_comm (e f : ℝ) : cthird3 e f = cthird3 f e := by
+  rw [cthird3, cthird3]
+  ring_nf
+
+/-- So is Euler's term. -/
+theorem cterm3_comm (e f g : ℝ) : cterm3 e f g = cterm3 f e g := by
+  rw [cterm3, cterm3]
+  ring
+
+/-- For a fixed `e` the sum of § 56 less its term is the same for all `f > 1/e`. -/
+theorem cconst {e f₁ f₂ : ℝ} (he : 0 < e) (h₁ : 1 < e * f₁) (h₂ : 1 < e * f₂) :
+    carc e + carc f₁ + carc (cthird3 e f₁) - cterm3 e f₁ (cthird3 e f₁) =
+      carc e + carc f₂ + carc (cthird3 e f₂) - cterm3 e f₂ (cthird3 e f₂) := by
+  have hI {x : ℝ} (hx : x ∈ Set.Ioi e⁻¹) : 0 < x ∧ 1 < e ^ 2 * x ^ 2 := by
+    have h := mul_lt_mul_of_pos_left (Set.mem_Ioi.1 hx) he
+    rw [mul_inv_cancel₀ he.ne'] at h
+    exact ⟨pos_of_mul_pos_right (h.trans' one_pos) he.le, by nlinarith⟩
+  have hm {x : ℝ} (hx : 1 < e * x) : x ∈ Set.Ioi e⁻¹ := by
+    rw [Set.mem_Ioi, inv_lt_iff_one_lt_mul₀' he]
+    exact hx
+  have h7 := (convex_Ioi e⁻¹).norm_image_sub_le_of_norm_hasDerivWithin_le (C := 0)
+    (f := fun f ↦ carc e + carc f + carc (cthird3 e f) - cterm3 e f (cthird3 e f))
+    (f' := fun _ ↦ 0)
+    (fun x hx ↦ (cderiv3_zero he (hI hx).1 (hI hx).2).hasDerivWithinAt)
+    (fun _ _ ↦ by simp) (hm h₁) (hm h₂)
+  rw [zero_mul, norm_le_zero_iff] at h7
+  exact (sub_eq_zero.1 h7).symm
+
+open Filter Topology in
+/-- **§§ 55–56 put right, for three arcs.** With `δ`, the excess of the infinite arc over `z³/3`,
+if `eeff > 1` and `g = (e√(1 + f⁴) + f√(1 + e⁴))/(eeff − 1)`, the three arcs to `e`, `f`, `g`
+make `½efg(ee + ff + gg − ⅓eeffgg) + 2δ`; Euler omits `2δ`. -/
+@[euler "E818, 482"]
+theorem csum_three {δ e f g : ℝ} (hδ : Tendsto (fun z ↦ carc z - z ^ 3 / 3) atTop (𝓝 δ))
+    (he : 0 < e) (hf : 0 < f) (h : 1 < e ^ 2 * f ^ 2)
+    (hg : g = (e * √(1 + f ^ 4) + f * √(1 + e ^ 4)) / (e ^ 2 * f ^ 2 - 1)) :
+    carc e + carc f + carc g = e * f * g * (e ^ 2 + f ^ 2 + g ^ 2 - e ^ 2 * f ^ 2 * g ^ 2 / 3) / 2 +
+      2 * δ := by
+  have hef : 1 < e * f := by nlinarith [mul_pos he hf]
+  set t := f + 1
+  have h1 : 1 < e * t := by nlinarith
+  have h2 : 1 < t * t := by nlinarith
+  have h3 : 1 < t * e := by linarith
+  have k1 := cconst he hef h1
+  have k2 := cconst (by linarith : 0 < t) h3 h2
+  rw [cthird3_comm e t, cterm3_comm e t] at k1
+  have k3 := ctwo_equal hδ (by linarith : 0 < t) (by nlinarith)
+  have k4 : cthird3 t t = cthird t := by
+    rw [cthird3, cthird]
+    ring_nf
+  rw [k4] at k2
+  have k5 : cthird3 e f = g := by rw [hg, cthird3]
+  have k6 : cterm3 t t (cthird t) =
+      t ^ 2 * cthird t * (2 * t ^ 2 + cthird t ^ 2 - t ^ 4 * cthird t ^ 2 / 3) / 2 := by
+    rw [cterm3]
+    ring
+  rw [k5, cterm3] at k1
+  linarith
+
+open Filter Topology in
+/-- **§ 55 put right, first form.** Under the same conditions the three arcs make
+`efg(ee − fg√(1 + e⁴) + ⅓eeffgg) + 2δ`; Euler omits `2δ`. -/
+@[euler "E818, 482"]
+theorem csum_three_first {δ e f g : ℝ} (hδ : Tendsto (fun z ↦ carc z - z ^ 3 / 3) atTop (𝓝 δ))
+    (he : 0 < e) (hf : 0 < f) (h : 1 < e ^ 2 * f ^ 2)
+    (hg : g = (e * √(1 + f ^ 4) + f * √(1 + e ^ 4)) / (e ^ 2 * f ^ 2 - 1)) :
+    carc e + carc f + carc g =
+      e * f * g * (e ^ 2 - f * g * √(1 + e ^ 4) + e ^ 2 * f ^ 2 * g ^ 2 / 3) + 2 * δ := by
+  have hq : f ^ 2 + g ^ 2 = e ^ 2 - 2 * f * g * √(1 + e ^ 4) + e ^ 2 * f ^ 2 * g ^ 2 := by
+    have hD : f ^ 2 * e ^ 2 - 1 ≠ 0 := by linarith
+    have hr := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + f ^ 4)
+    have hs := sq_sqrt (by positivity : (0 : ℝ) ≤ 1 + e ^ 4)
+    rw [hg]
+    obtain ⟨r, hr'⟩ : ∃ r, r = √(1 + f ^ 4) := ⟨_, rfl⟩
+    obtain ⟨s, hs'⟩ : ∃ s, s = √(1 + e ^ 4) := ⟨_, rfl⟩
+    rw [← hr'] at hr ⊢
+    rw [← hs'] at hs ⊢
+    field_simp
+    linear_combination (-e ^ 2 * (e * f - 1) * (e * f + 1)) * hr +
+      (f ^ 2 * (e * f - 1) * (e * f + 1)) * hs
+  linear_combination csum_three hδ he hf h hg + e * f * g / 2 * hq
 
 end Euler.E818
