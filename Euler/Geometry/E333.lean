@@ -30,9 +30,20 @@ have opposite signs, for the curvatures `1/r` (`section_26`), and in Euler's for
 13 (`section_13`). In § 12 the tangent is `−√(1 + pp + qq)/(pq)` (`section_12`), so the printed
 value is always wrong (`section_12_printed`). In § 21 read `mnaa` for `nnaa` (`section_21`).
 
-**Limits.** The formula of § 14 for the curvature of a normal section, the quotient of the two
-fundamental forms, is taken as the definition; it is not derived here from the section itself. For
-the ellipsoid, § 21 is drawn from the formula of § 18.
+**The section itself.** The formula of § 14 from the section itself: for `z = f(x, y)` twice
+continuously differentiable at the point, the plane through the normal in the direction
+`dx : dy = a : b` cuts the surface, near the point, exactly along a curve `τ = h(σ)` of that plane
+(orthonormal coordinates along the tangent and the downward normal, `section_frame`), given by the
+implicit function theorem; `h'(0) = 0`, and its curvature `h''/(1 + h'²)^(3/2)` at the point is the
+quotient `K` (`section_14`, from `section_14_of_curve`, which holds for any such curve). For the
+ellipsoid, Euler's expression of § 18 is `K` with `p = −mx/z`, `q = −ny/z` and their derivatives,
+above the base (`section_18_of_14`).
+
+**Limits.** In `section_18_of_14` the values of `p`, `q` and of their derivatives for the ellipsoid
+are written in, not computed in Lean from `z = √(aa − mxx − nyy)`, and the formula holds for `z > 0`
+only, where the ellipsoid is a graph over the base. § 21, on the base `z = 0`, where the ellipsoid
+is not a graph over it, is still drawn from the formula of § 18 (`section_21`); it is not derived
+from the section.
 -/
 
 namespace Euler.E333
@@ -316,5 +327,307 @@ theorem section_21 {m n a x y v : ℝ} (hn : 0 < n) (ha : 0 < a) (hv : 0 < v)
   rcases mul_eq_zero.1 h2 with h3 | h3
   · linarith
   · exact absurd h3 (by positivity)
+
+open Filter Topology
+
+/-- The length `√(aa + bb + (pa + qb)²)` of the tangent `(a, b, pa + qb)`. -/
+noncomputable def tangentLength (p q a b : ℝ) : ℝ := √(a ^ 2 + b ^ 2 + (p * a + q * b) ^ 2)
+
+/-- The point `σ e₁ + τ e₂` of the plane of the normal section, seen from the point `(x₀, y₀)`: `e₁`
+is the unit tangent in the direction `dx : dy = a : b`, and `e₂ = (p, q, −1)/u` the unit normal
+that points downwards. This is its projection on the base. -/
+noncomputable def sectionBase (x₀ y₀ p q a b σ τ : ℝ) : ℝ × ℝ :=
+  (x₀ + σ * (a / tangentLength p q a b) + τ * (p / u p q),
+    y₀ + σ * (b / tangentLength p q a b) + τ * (q / u p q))
+
+/-- The height of the same point. -/
+noncomputable def sectionHeight (z₀ p q a b σ τ : ℝ) : ℝ :=
+  z₀ + σ * ((p * a + q * b) / tangentLength p q a b) - τ * (1 / u p q)
+
+theorem tangentLength_pos {p q a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) : 0 < tangentLength p q a b := by
+  apply sqrt_pos.2
+  rcases hab with h | h <;> positivity
+
+/-- The frame of the plane of the section: `e₁ = (a, b, pa + qb)/√(aa + bb + (pa + qb)²)` and
+`e₂ = (p, q, −1)/u` are unit vectors, `e₂` is perpendicular to every tangent `(X, Y, pX + qY)` of
+the surface, `e₁` among them, so that `σ` and `τ` are orthogonal coordinates in that plane. -/
+theorem section_frame (p q : ℝ) {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) :
+    (a / tangentLength p q a b) ^ 2 + (b / tangentLength p q a b) ^ 2 +
+      ((p * a + q * b) / tangentLength p q a b) ^ 2 = 1 ∧
+    (p / u p q) ^ 2 + (q / u p q) ^ 2 + (1 / u p q) ^ 2 = 1 ∧
+    ∀ X Y : ℝ, X * (p / u p q) + Y * (q / u p q) + (p * X + q * Y) * -(1 / u p q) = 0 := by
+  have hL := (tangentLength_pos (p := p) (q := q) hab).ne'
+  have hL2 : tangentLength p q a b ^ 2 = a ^ 2 + b ^ 2 + (p * a + q * b) ^ 2 :=
+    sq_sqrt (by positivity)
+  have hu := (u_pos p q).ne'
+  refine ⟨?_, ?_, fun X Y ↦ by ring⟩
+  · field_simp
+    linear_combination -hL2
+  · field_simp
+    linear_combination -u_sq p q
+
+/-- The derivation of **§ 14** from the section itself. Let the section of the surface by the plane
+through the normal be, in that plane, the curve `τ = h(σ)`, `σ` along the tangent and `τ` along
+the normal pointing downwards, both measured from the point; let `h` have the derivative `h'`
+near the point, and `h'` the derivative `h₂` at it. Then `h'(0) = 0`, and `h₂`, which is then the
+curvature `h''/(1 + h'²)^(3/2)` of the section at the point, is the quotient `K` of § 14. Here `fx`
+and `fy` are `p` and `q` as functions of the point, with the derivatives `R, S` and `S, T` at it.
+-/
+@[euler "E333, 131, 132"]
+theorem section_14_of_curve {f fx fy : ℝ × ℝ → ℝ} {x₀ y₀ z₀ p q R S T a b h₂ : ℝ}
+    {h h' : ℝ → ℝ} (hab : a ≠ 0 ∨ b ≠ 0)
+    (hf : ∀ᶠ z in 𝓝 (x₀, y₀), HasFDerivAt f
+      (fx z • ContinuousLinearMap.fst ℝ ℝ ℝ + fy z • ContinuousLinearMap.snd ℝ ℝ ℝ) z)
+    (hp : fx (x₀, y₀) = p) (hq : fy (x₀, y₀) = q)
+    (hR : HasFDerivAt fx (R • ContinuousLinearMap.fst ℝ ℝ ℝ + S • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (x₀, y₀))
+    (hT : HasFDerivAt fy (S • ContinuousLinearMap.fst ℝ ℝ ℝ + T • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (x₀, y₀))
+    (h0 : h 0 = 0) (hh : ∀ᶠ σ in 𝓝 0, HasDerivAt h (h' σ) σ) (hh' : HasDerivAt h' h₂ 0)
+    (hon : ∀ᶠ σ in 𝓝 0, f (sectionBase x₀ y₀ p q a b σ (h σ)) =
+      sectionHeight z₀ p q a b σ (h σ)) :
+    h' 0 = 0 ∧ h₂ = K p q R S T a b := by
+  have hL := (tangentLength_pos (p := p) (q := q) hab).ne'
+  have hu := (u_pos p q).ne'
+  set L := tangentLength p q a b with hLdef
+  set c : ℝ → ℝ × ℝ := fun σ ↦ sectionBase x₀ y₀ p q a b σ (h σ) with hc_def
+  have hc : ∀ᶠ σ in 𝓝 0, HasDerivAt c (a / L + h' σ * (p / u p q), b / L + h' σ * (q / u p q))
+      σ := by
+    filter_upwards [hh] with σ hσ
+    refine HasDerivAt.prodMk ?_ ?_
+    · exact ((hasDerivAt_mul_const (a / L)).const_add x₀).add (hσ.mul_const (p / u p q))
+    · exact ((hasDerivAt_mul_const (b / L)).const_add y₀).add (hσ.mul_const (q / u p q))
+  have hc0 : c 0 = (x₀, y₀) := by simp [hc_def, sectionBase, h0]
+  have hct : Tendsto c (𝓝 0) (𝓝 (x₀, y₀)) := by
+    rw [← hc0]
+    exact hc.self_of_nhds.continuousAt.tendsto
+  set G' : ℝ → ℝ := fun σ ↦ fx (c σ) * (a / L + h' σ * (p / u p q)) +
+    fy (c σ) * (b / L + h' σ * (q / u p q)) - ((p * a + q * b) / L - h' σ * (1 / u p q))
+    with hG'
+  have hG : ∀ᶠ σ in 𝓝 0, HasDerivAt
+      (fun σ ↦ f (c σ) - sectionHeight z₀ p q a b σ (h σ)) (G' σ) σ := by
+    filter_upwards [hh, hc, hct.eventually hf] with σ hσ hcσ hfσ
+    have e1 := hfσ.comp_hasDerivAt σ hcσ
+    have e2 : HasDerivAt (fun σ ↦ sectionHeight z₀ p q a b σ (h σ))
+        ((p * a + q * b) / L - h' σ * (1 / u p q)) σ := by
+      exact ((hasDerivAt_mul_const ((p * a + q * b) / L)).const_add z₀).sub
+        (hσ.mul_const (1 / u p q))
+    refine (e1.sub e2).congr_deriv ?_
+    simp [hG']
+  have hG0 : ∀ᶠ σ in 𝓝 0, G' σ = 0 := by
+    filter_upwards [hG, hon.eventually_nhds] with σ hσ hon'
+    have : HasDerivAt (fun σ ↦ f (c σ) - sectionHeight z₀ p q a b σ (h σ)) 0 σ := by
+      refine (hasDerivAt_const σ (0 : ℝ)).congr_of_eventuallyEq ?_
+      filter_upwards [hon'] with t ht
+      simp [hc_def, ht]
+    exact hσ.unique this
+  have hu2 := u_sq p q
+  have e0 : h' 0 = 0 := by
+    have := hG0.self_of_nhds
+    simp only [hG', hc0, hp, hq] at this
+    have e : h' 0 * (L * u p q ^ 2) = 0 := by
+      field_simp at this
+      linear_combination this + L * h' 0 * hu2
+    simpa [hu, hL] using e
+  refine ⟨e0, ?_⟩
+  -- the derivative of `G'` at the point
+  have hR' : HasFDerivAt fx (R • ContinuousLinearMap.fst ℝ ℝ ℝ + S • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (c 0) := by rw [hc0]; exact hR
+  have hT' : HasFDerivAt fy (S • ContinuousLinearMap.fst ℝ ℝ ℝ + T • ContinuousLinearMap.snd ℝ ℝ ℝ)
+      (c 0) := by rw [hc0]; exact hT
+  have hx := hR'.comp_hasDerivAt (0 : ℝ) hc.self_of_nhds
+  have hy := hT'.comp_hasDerivAt (0 : ℝ) hc.self_of_nhds
+  have hD := ((hx.mul ((hh'.mul_const (p / u p q)).const_add (a / L))).add
+    (hy.mul ((hh'.mul_const (q / u p q)).const_add (b / L)))).sub
+    ((hh'.mul_const (1 / u p q)).const_sub ((p * a + q * b) / L))
+  have hD0 : HasDerivAt G' 0 0 := by
+    refine (hasDerivAt_const (0 : ℝ) (0 : ℝ)).congr_of_eventuallyEq ?_
+    filter_upwards [hG0] with σ hσ
+    exact hσ
+  have hV := hD.unique hD0
+  have hL2 : L ^ 2 = a ^ 2 + b ^ 2 + (p * a + q * b) ^ 2 := sq_sqrt (by positivity)
+  have hd : a ^ 2 + b ^ 2 + (p * a + q * b) ^ 2 ≠ 0 := by rw [← hL2]; positivity
+  simp [hc0, hp, hq, e0] at hV
+  rw [K, eq_div_iff (mul_ne_zero hu hd), ← hL2]
+  field_simp at hV
+  have e : u p q * (h₂ * (u p q * L ^ 2) + (R * a ^ 2 + 2 * S * a * b + T * b ^ 2)) = 0 := by
+    linear_combination hV + h₂ * L ^ 2 * hu2
+  linear_combination (mul_eq_zero.1 e).resolve_left hu
+
+/-- A linear map of the plane is fixed by its values at `(1, 0)` and `(0, 1)`. -/
+theorem clm_plane_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (M : ℝ × ℝ →L[ℝ] E) (v : ℝ × ℝ) : M v = v.1 • M (1, 0) + v.2 • M (0, 1) := by
+  rw [← map_smul, ← map_smul, ← map_add]
+  congr 1
+  ext <;> simp
+
+/-- **§ 14, from the section itself**: for a surface `z = f(x, y)`, `f` twice continuously
+differentiable at the point, and a direction `dx : dy = a : b`, the plane through the normal cuts
+the surface, near the point, exactly along a curve `τ = h(σ)` of that plane (`σ` along the
+tangent, `τ` along the normal pointing downwards, both measured from the point), `h` twice
+differentiable, with `h'(0) = 0`; and the curvature `h''/(1 + h'²)^(3/2)` of that curve at the
+point is the quotient `K` of § 14 of the second fundamental form by the first, with Euler's sign
+(positive when the section turns downwards). `p, q` are the first derivatives of `f` at the point,
+`R, S, T` the second ones `∂²f/∂x²`, `∂²f/∂x∂y`, `∂²f/∂y²`. -/
+@[euler "E333, 131, 132"]
+theorem section_14 {f : ℝ × ℝ → ℝ} {x₀ y₀ p q R S T a b : ℝ} (hf : ContDiffAt ℝ 2 f (x₀, y₀))
+    (hab : a ≠ 0 ∨ b ≠ 0) (hp : fderiv ℝ f (x₀, y₀) (1, 0) = p)
+    (hq : fderiv ℝ f (x₀, y₀) (0, 1) = q)
+    (hR : fderiv ℝ (fderiv ℝ f) (x₀, y₀) (1, 0) (1, 0) = R)
+    (hS : fderiv ℝ (fderiv ℝ f) (x₀, y₀) (1, 0) (0, 1) = S)
+    (hT : fderiv ℝ (fderiv ℝ f) (x₀, y₀) (0, 1) (0, 1) = T) :
+    ∃ h : ℝ → ℝ, h 0 = 0 ∧ ContDiffAt ℝ 2 h 0 ∧
+      (∀ᶠ v in 𝓝 ((0 : ℝ), (0 : ℝ)), f (sectionBase x₀ y₀ p q a b v.1 v.2) =
+        sectionHeight (f (x₀, y₀)) p q a b v.1 v.2 ↔ v.2 = h v.1) ∧
+      deriv h 0 = 0 ∧ deriv (deriv h) 0 / (1 + deriv h 0 ^ 2) ^ (3 / 2 : ℝ) = K p q R S T a b := by
+  -- the first derivative `f'` of `f` near the point, and its derivative at the point
+  obtain ⟨f', ⟨U, hU, hf'⟩, hf'c⟩ :=
+    contDiffAt_succ_iff_hasFDerivAt.1 (show ContDiffAt ℝ ((1 : ℕ) + 1) f (x₀, y₀) from hf)
+  have hf'e : ∀ᶠ z in 𝓝 (x₀, y₀), HasFDerivAt f (f' z) z := Filter.mem_of_superset hU hf'
+  have hff : fderiv ℝ f =ᶠ[𝓝 (x₀, y₀)] f' := by
+    filter_upwards [hf'e] with z hz
+    exact hz.fderiv
+  have hsymm := hf.isSymmSndFDerivAt (by simp) (0, 1) (1, 0)
+  rw [hff.fderiv_eq] at hR hS hT hsymm
+  rw [← hsymm] at hS
+  rw [hff.self_of_nhds] at hp hq
+  have hD : HasFDerivAt f' (fderiv ℝ f' (x₀, y₀)) (x₀, y₀) :=
+    (hf'c.differentiableAt (by simp)).hasFDerivAt
+  set fx : ℝ × ℝ → ℝ := fun z ↦ f' z (1, 0)
+  set fy : ℝ × ℝ → ℝ := fun z ↦ f' z (0, 1)
+  have hfx : HasFDerivAt fx (R • ContinuousLinearMap.fst ℝ ℝ ℝ +
+      S • ContinuousLinearMap.snd ℝ ℝ ℝ) (x₀, y₀) := by
+    refine (hD.clm_apply (hasFDerivAt_const ((1 : ℝ), (0 : ℝ)) (x₀, y₀))).congr_fderiv ?_
+    refine ContinuousLinearMap.ext fun v ↦ ?_
+    simp only [ContinuousLinearMap.comp_zero, zero_add, ContinuousLinearMap.flip_apply]
+    rw [clm_plane_apply (fderiv ℝ f' (x₀, y₀)) v]
+    simp [← hR, ← hS, mul_comm]
+  have hfy : HasFDerivAt fy (S • ContinuousLinearMap.fst ℝ ℝ ℝ +
+      T • ContinuousLinearMap.snd ℝ ℝ ℝ) (x₀, y₀) := by
+    refine (hD.clm_apply (hasFDerivAt_const ((0 : ℝ), (1 : ℝ)) (x₀, y₀))).congr_fderiv ?_
+    refine ContinuousLinearMap.ext fun v ↦ ?_
+    simp only [ContinuousLinearMap.comp_zero, zero_add, ContinuousLinearMap.flip_apply]
+    rw [clm_plane_apply (fderiv ℝ f' (x₀, y₀)) v]
+    simp [← hT, ← hS, hsymm, mul_comm]
+  have hfe : ∀ᶠ z in 𝓝 (x₀, y₀), HasFDerivAt f
+      (fx z • ContinuousLinearMap.fst ℝ ℝ ℝ + fy z • ContinuousLinearMap.snd ℝ ℝ ℝ) z := by
+    filter_upwards [hf'e] with z hz
+    refine hz.congr_fderiv (ContinuousLinearMap.ext fun v ↦ ?_)
+    rw [clm_plane_apply (f' z) v]
+    simp [fx, fy, mul_comm]
+  have hu := (u_pos p q).ne'
+  -- the equation of the section in its plane, and the implicit function theorem
+  set F : ℝ × ℝ → ℝ := fun v ↦ f (sectionBase x₀ y₀ p q a b v.1 v.2) -
+    sectionHeight (f (x₀, y₀)) p q a b v.1 v.2 with hF_def
+  have hb0 : sectionBase x₀ y₀ p q a b 0 0 = (x₀, y₀) := by simp [sectionBase]
+  have hF : ContDiffAt ℝ 2 F (0, 0) := by
+    have hb : ContDiff ℝ 2 (fun v : ℝ × ℝ ↦ sectionBase x₀ y₀ p q a b v.1 v.2) := by
+      unfold sectionBase
+      fun_prop
+    have hf0 : ContDiffAt ℝ 2 f (sectionBase x₀ y₀ p q a b ((0 : ℝ), (0 : ℝ)).1 (0, 0).2) := by
+      simpa [hb0] using hf
+    refine (hf0.comp ((0 : ℝ), (0 : ℝ)) hb.contDiffAt).sub ?_
+    unfold sectionHeight
+    fun_prop
+  have hF0 : F (0, 0) = 0 := by simp [hF_def, hb0, sectionHeight]
+  -- the derivative of `F` across the tangent is `u`
+  have hτ : HasDerivAt (fun τ ↦ F (0, τ)) (u p q) 0 := by
+    have hc : HasDerivAt (fun τ ↦ sectionBase x₀ y₀ p q a b 0 τ)
+        (p / u p q, q / u p q) 0 := by
+      refine HasDerivAt.prodMk ?_ ?_
+      · simpa using (hasDerivAt_mul_const (p / u p q)).const_add x₀
+      · simpa using (hasDerivAt_mul_const (q / u p q)).const_add y₀
+    have hf0 : HasFDerivAt f (fx (x₀, y₀) • ContinuousLinearMap.fst ℝ ℝ ℝ +
+        fy (x₀, y₀) • ContinuousLinearMap.snd ℝ ℝ ℝ) (sectionBase x₀ y₀ p q a b 0 0) := by
+      rw [hb0]
+      exact hfe.self_of_nhds
+    have e := (hf0.comp_hasDerivAt (0 : ℝ) hc).sub
+      ((hasDerivAt_mul_const (1 / u p q)).const_sub (f (x₀, y₀)))
+    have e' : (fun τ ↦ F (0, τ)) = f ∘ (fun τ ↦ sectionBase x₀ y₀ p q a b 0 τ) -
+        fun τ ↦ f (x₀, y₀) - τ * (1 / u p q) := by
+      funext τ
+      simp [hF_def, sectionHeight]
+    rw [e']
+    refine e.congr_deriv ?_
+    simp only [fx, fy, hp, hq]
+    simp
+    field_simp
+    linear_combination -u_sq p q
+  have hM1 : (fderiv ℝ F (0, 0) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ) 1 = u p q := by
+    have e := (hF.differentiableAt (by simp)).hasFDerivAt.comp_hasDerivAt (0 : ℝ)
+      ((hasDerivAt_const (0 : ℝ) (0 : ℝ)).prodMk (hasDerivAt_id (0 : ℝ)))
+    have e2 := e.unique hτ
+    simpa using e2
+  have hM : ∀ x : ℝ, (fderiv ℝ F (0, 0) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ) x = x * u p q := by
+    intro x
+    rw [← hM1, ← smul_eq_mul, ← map_smul, smul_eq_mul, mul_one]
+  have hinv : (fderiv ℝ F (0, 0) ∘L ContinuousLinearMap.inr ℝ ℝ ℝ).IsInvertible := by
+    refine ContinuousLinearMap.IsInvertible.of_inverse (g := (u p q)⁻¹ • ContinuousLinearMap.id ℝ ℝ)
+      ?_ ?_
+    · refine ContinuousLinearMap.ext_ring ?_
+      rw [ContinuousLinearMap.comp_apply, hM]
+      simp [hu]
+    · refine ContinuousLinearMap.ext_ring ?_
+      rw [ContinuousLinearMap.comp_apply, hM]
+      simp [hu]
+  set h := hF.implicitFunction (by simp) hinv
+  have h0 : h 0 = 0 := hF.implicitFunction_apply_self (by simp) hinv
+  have h2 : ContDiffAt ℝ 2 h 0 := hF.contDiffAt_implicitFunction (by simp) hinv
+  have hiff : ∀ᶠ v in 𝓝 ((0 : ℝ), (0 : ℝ)), f (sectionBase x₀ y₀ p q a b v.1 v.2) =
+      sectionHeight (f (x₀, y₀)) p q a b v.1 v.2 ↔ v.2 = h v.1 := by
+    filter_upwards [hF.eventually_apply_eq_iff_implicitFunction (by simp) hinv] with v hv
+    rw [hF0] at hv
+    rw [eq_comm (a := v.2), ← hv, hF_def, sub_eq_zero]
+  -- the derivatives of `h`
+  obtain ⟨g, ⟨V, hV, hg⟩, hgc⟩ :=
+    contDiffAt_succ_iff_hasFDerivAt.1 (show ContDiffAt ℝ ((1 : ℕ) + 1) h 0 from h2)
+  have hh : ∀ᶠ σ in 𝓝 0, HasDerivAt h (g σ 1) σ :=
+    Filter.mem_of_superset hV fun σ hσ ↦ (hg σ hσ).hasDerivAt
+  have hh' : HasDerivAt (fun σ ↦ g σ 1) (deriv (fun σ ↦ g σ 1) 0) 0 :=
+    ((hgc.differentiableAt (by simp)).clm_apply (differentiableAt_const _)).hasDerivAt
+  have hd : deriv h =ᶠ[𝓝 0] fun σ ↦ g σ 1 := by
+    filter_upwards [hh] with σ hσ
+    exact hσ.deriv
+  have hon : ∀ᶠ σ in 𝓝 0, f (sectionBase x₀ y₀ p q a b σ (h σ)) =
+      sectionHeight (f (x₀, y₀)) p q a b σ (h σ) := by
+    have ht : Tendsto (fun σ ↦ (σ, h σ)) (𝓝 0) (𝓝 ((0 : ℝ), (0 : ℝ))) := by
+      have := (continuousAt_id.prodMk h2.continuousAt).tendsto (x := (0 : ℝ))
+      simpa [h0] using this
+    filter_upwards [ht.eventually hiff] with σ hσ
+    exact hσ.2 rfl
+  obtain ⟨e0, e2⟩ := section_14_of_curve hab hfe hp hq hfx hfy h0 hh hh' hon
+  refine ⟨h, h0, h2, hiff, ?_, ?_⟩
+  · rw [hd.self_of_nhds]
+    exact e0
+  · rw [hd.self_of_nhds, hd.deriv_eq, ← e2]
+    simp [e0]
+
+/-- **§ 18 from § 14**: for the ellipsoid `zz = aa − mxx − nyy`, above the base (`z > 0`), with
+`p = −mx/z`, `q = −ny/z` and their derivatives `dp/dx = −(mzz + mmxx)/z³`, `dp/dy = −mnxy/z³`,
+`dq/dy = −(nzz + nnyy)/z³`, the curvature `K` of § 14 of the section `φ` is Euler's expression
+of § 18 (`ellipsoid`). -/
+@[euler "E333, 136"]
+theorem section_18_of_14 {m n a x y z v φ : ℝ} (hz : 0 < z) (hv : 0 < v)
+    (hxy : m * x ≠ 0 ∨ n * y ≠ 0) (h : z ^ 2 = a ^ 2 - m * x ^ 2 - n * y ^ 2)
+    (hv2 : v ^ 2 = m ^ 2 * x ^ 2 + n ^ 2 * y ^ 2 + z ^ 2) :
+    K (-(m * x / z)) (-(n * y / z)) (-(m * z ^ 2 + m ^ 2 * x ^ 2) / z ^ 3)
+      (-(m * n * x * y) / z ^ 3) (-(n * z ^ 2 + n ^ 2 * y ^ 2) / z ^ 3)
+      (dx (-(m * x / z)) (-(n * y / z)) φ) (dy (-(m * x / z)) (-(n * y / z)) φ) =
+    ellipsoid m n a x y z v φ := by
+  have hu : u (-(m * x / z)) (-(n * y / z)) = v / z := by
+    rw [u, ← sqrt_sq (div_pos hv hz).le]
+    congr 1
+    field_simp
+    linear_combination -hv2
+  have hd : m ^ 2 * x ^ 2 + n ^ 2 * y ^ 2 ≠ 0 := by
+    rcases hxy with h | h
+    · have := pow_pos (sq_pos_of_ne_zero h) 1
+      nlinarith [sq_nonneg (n * y)]
+    · have := sq_pos_of_ne_zero h
+      nlinarith [sq_nonneg (m * x)]
+  have ha : a ^ 2 = z ^ 2 + m * x ^ 2 + n * y ^ 2 := by linear_combination -h
+  rw [section_10, hu, dx, dy, hu, ellipsoid, ha]
+  field_simp
+  ring
 
 end Euler.E333
