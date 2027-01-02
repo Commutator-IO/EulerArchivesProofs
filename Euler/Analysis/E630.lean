@@ -12,26 +12,42 @@ import Euler.Attr
 @[expose] public section
 
 /-!
-# Euler, E630: Examples V–XII of Problem IV (pp. 40–45)
+# Euler, E630: Problems I–III and Examples V–XII of Problem IV (pp. 23–45)
 
 Leonhard Euler, « Uberior explicatio methodi singularis nuper expositae integralia alias maxime
 abscondita investigandi », Nova Acta Academiae Scientiarum Imperialis Petropolitanae 4 (1789), pp.
 17–54.
 
-**What the pages state.** Examples V–VIII integrate `(1 − x)ᵏ (x^(n + p) − xⁿ)/lx` from `0` to
-`1` (`k = 0, 1, 2, 3`) as `Σ ± C(k, j) l((n + p + j + 1)/(n + j + 1))`; Examples IX–XI the same with
+**What the pages state.** Problem I (pp. 23–27) gives, at `x = 1`, the derivatives of
+`x^(n + p) (lx)^ν`: Examples I–IV, `1`, `2(n + p) − 1`, `0` and `2` for `ν = 1, 2` and the first and
+second derivatives. Problem II (pp. 27–32) integrates `x^(n + p) (lx)^ν` from `0` to `1`:
+`± 1·2⋯ν/(n + p + 1)^(ν + 1)` (Examples I–IV), and Examples V–VIII integrate it two and three times,
+read by the Propositio of p. 31 as one integral with the weight `(1 − x)^(μ − 1)/(μ − 1)!`. Problem
+III (pp. 32–37) takes the `ν`-fold integral `R` of `x^(n + p)` with respect to `p` and finds, at
+`x = 1`, `R = p^ν/ν!` (Examples II–IV), `∂R/∂x = p^ν (n(ν + 1) + p)/(ν + 1)!` (Examples I and V) and
+`∂²R/∂x² = n(n − 1)p^ν/ν! + (2n − 1)p^(ν + 1)/(ν + 1)! + 2p^(ν + 2)/(ν + 2)!` (Example VI). Examples
+V–VIII of Problem IV integrate `(1 − x)ᵏ (x^(n + p) − xⁿ)/lx` from `0` to `1` (`k = 0, 1, 2, 3`) as
+`Σ ± C(k, j) l((n + p + j + 1)/(n + j + 1))`; Examples IX–XI the same with
 `x^(n + p)/(lx)² − xⁿ(1/(lx)² + p/lx)`, as `Σ ± C(k, j)((n + p + j + 1) l(…) − p)`. Example XII
 integrates `xⁿ⁺ᵖ` three times with respect to `p`. The integral from `0` to `1` of
 `xⁿ⁺ᵖ/(lx)³ − xⁿ(1/(lx)³ + p/(lx)² + pp/(2 lx))` is
 `½(n + p + 1)² l (n + p + 1)/(n + 1) + ¾pp − ½(n + 1)p`.
 
 **What this file proves.** Both sums, for every `k` and real `n, p ≥ 0` (`weighted_one`,
-`weighted_two`), and Examples V–XI as printed (`example_five` … `example_eleven`), the last with
-the factor `2` its print loses. For Example XII, the value with `− ¾pp`, for real `n, p ≥ 0`
-(`example_twelve`); the printed one is false for every `p > 0` (`printed_false`).
+`weighted_two`), and Examples V–XI as printed (`example_five` … `example_eleven`), the last with the
+factor `2` its print loses. For Example XII, the value with `− ¾pp`, for real `n, p ≥ 0`
+(`example_twelve`); the printed one is false for every `p > 0` (`printed_false`). Problem I,
+Examples I–IV, for every real `n + p` (`problem_one_examples`). Problem II for every `ν` and
+`n + p > 0` (`integral_pow_log`, `problem_two_examples`), and Examples V–VIII through the weight
+`(1 − x)ᵏ` (`weighted_log`, `problem_two_iterated`). Problem III, Examples I–VI, as limits at
+`x → 1` (`R_tendsto`, `problem_three_examples`, `problem_three_one`, `problem_three_five`,
+`problem_three_six`). Example I of Problem II prints `(n + p − 1)²` for `(n + p + 1)²`, Example VIII
+`(n + p + 2)` for `(n + p + 3)` in its last term, and Example VI of Problem III lacks the factor `2`
+of its last term.
 
-**Limits.** None for Examples V–XII. Problems I–III and the integrals of pp. 49–54 are not
-treated.
+**Limits.** Problem I is proved for `ν ≤ 2` and the first two derivatives, not its Corollarium for
+every `μ` and `ν`, nor the Scholion with `V = xᵖX`. Problem II needs `n + p > 0`. The integrals of
+pp. 49–54 are not treated.
 -/
 
 namespace Euler.E630
@@ -369,5 +385,405 @@ theorem example_eleven {n p : ℝ} (hn : 0 ≤ n) (hp : 0 ≤ p) :
   rw [weighted_two 2 hn hp]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   norm_num [Nat.choose]; ring_nf
+
+/-! ### Problem I: the derivatives at `x = 1` -/
+
+theorem hasDerivAt_pow_log (s : ℝ) (ν : ℕ) {x : ℝ} (hx : 0 < x) :
+    HasDerivAt (fun x ↦ x ^ s * log x ^ (ν + 1))
+      (x ^ (s - 1) * (s * log x ^ (ν + 1) + (ν + 1) * log x ^ ν)) x := by
+  refine ((hasDerivAt_rpow_const (p := s) (Or.inl hx.ne')).mul
+    ((hasDerivAt_log hx.ne').pow (ν + 1))).congr_deriv ?_
+  rw [rpow_sub_one hx.ne', Nat.add_sub_cancel]
+  simp only [Pi.pow_apply]
+  push_cast
+  field_simp
+
+/-- **Problem I, Examples I–IV, pp. 25–26**: at `x = 1`, with `s = n + p`,
+`d(xˢ lx)/dx = 1`, `dd(xˢ lx)/dx² = 2s − 1`, `d(xˢ (lx)²)/dx = 0` and `dd(xˢ (lx)²)/dx² = 2`. -/
+@[euler "E630, 25–26"]
+theorem problem_one_examples (s : ℝ) :
+    deriv (fun x ↦ x ^ s * log x) 1 = 1 ∧
+    deriv (deriv fun x ↦ x ^ s * log x) 1 = 2 * s - 1 ∧
+    deriv (fun x ↦ x ^ s * log x ^ 2) 1 = 0 ∧
+    deriv (deriv fun x ↦ x ^ s * log x ^ 2) 1 = 2 := by
+  have e0 := fun {x : ℝ} (hx : 0 < x) ↦ hasDerivAt_pow_log s 0 hx
+  have e1 := fun {x : ℝ} (hx : 0 < x) ↦ hasDerivAt_pow_log s 1 hx
+  simp only [zero_add, pow_one, pow_zero, Nat.cast_zero, one_mul] at e0 e1
+  norm_num at e1
+  have ev : ∀ᶠ x in nhds (1 : ℝ), 0 < x := Ioi_mem_nhds one_pos
+  have d0 : deriv (fun x ↦ x ^ s * log x) =ᶠ[nhds 1]
+      fun x ↦ x ^ (s - 1) * (s * log x + 1) := ev.mono fun x hx ↦ (e0 hx).deriv
+  have d1 : deriv (fun x ↦ x ^ s * log x ^ 2) =ᶠ[nhds 1]
+      fun x ↦ x ^ (s - 1) * (s * log x ^ 2 + 2 * log x) := ev.mono fun x hx ↦ (e1 hx).deriv
+  have hr := hasDerivAt_rpow_const (x := (1 : ℝ)) (p := s - 1) (Or.inl one_ne_zero)
+  have hl := hasDerivAt_log (x := (1 : ℝ)) one_ne_zero
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · rw [(e0 one_pos).deriv]; simp
+  · rw [d0.deriv_eq, (hr.fun_mul ((hl.const_mul s).add_const 1)).deriv]; simp; ring
+  · rw [(e1 one_pos).deriv]; simp
+  · rw [d1.deriv_eq, (hr.fun_mul (((hl.fun_pow 2).const_mul s).fun_add
+      (hl.const_mul 2))).deriv]
+    simp
+
+/-! ### Problem II: `∫₀¹ xˢ (lx)^ν dx` -/
+
+/-- `xˢ (lx)^ν` is continuous on `[0, 1]`, with the value `0` at `0`, for `s > 0`. -/
+theorem cont_pow_log {s : ℝ} (hs : 0 < s) (ν : ℕ) :
+    ContinuousOn (fun x : ℝ ↦ x ^ s * log x ^ ν) (Set.Icc 0 1) := by
+  rcases Nat.eq_zero_or_pos ν with rfl | hν
+  · simp only [pow_zero, mul_one]
+    exact (continuous_rpow_const hs.le).continuousOn
+  have hr : 0 < s / ν := by positivity
+  have e : ∀ x ∈ Set.Icc (0 : ℝ) 1, x ^ s * log x ^ ν =
+      ((ν / s) * (x ^ (s / ν) * log (x ^ (s / ν)))) ^ ν := by
+    intro x hx
+    rcases hx.1.eq_or_lt with rfl | hx0
+    · rw [zero_rpow hs.ne', zero_rpow hr.ne', zero_mul, zero_mul, mul_zero,
+        zero_pow hν.ne']
+    · rw [log_rpow hx0, mul_pow, mul_pow, mul_pow, ← rpow_natCast (x ^ (s / ν)),
+        ← rpow_mul hx0.le, div_mul_cancel₀ _ (by positivity : (ν : ℝ) ≠ 0)]
+      have h1 : ((ν : ℝ) / s) ^ ν * (s / ν) ^ ν = 1 := by
+        rw [← mul_pow, div_mul_div_comm, mul_comm (ν : ℝ) s, div_self (by positivity), one_pow]
+      linear_combination (-(x ^ s * log x ^ ν)) * h1
+  refine ContinuousOn.congr ?_ e
+  exact ((continuous_const.mul (continuous_mul_log.comp (continuous_rpow_const hr.le))).pow
+    ν).continuousOn
+
+/-- **Problem II, Example IV, p. 29**: `∫₀¹ xˢ (lx)^ν dx = ± 1·2·3⋯ν/(s + 1)^(ν + 1)`, the sign
+`+` for `ν` even. -/
+@[euler "E630, 29"]
+theorem integral_pow_log (ν : ℕ) {s : ℝ} (hs : 0 < s) :
+    ∫ x in (0 : ℝ)..1, x ^ s * log x ^ ν = (-1) ^ ν * ν.factorial / (s + 1) ^ (ν + 1) := by
+  induction ν with
+  | zero =>
+    simp only [pow_zero, mul_one, Nat.factorial_zero, Nat.cast_one, zero_add, pow_one]
+    rw [integral_rpow (Or.inl (by linarith)), one_rpow, zero_rpow (by linarith)]
+    ring
+  | succ ν ih =>
+    have hs1 : 0 < s + 1 := by linarith
+    have hd : ∀ x ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt
+        (fun x ↦ x ^ (s + 1) * log x ^ (ν + 1) / (s + 1))
+        (x ^ s * log x ^ (ν + 1) + (ν + 1) / (s + 1) * (x ^ s * log x ^ ν)) x := by
+      intro x hx
+      have h1 := hasDerivAt_rpow_const (p := s + 1) (Or.inl hx.1.ne')
+      have h2 := ((hasDerivAt_log hx.1.ne').pow (ν + 1))
+      refine ((h1.mul h2).div_const (s + 1)).congr_deriv ?_
+      rw [show s + 1 - 1 = s by ring, rpow_add_one hx.1.ne']
+      simp only [Pi.pow_apply, Nat.add_sub_cancel]
+      field_simp
+      push_cast
+      linear_combination (x ^ s * log x ^ ν * (ν + 1)) * mul_inv_cancel₀ hx.1.ne'
+    have hc1 := cont_pow_log hs (ν + 1)
+    have hc0 := cont_pow_log hs ν
+    have hF : ContinuousOn (fun x ↦ x ^ (s + 1) * log x ^ (ν + 1) / (s + 1)) (Set.Icc 0 1) :=
+      (cont_pow_log (by linarith) (ν + 1)).div_const _
+    have hi1 := hc1.intervalIntegrable_of_Icc (μ := volume) zero_le_one
+    have hi0 := (hc0.intervalIntegrable_of_Icc (μ := volume) zero_le_one).const_mul
+      ((ν + 1) / (s + 1))
+    have key := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hF hd
+      (hi1.add hi0)
+    rw [intervalIntegral.integral_add hi1 hi0, intervalIntegral.integral_const_mul, ih] at key
+    simp only [log_one, zero_rpow (by linarith : s + 1 ≠ 0), one_rpow] at key
+    rw [Nat.factorial_succ]
+    push_cast
+    field_simp at key ⊢
+    linear_combination key
+
+/-- **Problem II, Examples I–III, pp. 28–29**: `ν = 1, 2, 3`. In Example I the print has
+`(n + p − 1)²` for `(n + p + 1)²`. -/
+@[euler "E630, 28"]
+theorem problem_two_examples {n p : ℝ} (h : 0 < n + p) :
+    ∫ x in (0 : ℝ)..1, x ^ (n + p) * log x = -1 / (n + p + 1) ^ 2 ∧
+    ∫ x in (0 : ℝ)..1, x ^ (n + p) * log x ^ 2 = 2 / (n + p + 1) ^ 3 ∧
+    ∫ x in (0 : ℝ)..1, x ^ (n + p) * log x ^ 3 = -6 / (n + p + 1) ^ 4 := by
+  refine ⟨?_, ?_, ?_⟩
+  · have := integral_pow_log 1 h
+    simp only [pow_one] at this
+    rw [this]; norm_num
+  · rw [integral_pow_log 2 h]; norm_num [Nat.factorial]
+  · rw [integral_pow_log 3 h]; norm_num [Nat.factorial]
+
+/-- The weight `(1 − x)ᵏ`, by which the Propositio of p. 31 reads the `k + 1` integrations of
+Problem II: `∫₀¹ (1 − x)ᵏ xˢ (lx)^ν dx = Σ (−1)ʲ C(k, j) (±ν!)/(s + j + 1)^(ν + 1)`. -/
+theorem weighted_log (k ν : ℕ) {s : ℝ} (hs : 0 < s) :
+    ∫ x in (0 : ℝ)..1, (1 - x) ^ k * (x ^ s * log x ^ ν) =
+      ∑ j ∈ Finset.range (k + 1), (-1) ^ j * (k.choose j : ℝ) *
+        ((-1) ^ ν * ν.factorial / (s + j + 1) ^ (ν + 1)) := by
+  have e : ∀ x ∈ Set.Ioo (0 : ℝ) 1, (1 - x) ^ k * (x ^ s * log x ^ ν) =
+      ∑ j ∈ Finset.range (k + 1), (-1) ^ j * (k.choose j : ℝ) * (x ^ (s + j) * log x ^ ν) := by
+    intro x hx
+    rw [show (1 - x) = -x + 1 by ring, add_pow, Finset.sum_mul]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [rpow_add hx.1, rpow_natCast, one_pow, neg_pow]
+    ring
+  have hj : ∀ j : ℕ, 0 < s + j := fun j ↦ by positivity
+  rw [E464.integral_congr_Ioo e, intervalIntegral.integral_finsetSum fun j _ ↦
+    (((cont_pow_log (hj j) ν).intervalIntegrable_of_Icc (μ := volume) zero_le_one).const_mul _)]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [intervalIntegral.integral_const_mul, integral_pow_log ν (hj j)]
+
+/-- **Problem II, Examples V–VIII, pp. 29–30**, read by the Propositio of p. 31 as
+`∫₀¹ (1 − x)^(μ − 1) xˢ (lx)^ν dx/(μ − 1)!`. Example VIII with its misprints put right: the last
+denominator is `(n + p + 3)^(ν + 1)`, and the first term has the sign `±` too. -/
+@[euler "E630, 29–30"]
+theorem problem_two_iterated (ν : ℕ) {n p : ℝ} (h : 0 < n + p) :
+    ∫ x in (0 : ℝ)..1, (1 - x) * (x ^ (n + p) * log x) =
+      -1 / (n + p + 1) ^ 2 + 1 / (n + p + 2) ^ 2 ∧
+    ∫ x in (0 : ℝ)..1, (1 - x) * (x ^ (n + p) * log x ^ 2) =
+      2 / (n + p + 1) ^ 3 - 2 / (n + p + 2) ^ 3 ∧
+    ∫ x in (0 : ℝ)..1, (1 - x) * (x ^ (n + p) * log x ^ ν) =
+      (-1) ^ ν * ν.factorial * (1 / (n + p + 1) ^ (ν + 1) - 1 / (n + p + 2) ^ (ν + 1)) ∧
+    (∫ x in (0 : ℝ)..1, (1 - x) ^ 2 * (x ^ (n + p) * log x ^ ν)) / 2 =
+      (-1) ^ ν * (ν.factorial / 2) * (1 / (n + p + 1) ^ (ν + 1) - 2 / (n + p + 2) ^ (ν + 1) +
+        1 / (n + p + 3) ^ (ν + 1)) := by
+  have w1 := fun ν ↦ weighted_log 1 ν h
+  simp only [pow_one] at w1
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · have := w1 1; simp only [pow_one] at this
+    rw [this]; simp [Finset.sum_range_succ]; ring
+  · rw [w1 2]; simp [Finset.sum_range_succ, Nat.factorial]; ring
+  · rw [w1 ν]; simp [Finset.sum_range_succ]; ring
+  · rw [weighted_log 2 ν h]; simp [Finset.sum_range_succ, Nat.choose]; ring
+
+/-! ### Problem III: the values at `x = 1` -/
+
+/-- Euler's `R` of Problem III (p. 33), the `ν`-fold integral of `x^(n + p)` with respect to `p`:
+`x^(n + p)/(lx)^ν − xⁿ (1/(lx)^ν + p/(lx)^(ν − 1) + ⋯ + p^(ν − 1)/((ν − 1)! lx))`. -/
+noncomputable def R (n p : ℝ) (ν : ℕ) (x : ℝ) : ℝ :=
+  x ^ (n + p) / log x ^ ν - x ^ n * ∑ k ∈ Finset.range ν, p ^ k / (k.factorial * log x ^ (ν - k))
+
+/-- The remainder of the exponential series after the term in `tᵛ`. -/
+noncomputable def rem (ν : ℕ) (t : ℝ) : ℝ :=
+  exp t - ∑ k ∈ Finset.range (ν + 1), t ^ k / k.factorial
+
+theorem R_eq {n p x : ℝ} (ν : ℕ) (hx : 0 < x) (hl : log x ≠ 0) :
+    R n p ν x = x ^ n * (p ^ ν / ν.factorial + rem ν (p * log x) / log x ^ ν) := by
+  have hs : ∑ k ∈ Finset.range ν, p ^ k / (k.factorial * log x ^ (ν - k)) =
+      (∑ k ∈ Finset.range ν, (p * log x) ^ k / k.factorial) / log x ^ ν := by
+    rw [Finset.sum_div]
+    refine Finset.sum_congr rfl fun k hk ↦ ?_
+    rw [← pow_mul_pow_sub (log x) (Finset.mem_range.1 hk).le]
+    field_simp
+    ring
+  rw [R, hs, rem, Finset.sum_range_succ, rpow_add hx, rpow_def_of_pos hx p, mul_comm (log x) p]
+  field_simp
+  ring
+
+/-- **Problem III, Example IV, p. 36**: `R`, at `x = 1`, is `p^ν/ν!`. -/
+@[euler "E630, 36"]
+theorem R_tendsto (n p : ℝ) (ν : ℕ) :
+    Filter.Tendsto (R n p ν) (nhdsWithin 1 {1}ᶜ) (nhds (p ^ ν / ν.factorial)) := by
+  set C : ℝ := ((ν + 1).succ : ℝ) / ((ν + 1).factorial * (ν + 1 : ℕ))
+  have hlog : Filter.Tendsto log (nhdsWithin 1 {1}ᶜ) (nhds 0) := by
+    simpa using ((continuousAt_log one_ne_zero).tendsto).mono_left nhdsWithin_le_nhds
+  have hxn : Filter.Tendsto (fun x : ℝ ↦ x ^ n) (nhdsWithin 1 {1}ᶜ) (nhds 1) := by
+    simpa using ((continuousAt_rpow_const 1 n (Or.inl one_ne_zero)).tendsto).mono_left
+      nhdsWithin_le_nhds
+  have hpos : ∀ᶠ x in nhdsWithin (1 : ℝ) {1}ᶜ, 0 < x ∧ x ≠ 1 :=
+    (Filter.eventually_of_mem (nhdsWithin_le_nhds (Ioi_mem_nhds one_pos)) fun _ h ↦ h).and
+      self_mem_nhdsWithin
+  have hsmall : ∀ᶠ x in nhdsWithin (1 : ℝ) {1}ᶜ, |log x| < 1 / (|p| + 1) :=
+    (hlog.abs.eventually (gt_mem_nhds (show |(0 : ℝ)| < 1 / (|p| + 1) by
+      rw [abs_zero]; positivity))).mono fun _ h ↦ h
+  have hE : Filter.Tendsto (fun x ↦ rem ν (p * log x) / log x ^ ν) (nhdsWithin 1 {1}ᶜ)
+      (nhds 0) := by
+    refine squeeze_zero_norm' ?_ (by simpa using ((hlog.abs).const_mul (|p| ^ (ν + 1) * C)))
+    filter_upwards [hpos, hsmall] with x ⟨hx, hx1⟩ hs
+    have hl : log x ≠ 0 := log_ne_zero_of_pos_of_ne_one hx hx1
+    have hp1 : |p * log x| ≤ 1 := by
+      rw [abs_mul]
+      calc |p| * |log x| ≤ |p| * (1 / (|p| + 1)) := by gcongr
+        _ ≤ 1 := by rw [mul_one_div, div_le_one (by positivity)]; linarith
+    have hb := exp_bound hp1 (n := ν + 1) (Nat.succ_pos ν)
+    rw [Real.norm_eq_abs, abs_div, abs_pow, div_le_iff₀ (by positivity)]
+    calc |rem ν (p * log x)| ≤ |p * log x| ^ (ν + 1) * C := hb
+      _ = |p| ^ (ν + 1) * C * |log x| * |log x| ^ ν := by rw [abs_mul]; ring
+  have key := hxn.mul ((tendsto_const_nhds (x := p ^ ν / ν.factorial)).add hE)
+  rw [add_zero, one_mul] at key
+  refine key.congr' ?_
+  filter_upwards [hpos] with x ⟨hx, hx1⟩
+  rw [R_eq ν hx (log_ne_zero_of_pos_of_ne_one hx hx1)]
+
+/-- **Problem III, Examples II and III, pp. 35–36**: `(x^(n + p) − xⁿ)/lx = p` and
+`(x^(n + p) − xⁿ)/(lx)² − pxⁿ/lx = pp/2` at `x = 1`. -/
+@[euler "E630, 35–36"]
+theorem problem_three_examples (n p : ℝ) :
+    Filter.Tendsto (fun x ↦ (x ^ (n + p) - x ^ n) / log x) (nhdsWithin 1 {1}ᶜ) (nhds p) ∧
+    Filter.Tendsto (fun x ↦ (x ^ (n + p) - x ^ n) / log x ^ 2 - p * x ^ n / log x)
+      (nhdsWithin 1 {1}ᶜ) (nhds (p ^ 2 / 2)) := by
+  constructor
+  · have := R_tendsto n p 1
+    simp only [pow_one, Nat.factorial_one, Nat.cast_one, div_one] at this
+    refine this.congr fun x ↦ ?_
+    simp [R]
+    ring
+  · have := R_tendsto n p 2
+    simp only [Nat.factorial_two, Nat.cast_ofNat] at this
+    refine this.congr fun x ↦ ?_
+    simp [R, Finset.sum_range_succ]
+    ring
+
+theorem rem_succ (m : ℕ) (t : ℝ) : rem m t = t ^ (m + 1) / (m + 1).factorial + rem (m + 1) t := by
+  rw [rem, rem, Finset.sum_range_succ _ (m + 1)]; ring
+
+theorem hasDerivAt_rem (m : ℕ) (t : ℝ) :
+    HasDerivAt (rem m) (rem m t + t ^ m / m.factorial) t := by
+  have hs : HasDerivAt (fun t : ℝ ↦ ∑ k ∈ Finset.range (m + 1), t ^ k / (k.factorial : ℝ))
+      (∑ k ∈ Finset.range (m + 1), ((k : ℝ) * t ^ (k - 1)) / (k.factorial : ℝ)) t :=
+    HasDerivAt.fun_sum fun k _ ↦ (hasDerivAt_pow k t).div_const _
+  refine ((hasDerivAt_exp t).sub hs).congr_deriv ?_
+  rw [rem, Finset.sum_range_succ' _ m]
+  have : ∀ j ∈ Finset.range m, ((j + 1 : ℕ) * t ^ (j + 1 - 1)) / ((j + 1).factorial : ℝ) =
+      t ^ j / j.factorial := fun j _ ↦ by
+    rw [Nat.factorial_succ, Nat.add_sub_cancel]; push_cast; field_simp
+  rw [Finset.sum_congr rfl this, Finset.sum_range_succ _ m]
+  simp only [CharP.cast_eq_zero, zero_mul, zero_div, add_zero]
+  ring
+
+/-- `G m x = rem m (p lx)/(lx)^m`. -/
+noncomputable def G (p : ℝ) (m : ℕ) (x : ℝ) : ℝ := rem m (p * log x) / log x ^ m
+
+/-- The rule for the derivatives: `x G'_m = p^(m + 1)/(m + 1)! + p G_m − m G_(m + 1)`. -/
+theorem hasDerivAt_G (p : ℝ) (m : ℕ) {x : ℝ} (hx : 0 < x) (hl : log x ≠ 0) :
+    HasDerivAt (G p m) ((p ^ (m + 1) / (m + 1).factorial + p * G p m x - m * G p (m + 1) x) / x)
+      x := by
+  have h1 : HasDerivAt (fun x ↦ p * log x) (p * x⁻¹) x := (hasDerivAt_log hx.ne').const_mul p
+  have h2 := (hasDerivAt_rem m (p * log x)).comp x h1
+  have h3 : HasDerivAt (fun x ↦ log x ^ m) (m * log x ^ (m - 1) * x⁻¹) x :=
+    (hasDerivAt_log hx.ne').pow m
+  refine (h2.div h3 (pow_ne_zero _ hl)).congr_deriv ?_
+  simp only [G, Function.comp_apply]
+  rw [rem_succ m (p * log x)]
+  rcases Nat.eq_zero_or_pos m with rfl | hm
+  · simp; field_simp; ring
+  · obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
+    rw [Nat.add_sub_cancel, Nat.factorial_succ (k + 1), Nat.factorial_succ k]
+    push_cast
+    field_simp
+    ring
+
+theorem G_tendsto (p : ℝ) (m : ℕ) :
+    Filter.Tendsto (G p m) (nhdsWithin 1 {1}ᶜ) (nhds 0) := by
+  have h := R_tendsto 0 p m
+  have hR : ∀ᶠ x in nhdsWithin (1 : ℝ) {1}ᶜ, G p m x = R 0 p m x - p ^ m / m.factorial := by
+    filter_upwards [(Filter.eventually_of_mem (nhdsWithin_le_nhds (Ioi_mem_nhds one_pos))
+      fun _ h ↦ h).and self_mem_nhdsWithin] with x ⟨hx, hx1⟩
+    rw [R_eq m hx (log_ne_zero_of_pos_of_ne_one hx hx1), rpow_zero, one_mul, G]; ring
+  simpa using (h.sub_const (p ^ m / m.factorial)).congr' (hR.mono fun _ h ↦ h.symm)
+
+theorem near_one {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) : {y : ℝ | 0 < y ∧ y ≠ 1} ∈ nhds x :=
+  (isOpen_Ioi.inter isOpen_ne).mem_nhds (s := Set.Ioi 0 ∩ {y | y ≠ 1}) ⟨hx, hx1⟩
+
+theorem eventually_near_one : ∀ᶠ x in nhdsWithin (1 : ℝ) {1}ᶜ, 0 < x ∧ x ≠ 1 :=
+  (Filter.eventually_of_mem (nhdsWithin_le_nhds (Ioi_mem_nhds one_pos)) fun _ h ↦ h).and
+    self_mem_nhdsWithin
+
+/-- The first derivative of `R`, away from `x = 1`. -/
+noncomputable def D1 (n p : ℝ) (ν : ℕ) (x : ℝ) : ℝ :=
+  x ^ (n - 1) * (n * (p ^ ν / ν.factorial) + p ^ (ν + 1) / (ν + 1).factorial +
+    (n + p) * G p ν x - ν * G p (ν + 1) x)
+
+theorem hasDerivAt_R (n p : ℝ) (ν : ℕ) {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) :
+    HasDerivAt (R n p ν) (D1 n p ν x) x := by
+  have hl := log_ne_zero_of_pos_of_ne_one hx hx1
+  have he : (fun y ↦ y ^ n * (p ^ ν / ν.factorial + G p ν y)) =ᶠ[nhds x] R n p ν :=
+    Filter.eventually_of_mem (near_one hx hx1) fun y ⟨hy, hy1⟩ ↦
+      (R_eq ν hy (log_ne_zero_of_pos_of_ne_one hy hy1)).symm
+  refine (((hasDerivAt_rpow_const (p := n) (Or.inl hx.ne')).mul
+    ((hasDerivAt_G p ν hx hl).const_add (p ^ ν / ν.factorial))).congr_of_eventuallyEq
+    he.symm).congr_deriv ?_
+  rw [D1, rpow_sub_one hx.ne']
+  field_simp
+  ring
+
+/-- The second derivative of `R`, away from `x = 1`. -/
+noncomputable def D2 (n p : ℝ) (ν : ℕ) (x : ℝ) : ℝ :=
+  x ^ (n - 2) * ((n - 1) * (n * (p ^ ν / ν.factorial) + p ^ (ν + 1) / (ν + 1).factorial +
+    (n + p) * G p ν x - ν * G p (ν + 1) x) +
+    (n + p) * (p ^ (ν + 1) / (ν + 1).factorial + p * G p ν x - ν * G p (ν + 1) x) -
+    ν * (p ^ (ν + 2) / (ν + 2).factorial + p * G p (ν + 1) x - (ν + 1 : ℕ) * G p (ν + 2) x))
+
+theorem hasDerivAt_D1 (n p : ℝ) (ν : ℕ) {x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) :
+    HasDerivAt (D1 n p ν) (D2 n p ν x) x := by
+  have hl := log_ne_zero_of_pos_of_ne_one hx hx1
+  have h := (hasDerivAt_rpow_const (p := n - 1) (Or.inl hx.ne')).mul
+    ((((hasDerivAt_G p ν hx hl).const_mul (n + p)).sub
+      ((hasDerivAt_G p (ν + 1) hx hl).const_mul (ν : ℝ))).const_add
+      (n * (p ^ ν / ν.factorial) + p ^ (ν + 1) / (ν + 1).factorial))
+  refine (h.congr_of_eventuallyEq (Filter.Eventually.of_forall fun y ↦ by
+    simp only [D1, Pi.mul_apply, Pi.sub_apply]; ring)).congr_deriv ?_
+  rw [D2, show n - 1 - 1 = n - 2 by ring, show n - 2 = (n - 1) - 1 by ring,
+    rpow_sub_one hx.ne' (n - 1)]
+  simp only [Pi.sub_apply]
+  push_cast
+  field_simp
+  ring
+
+theorem rpow_tendsto (a : ℝ) :
+    Filter.Tendsto (fun x : ℝ ↦ x ^ a) (nhdsWithin 1 {1}ᶜ) (nhds 1) := by
+  simpa using ((continuousAt_rpow_const 1 a (Or.inl one_ne_zero)).tendsto).mono_left
+    nhdsWithin_le_nhds
+
+/-- **Problem III, Example V, p. 36**: `∂R/∂x`, at `x = 1`, is `p^ν (n(ν + 1) + p)/(ν + 1)!`. -/
+@[euler "E630, 36"]
+theorem problem_three_five (n p : ℝ) (ν : ℕ) :
+    Filter.Tendsto (deriv (R n p ν)) (nhdsWithin 1 {1}ᶜ)
+      (nhds (p ^ ν * (n * (ν + 1) + p) / (ν + 1).factorial)) := by
+  have hd : ∀ᶠ x in nhdsWithin (1 : ℝ) {1}ᶜ, D1 n p ν x = deriv (R n p ν) x :=
+    eventually_near_one.mono fun x ⟨hx, hx1⟩ ↦ (hasDerivAt_R n p ν hx hx1).deriv.symm
+  have h := (rpow_tendsto (n - 1)).mul ((((tendsto_const_nhds (x := n * (p ^ ν / ν.factorial) +
+    p ^ (ν + 1) / (ν + 1).factorial)).add ((G_tendsto p ν).const_mul (n + p))).sub
+    ((G_tendsto p (ν + 1)).const_mul (ν : ℝ))))
+  refine (h.congr' hd).mono_right (le_of_eq (congrArg nhds ?_))
+  · simp only [mul_zero, add_zero, sub_zero, one_mul]
+    rw [Nat.factorial_succ]
+    push_cast
+    field_simp
+    ring
+
+/-- **Problem III, Example I, pp. 33–35**: `∂/∂x ((x^(n + p) − xⁿ)/lx)`, at `x = 1`, is
+`np + pp/2`. -/
+@[euler "E630, 33"]
+theorem problem_three_one (n p : ℝ) :
+    Filter.Tendsto (deriv fun x ↦ (x ^ (n + p) - x ^ n) / log x) (nhdsWithin 1 {1}ᶜ)
+      (nhds (n * p + p ^ 2 / 2)) := by
+  have e : (fun x ↦ (x ^ (n + p) - x ^ n) / log x) = R n p 1 := by
+    funext x; simp [R]; ring
+  rw [e]
+  refine (problem_three_five n p 1).mono_right (le_of_eq (congrArg nhds ?_))
+  norm_num
+  ring
+
+/-- **Problem III, Example VI, p. 37**: `∂²R/∂x²`, at `x = 1`, is
+`n(n − 1)p^ν/ν! + (2n − 1)p^(ν + 1)/(ν + 1)! + 2p^(ν + 2)/(ν + 2)!`; the print lacks the
+factor `2` of the last term. -/
+@[euler "E630, 37"]
+theorem problem_three_six (n p : ℝ) (ν : ℕ) :
+    Filter.Tendsto (deriv (deriv (R n p ν))) (nhdsWithin 1 {1}ᶜ)
+      (nhds (n * (n - 1) * p ^ ν / ν.factorial + (2 * n - 1) * p ^ (ν + 1) / (ν + 1).factorial +
+        2 * p ^ (ν + 2) / (ν + 2).factorial)) := by
+  have hd : ∀ᶠ x in nhdsWithin (1 : ℝ) {1}ᶜ, D2 n p ν x = deriv (deriv (R n p ν)) x := by
+    refine eventually_near_one.mono fun x ⟨hx, hx1⟩ ↦ ?_
+    have he : deriv (R n p ν) =ᶠ[nhds x] D1 n p ν :=
+      Filter.eventually_of_mem (near_one hx hx1) fun y ⟨hy, hy1⟩ ↦
+        (hasDerivAt_R n p ν hy hy1).deriv
+    rw [he.deriv_eq, (hasDerivAt_D1 n p ν hx hx1).deriv]
+  have g0 := G_tendsto p ν
+  have g1 := G_tendsto p (ν + 1)
+  have g2 := G_tendsto p (ν + 2)
+  have h := (rpow_tendsto (n - 2)).mul
+    ((((((tendsto_const_nhds (x := n * (p ^ ν / ν.factorial) + p ^ (ν + 1) / (ν + 1).factorial)).add
+      (g0.const_mul (n + p))).sub (g1.const_mul (ν : ℝ))).const_mul (n - 1)).add
+      ((((tendsto_const_nhds (x := p ^ (ν + 1) / (ν + 1).factorial)).add (g0.const_mul p)).sub
+        (g1.const_mul (ν : ℝ))).const_mul (n + p))).sub
+      ((((tendsto_const_nhds (x := p ^ (ν + 2) / (ν + 2).factorial)).add (g1.const_mul p)).sub
+        (g2.const_mul ((ν + 1 : ℕ) : ℝ))).const_mul (ν : ℝ)))
+  refine (h.congr' (hd.mono fun x hx ↦ ?_)).mono_right (le_of_eq (congrArg nhds ?_))
+  · rw [← hx, D2]
+  · simp only [mul_zero, add_zero, sub_zero, one_mul]
+    rw [Nat.factorial_succ (ν + 1), Nat.factorial_succ ν]
+    push_cast
+    field_simp
+    ring
 
 end Euler.E630
