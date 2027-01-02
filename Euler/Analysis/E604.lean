@@ -40,9 +40,9 @@ solutions, each with an arbitrary odd function of a variable `q`:
   compares the two solutions as if `q` were the same variable in both.
 
 **Conventions.** § 23 prints `2dV/dq` in `y` for `2(1 + q)dV/dq`; the example of § 24 has the right
-form, used here. Functions are taken on an open set `U` symmetric about `0`, without `1` and `-1` for
-§ 23, and inside `(-1, 1)` for the others, where the powers are real. That `x` is odd in `q`, and not
-only in some other variable, is Euler's own condition (§§ 21, 27, 32).
+form, used here. Functions are taken on an open set `U` symmetric about `0`, without `1` and `-1`
+for § 23, and inside `(-1, 1)` for the others, where the powers are real. That `x` is odd in `q`,
+and not only in some other variable, is Euler's own condition (§§ 21, 27, 32).
 
 **Algebraic functions.**
 
